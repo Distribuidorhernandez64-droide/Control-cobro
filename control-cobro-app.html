@@ -531,7 +531,7 @@
   .modalRcard.rdm-card{display:flex;flex-direction:column;max-width:360px;padding:22px 20px 16px;text-align:left}
   .rdm-ic{width:44px;height:44px;border-radius:14px;background:#f1f0ec;color:#5b6472;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;flex-shrink:0}
   .rdm-ic svg{width:22px;height:22px;color:#5b6472}
-  .rdm-tit{font-size:17px;font-weight:900;text-align:center;margin-bottom:4px}
+  .rdm-tit{font-size:17px;font-weight:900;text-align:center;margin-bottom:14px}
   .rdm-sub{font-size:13px;font-weight:600;color:var(--mut);text-align:center;line-height:1.4;margin-bottom:14px}
   .rdm-lista{overflow-y:auto;max-height:46vh;border-top:1px solid var(--line)}
   .rdm-n{padding:10px 0;border-bottom:1px solid var(--line)}
@@ -1811,10 +1811,9 @@ function rbRecordar(vid,cam){
     ?`<div class="rdm-l"><span class="rdm-t rdm-an">Nota anulada</span><span class="rdm-m gris">${q(c.monto||0)}</span></div>`:c.l.map(lin).join('')}</div>`).join('');
   const body=document.getElementById('modalRecibeBody');
   body.innerHTML=`<div class="rdm-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M14 3v5h5M10 13h6M10 17h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
-    <div class="rdm-tit">Cambios después de la salida</div>
-    <div class="rdm-sub">${cam.length===1?'Nota modificada':'Notas modificadas'} después de enviar la ruta.</div>
+    <div class="rdm-tit">${cam.length===1?'Nota modificada':'Notas modificadas'}</div>
     <div class="rdm-lista">${notas}</div>
-    <button class="btn rdm-ok" onclick="recibirSeguir(${vid})">Aceptar</button>`;
+    <button class="btn rdm-ok" onclick="recibirSeguir(${vid})">Continuar</button>`;
   body.classList.add('rdm-card');
   document.getElementById('modalRecibe').classList.add('open');
 }
@@ -5774,7 +5773,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-11-29.2';
+const VERSION='2026-11-29.3';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

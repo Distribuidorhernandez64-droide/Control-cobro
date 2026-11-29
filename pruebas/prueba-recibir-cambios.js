@@ -35,11 +35,11 @@ const nota=(nro,cliente,det)=>({nro,fecha:hoy,hora:'08:00',cliente,codigo_client
   await p.evaluate(()=>peCargar());await p.waitForTimeout(800);
   await p.evaluate(()=>abrirVendedor('Milton'));await p.waitForTimeout(400);
   await p.click('#rec-'+await p.evaluate(()=>viajes.find(x=>x.rutero==='Milton').id));await p.waitForTimeout(400);
-  ok('Sale la ventana "Vas a recibir el dinero"', (await p.textContent('#modalRecibeBody .rdm-tit'))==='Vas a recibir el dinero');
+  ok('Sale la ventana "Cambios después de la salida"', (await p.textContent('#modalRecibeBody .rdm-tit'))==='Cambios después de la salida');
   const notas=await p.$$eval('.rdm-n',a=>a.map(n=>[...n.querySelectorAll('.rdm-c, .rdm-l')].map(x=>[...x.childNodes].map(c=>c.textContent.trim()).filter(Boolean).join(' ')).join(' | ')));
-  ok('MARIA JOSE: Eliminado −2 coca · Agregado +2 agua; dorcas: anulada', JSON.stringify(notas)===JSON.stringify(['TIENDA MARIA JOSE Nota 23001 | Eliminado −2 coca cola 1lt 12ud | Agregado +2 agua pura bolsa','CLTE GCO. dorcas zelada Nota 23002 | Anulada en Monica']),notas);
+  ok('MARIA JOSE: Eliminado −2 coca · Agregado +2 agua; dorcas: anulada', JSON.stringify(notas)===JSON.stringify(['TIENDA MARIA JOSE Nota 23001 | Eliminado −2 coca cola 1lt 12ud −Q144.00 | Agregado +2 agua pura bolsa +Q24.00','CLTE GCO. dorcas zelada Nota 23002 | Nota anulada Q100.00']),notas);
   ok('No sale la nota que solo abrieron ni las que no cambiaron', !(await p.textContent('.rdm-lista')).includes('carmen')&&!(await p.textContent('.rdm-lista')).includes('DANIELA'));
-  ok('Solo un botón: Ok', (await p.$$eval('#modalRecibeBody button',a=>a.map(x=>x.textContent)))+''==='Ok');
+  ok('Solo un botón: Aceptar', (await p.$$eval('#modalRecibeBody button',a=>a.map(x=>x.textContent)))+''==='Aceptar');
   await p.screenshot({path:SHOTS+'/rb1-recordatorio.png'});
   await p.click('.rdm-ok');await p.waitForTimeout(300);
   ok('Con Ok sigue a "Recibió el dinero:"', (await p.textContent('#modalRecibeBody')).includes('Recibió el dinero:')&&!(await p.$('#modalRecibeBody.rdm-card')));

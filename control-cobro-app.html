@@ -529,20 +529,22 @@
   .pv-hoja.alta{max-height:94%}
   /* 29/11/2026: recordatorio de cambios en Monica al recibir dinero */
   .modalRcard.rdm-card{display:flex;flex-direction:column;max-width:360px;padding:22px 20px 16px;text-align:left}
-  .rdm-ic{width:44px;height:44px;border-radius:14px;background:#fdf0e1;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;flex-shrink:0}
-  .rdm-ic svg{width:22px;height:22px;color:#c77a1e}
+  .rdm-ic{width:44px;height:44px;border-radius:14px;background:#f1f0ec;color:#5b6472;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;flex-shrink:0}
+  .rdm-ic svg{width:22px;height:22px;color:#5b6472}
   .rdm-tit{font-size:17px;font-weight:900;text-align:center;margin-bottom:4px}
   .rdm-sub{font-size:13px;font-weight:600;color:var(--mut);text-align:center;line-height:1.4;margin-bottom:14px}
   .rdm-lista{overflow-y:auto;max-height:46vh;border-top:1px solid var(--line)}
   .rdm-n{padding:10px 0;border-bottom:1px solid var(--line)}
   .rdm-c{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:4px}
   .rdm-c i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--mut);white-space:nowrap}
-  .rdm-l{display:flex;align-items:baseline;gap:8px;font-size:13.5px;padding:2px 0}
-  .rdm-t{flex-shrink:0;width:66px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--bad)}
+  .rdm-l{display:flex;align-items:baseline;gap:7px;font-size:13px;padding:2px 0}
+  .rdm-t{flex-shrink:0;width:60px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--bad)}
   .rdm-l.mas .rdm-t{color:#1f8a52}
   .rdm-t.rdm-an{width:auto}
-  .rdm-l b{flex-shrink:0;min-width:28px;font-weight:900;color:var(--bad)}.rdm-l.mas b{color:#1f8a52}
-  .rdm-d{font-weight:600;color:var(--ink)}
+  .rdm-l b{flex-shrink:0;min-width:24px;font-weight:900;color:var(--bad)}.rdm-l.mas b{color:#1f8a52}
+  .rdm-d{flex:1;min-width:0;font-weight:600;color:var(--ink)}
+  .rdm-m{flex-shrink:0;margin-left:6px;font-weight:800;color:var(--bad);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rdm-l.mas .rdm-m{color:#1f8a52}.rdm-m.gris{margin-left:auto;color:var(--mut)}
   .rdm-ok{margin-top:14px;padding:14px;font-size:15px;flex-shrink:0}
   /* 28/11/2026: Consolidado y Recuento desde el viaje */
   .vc-der{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
@@ -1794,28 +1796,28 @@ function rbCambios(v){
   const out=[];
   (v.pedidos||[]).forEach(p=>{
     const c=peCambioDe(p);if(!c)return;
-    if(c.monica_anulada){out.push({p,anulada:true,l:[]});return;}
+    if(c.monica_anulada){out.push({p,anulada:true,l:[],monto:peSalio(p)});return;}
     if(peSoloAbierta(p,c))return;
     const d=peDiffMonica(c,peSalio(p));if(!d)return;
-    const l=[...d.menos.map(x=>({s:'−',q:x.q,d:x.d})),...d.mas.map(x=>({s:'+',q:x.q,d:x.d}))];
+    const l=[...d.menos.map(x=>({s:'−',q:x.q,d:x.d,m:x.monto})),...d.mas.map(x=>({s:'+',q:x.q,d:x.d,m:x.monto}))];
     if(l.length)out.push({p,l});
   });
   return out;
 }
 function rbRecordar(vid,cam){
-  const lin=x=>`<div class="rdm-l${x.s==='+'?' mas':''}"><span class="rdm-t">${x.s==='+'?'Agregado':'Eliminado'}</span><b>${x.s}${peCant(x.q)}</b><span class="rdm-d">${esc(String(x.d||'').replace(/^[\s-]+/,''))}</span></div>`;
-  const notas=cam.map(c=>`<div class="rdm-n"><div class="rdm-c">${esc(c.p.nombre)}<i>Nota ${c.p.fac}</i></div>${c.anulada?'<div class="rdm-l"><span class="rdm-t rdm-an">Anulada en Monica</span></div>':c.l.map(lin).join('')}</div>`).join('');
+  const nom=d=>esc(String(d||'').replace(/^[\s-]+/,''));
+  const lin=x=>`<div class="rdm-l${x.s==='+'?' mas':''}"><span class="rdm-t">${x.s==='+'?'Agregado':'Eliminado'}</span><b>${x.s}${peCant(x.q)}</b><span class="rdm-d">${nom(x.d)}</span><span class="rdm-m">${x.s}${q(x.m||0)}</span></div>`;
+  const notas=cam.map(c=>`<div class="rdm-n"><div class="rdm-c">${esc(c.p.nombre)}<i>Nota ${c.p.fac}</i></div>${c.anulada
+    ?`<div class="rdm-l"><span class="rdm-t rdm-an">Nota anulada</span><span class="rdm-m gris">${q(c.monto||0)}</span></div>`:c.l.map(lin).join('')}</div>`).join('');
   const body=document.getElementById('modalRecibeBody');
-  body.innerHTML=`<div class="rdm-ic">${ICO_ALERTA}</div>
-    <div class="rdm-tit">Vas a recibir el dinero</div>
-    <div class="rdm-sub">Solo te recuerdo: en Monica cambiaron ${cam.length===1?'esta nota':'estas notas'} después de que salió la ruta.</div>
+  body.innerHTML=`<div class="rdm-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M14 3v5h5M10 13h6M10 17h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
+    <div class="rdm-tit">Cambios después de la salida</div>
+    <div class="rdm-sub">${cam.length===1?'Nota modificada':'Notas modificadas'} después de enviar la ruta.</div>
     <div class="rdm-lista">${notas}</div>
-    <button class="btn rdm-ok" onclick="recibirSeguir(${vid})">Ok</button>`;
+    <button class="btn rdm-ok" onclick="recibirSeguir(${vid})">Aceptar</button>`;
   body.classList.add('rdm-card');
   document.getElementById('modalRecibe').classList.add('open');
 }
-// Si los envases no están revisados, en vez de frenar con un aviso se pregunta
-// y, con "Sí", se sigue directo a "¿Quién recibió?".
 function preguntarEnvOk(vid){
   const v=viajes.find(x=>x.id===vid);if(!v)return;
   document.getElementById('modalRecibeBody').classList.remove('rdm-card');
@@ -5772,7 +5774,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-11-29.1';
+const VERSION='2026-11-29.2';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

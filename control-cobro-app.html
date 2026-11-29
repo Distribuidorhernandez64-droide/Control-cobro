@@ -527,6 +527,23 @@
   .pe-consb svg{width:16px;height:16px;flex-shrink:0}
   /* Consolidado de las notas escogidas (mismas reglas que el de Facturación rápida) */
   .pv-hoja.alta{max-height:94%}
+  /* 29/11/2026: recordatorio de cambios en Monica al recibir dinero */
+  .modalRcard.rdm-card{display:flex;flex-direction:column;max-width:360px;padding:22px 20px 16px;text-align:left}
+  .rdm-ic{width:44px;height:44px;border-radius:14px;background:#fdf0e1;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;flex-shrink:0}
+  .rdm-ic svg{width:22px;height:22px;color:#c77a1e}
+  .rdm-tit{font-size:17px;font-weight:900;text-align:center;margin-bottom:4px}
+  .rdm-sub{font-size:13px;font-weight:600;color:var(--mut);text-align:center;line-height:1.4;margin-bottom:14px}
+  .rdm-lista{overflow-y:auto;max-height:46vh;border-top:1px solid var(--line)}
+  .rdm-n{padding:10px 0;border-bottom:1px solid var(--line)}
+  .rdm-c{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:4px}
+  .rdm-c i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--mut);white-space:nowrap}
+  .rdm-l{display:flex;align-items:baseline;gap:8px;font-size:13.5px;padding:2px 0}
+  .rdm-t{flex-shrink:0;width:66px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--bad)}
+  .rdm-l.mas .rdm-t{color:#1f8a52}
+  .rdm-t.rdm-an{width:auto}
+  .rdm-l b{flex-shrink:0;min-width:28px;font-weight:900;color:var(--bad)}.rdm-l.mas b{color:#1f8a52}
+  .rdm-d{font-weight:600;color:var(--ink)}
+  .rdm-ok{margin-top:14px;padding:14px;font-size:15px;flex-shrink:0}
   /* 28/11/2026: Consolidado y Recuento desde el viaje */
   .vc-der{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
   .vc-b{position:relative;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px 0 8px;border-radius:14px;border:none;background:rgba(255,255,255,.2);color:#fff;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -1761,14 +1778,47 @@ async function recibirTodo(vid){
   // Sólo cuenta si la salida es de HACE poco. Si la ruta la mandó otro aparato
   // con el reloj adelantado, la resta da negativa: eso NO debe bloquear.
   if(v.horaSalida){const d=Date.now()-new Date(v.horaSalida).getTime();if(d>=0&&d<1500)return;}
+  // 29/11/2026: si en Monica cambiaron notas de esta ruta después de salir, primero un recordatorio (Ok y sigue)
+  const cam=rbCambios(v);
+  if(cam.length){rbRecordar(vid,cam);return;}
+  recibirSeguir(vid);
+}
+function recibirSeguir(vid){
+  const v=viajes.find(x=>x.id===vid);if(!v){cerrarModalRecibe();return;}
   if((v.envases||'').trim()&&!v.envOk){preguntarEnvOk(vid);return;}
   // Preguntar quién recibió el dinero (Lesli o César)
   mostrarQuienRecibio(vid);
+}
+// Productos que en Monica quitaron o agregaron después de que salió la ruta, nota por nota (y notas anuladas)
+function rbCambios(v){
+  const out=[];
+  (v.pedidos||[]).forEach(p=>{
+    const c=peCambioDe(p);if(!c)return;
+    if(c.monica_anulada){out.push({p,anulada:true,l:[]});return;}
+    if(peSoloAbierta(p,c))return;
+    const d=peDiffMonica(c,peSalio(p));if(!d)return;
+    const l=[...d.menos.map(x=>({s:'−',q:x.q,d:x.d})),...d.mas.map(x=>({s:'+',q:x.q,d:x.d}))];
+    if(l.length)out.push({p,l});
+  });
+  return out;
+}
+function rbRecordar(vid,cam){
+  const lin=x=>`<div class="rdm-l${x.s==='+'?' mas':''}"><span class="rdm-t">${x.s==='+'?'Agregado':'Eliminado'}</span><b>${x.s}${peCant(x.q)}</b><span class="rdm-d">${esc(String(x.d||'').replace(/^[\s-]+/,''))}</span></div>`;
+  const notas=cam.map(c=>`<div class="rdm-n"><div class="rdm-c">${esc(c.p.nombre)}<i>Nota ${c.p.fac}</i></div>${c.anulada?'<div class="rdm-l"><span class="rdm-t rdm-an">Anulada en Monica</span></div>':c.l.map(lin).join('')}</div>`).join('');
+  const body=document.getElementById('modalRecibeBody');
+  body.innerHTML=`<div class="rdm-ic">${ICO_ALERTA}</div>
+    <div class="rdm-tit">Vas a recibir el dinero</div>
+    <div class="rdm-sub">Solo te recuerdo: en Monica cambiaron ${cam.length===1?'esta nota':'estas notas'} después de que salió la ruta.</div>
+    <div class="rdm-lista">${notas}</div>
+    <button class="btn rdm-ok" onclick="recibirSeguir(${vid})">Ok</button>`;
+  body.classList.add('rdm-card');
+  document.getElementById('modalRecibe').classList.add('open');
 }
 // Si los envases no están revisados, en vez de frenar con un aviso se pregunta
 // y, con "Sí", se sigue directo a "¿Quién recibió?".
 function preguntarEnvOk(vid){
   const v=viajes.find(x=>x.id===vid);if(!v)return;
+  document.getElementById('modalRecibeBody').classList.remove('rdm-card');
   document.getElementById('modalRecibeBody').innerHTML=`
     <div style="text-align:center">
       <div style="width:58px;height:58px;border-radius:17px;background:#fdf0e1;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">${ICO_CAJA}</div>
@@ -1791,6 +1841,7 @@ function envOkYRecibir(vid){
 function mostrarQuienRecibio(vid){
   const v=viajes.find(x=>x.id===vid);if(!v){cerrarModalRecibe();toast('No encontré esa ruta. Tocá 🔄 y probá de nuevo',true);return;}
   const m=document.getElementById('modalRecibe');
+  document.getElementById('modalRecibeBody').classList.remove('rdm-card');
   document.getElementById('modalRecibeBody').innerHTML=`
     <div style="font-size:17px;font-weight:900;margin-bottom:4px">Recibió el dinero:</div>
     <div style="font-size:13px;color:var(--mut);margin-bottom:16px">Efectivo del viaje: <b>${q(efectivoViaje(v))}</b></div>
@@ -1801,7 +1852,7 @@ function mostrarQuienRecibio(vid){
     </div>`;
   m.classList.add('open');
 }
-function cerrarModalRecibe(){document.getElementById('modalRecibe').classList.remove('open');const c=document.getElementById('modalRecibeBody');if(c)c.classList.remove('rm-card');}
+function cerrarModalRecibe(){document.getElementById('modalRecibe').classList.remove('open');const c=document.getElementById('modalRecibeBody');if(c)c.classList.remove('rm-card','rdm-card');}
 async function confirmarRecibido(vid,quien){
   const v0=viajes.find(x=>x.id===vid);
   if(!v0){cerrarModalRecibe();toast('No encontré esa ruta. Tocá 🔄 y probá de nuevo',true);return;}
@@ -5721,7 +5772,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-11-28.1';
+const VERSION='2026-11-29.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

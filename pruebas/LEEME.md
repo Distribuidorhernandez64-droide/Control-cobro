@@ -115,3 +115,11 @@ Consolidado de Por entregar siga igual.
 
 `prueba-recuento-dos-aparatos.js` — dos teléfonos: un recuento no pisa un crédito/devolución del otro, un cobro
 no borra el recuento, y dos recuentos al mismo tiempo se guardan los dos.
+
+## Recordatorio al recibir dinero (29/11/2026, v2026-11-29.1)
+
+Al tocar "Dinero recibido ✓", si en Monica cambiaron notas de esa ruta después de salir (productos eliminados o
+agregados, o nota anulada), sale primero una ventana "Vas a recibir el dinero" con cada nota y sus productos
+(Eliminado −2 coca… / Agregado +2 agua… / Anulada en Monica) y un solo botón **Ok**, que sigue igual que siempre
+(envases → ¿Quién recibió?). Notas que solo abrieron en Monica o con solo cambio de precio no salen.
+Clases `rdm-*` (ojo: `rb-*` ya es de la barra "Rutas en curso"). Prueba: `prueba-recibir-cambios.js`.

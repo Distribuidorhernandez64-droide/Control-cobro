@@ -827,6 +827,40 @@
   .kx-b.osc{background:var(--ink);color:#fff}.kx-b.cla{background:#f1f0ec;color:var(--ink)}.kx-b.ama{background:var(--yellow);color:var(--ink)}
   .kx-b.roja{background:#fbe9e4;color:var(--bad)}.kx-b.verde{background:var(--green);color:#fff}
   .kx-b:disabled{opacity:.45;cursor:default}.kx-b.anch{width:100%}
+  /* ===== Márgenes (30/11/2026) ===== */
+  .mg-q{position:relative;margin:12px 0 12px}
+  .mg-q svg{position:absolute;left:14px;top:15px;width:18px;height:18px;color:var(--mut)}
+  .mg-q input#mgQ{padding-left:44px!important}
+  .mg-q .kx-in:focus{outline:none;border-color:#e2bd38;box-shadow:0 0 0 3px rgba(248,217,103,.45)}
+  .mg-lista{padding-top:6px}
+  .mg-ri mark{background:var(--yellow);color:var(--ink);border-radius:4px;padding:0 1px}
+  .mg-ri.on{background:#f8f7f4}
+  .mg-f{padding:6px 4px 0}
+  .mg-back{border:none;background:none;padding:6px 0;margin:0 0 10px;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--mut);cursor:pointer}
+  .mg-n{font-size:24px;font-weight:900;line-height:1.18;letter-spacing:-.4px;color:var(--ink);word-break:break-word}
+  .mg-c{font-size:12px;font-weight:700;color:var(--mut);margin:5px 0 18px;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+  .mg-tab{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:6px}
+  .mg-fi{display:grid;grid-template-columns:52px repeat(4,minmax(0,1fr));align-items:center;gap:4px;padding:13px 8px;font-variant-numeric:tabular-nums;font-size:14px;font-weight:800;color:var(--ink);border-bottom:1px solid #f3f1ec}
+  .mg-fi:last-child{border-bottom:none}
+  .mg-fi span{text-align:right;white-space:nowrap}
+  .mg-fi span:first-child{text-align:left;font-size:12px;color:var(--mut)}
+  .mg-fi.mg-th{padding:6px 8px 4px;font-size:11px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;border-bottom:none}
+  .mg-fi.act{background:var(--green2);border-radius:13px;border-bottom:none;font-size:15px;font-weight:900;padding:15px 8px;margin-bottom:2px}
+  .mg-fi.act span:first-child{color:var(--green);font-weight:900;font-size:12.5px}
+  .mg-fi.act.bajo{background:var(--yellow2)}.mg-fi.act.bajo span:first-child{color:#8a6d12}
+  .mg-fi.act.mal{background:#fbe9e4}.mg-fi.act.mal span:first-child{color:var(--bad)}
+  .mg-fi .bajo{color:var(--warn)}.mg-fi .mal{color:var(--bad)}
+  .mg-al{margin-top:12px;padding:11px 14px;border-radius:13px;font-size:13px;font-weight:800}
+  .mg-al.bajo{background:var(--yellow2);color:#6f5a14}.mg-al.mal{background:#fbe9e4;color:var(--bad)}
+  .mg-pie{margin:16px 4px 0;font-size:12.5px;font-weight:700;color:var(--mut);line-height:1.6}
+  .mg-pie b{color:var(--ink);font-weight:900}
+  .mg-vac{display:flex;gap:14px;align-items:center;padding:18px 16px;border-radius:18px;background:var(--card);border:1px dashed #dcd9d1}
+  .mg-vac svg{width:28px;height:28px;color:var(--mut);flex-shrink:0}
+  .mg-vac b{display:block;font-size:15.5px;font-weight:900;color:var(--ink)}
+  .mg-vac span{font-size:13px;font-weight:700;color:var(--mut);line-height:1.35}
+  .mg-lee{display:flex;align-items:center;gap:8px;padding:18px 4px;font-size:13.5px;font-weight:800;color:var(--mut)}
+  .mg-lee i{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:kxlat 1s infinite alternate}
+  .rp-mg .ki{background:var(--green2)}
   /* hojas que suben desde abajo */
   .kx-ov{position:fixed;inset:0;z-index:460;background:rgba(20,25,35,0);display:flex;align-items:flex-end;justify-content:center;transition:background .2s}
   .kx-ov.open{background:rgba(20,25,35,.45)}
@@ -4524,6 +4558,96 @@ function kxHistorial(){
     :`<div class="kx-vacio"><b>Sin pedidos</b>Aquí quedan los que envíes.</div>`}</div>`);
 }
 
+// ===== Márgenes ⚙️ (30/11/2026) — solo el maestro =====
+// Buscas el producto igual que en Facturación rápida y sale su ficha: venta P3, último costo REAL (compras que entraron
+// a Monica desde el proyecto de facturas), margen y 2 precios con 2 y 4 puntos menos. La PC lo lee de Monica (mg_ficha)
+// solo cuando se escoge un producto. El buscador usa el mismo catálogo del Kardex (kx_catalogo, 1 vez al día).
+const MG={lista:null,res:[],act:-1,toks:[],abierto:false,pide:0};
+function mgNc(ch){const n=ch.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return n.length===1?n:(ch.toLowerCase()[0]||' ');}
+function mgNorm(s){let o='';for(const ch of String(s==null?'':s))o+=mgNc(ch);return o;}
+const mgQ=n=>(+n<0?'−':'')+'Q'+Math.abs(+n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const mgP=n=>(+n<0?'−':'')+Math.abs(+n).toFixed(2)+'%';
+const mgTono=m=>m<=0?'mal':m<10?'bajo':'';
+const ICO_MG=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1c2433" stroke-width="2.2" stroke-linecap="round"><path d="M5 19 19 5"/><circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/></svg>`;
+const ICO_MG_LUPA=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+const ICO_MG_VACIO=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3 1.2 0 2.3-.1 3.3-.4"/><path d="m17 17 4 4m0-4-4 4"/></svg>`;
+
+function mgAbrir(){
+  if(!esMaestro())return;
+  let p=document.getElementById('mgPanel');if(!p){p=document.createElement('div');p.id='mgPanel';document.body.appendChild(p);}
+  p.className='al-ov open';document.body.classList.add('pe-bloqueo');MG.abierto=true;
+  p.innerHTML=`<div class="kx-cab"><div class="kx-top"><div><h2>Márgenes</h2><div class="kx-sub">Costo real y venta P3 de Monica</div></div>
+    <button class="kx-ib" onclick="mgCerrar()" aria-label="Cerrar">${ICO_KX_X}</button></div>
+    <div class="mg-q">${ICO_MG_LUPA}<input id="mgQ" type="search" placeholder="Buscar producto o código" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div></div>
+    <div class="kx-lista mg-lista" id="mgBody"><div class="kx-msg">Cargando productos de Monica…</div></div>`;
+  const q=document.getElementById('mgQ');
+  q.addEventListener('input',mgBuscar);
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q.blur();if(MG.res.length)mgElegir(MG.act>=0?MG.act:0);}});
+  mgCargar(false);
+}
+function mgCerrar(){MG.abierto=false;MG.pide++;const p=document.getElementById('mgPanel');if(p){p.className='al-ov';p.innerHTML='';}
+  const rp=document.getElementById('rpPanel');if(!(rp&&rp.classList.contains('open'))&&!(PE&&PE.abierto))document.body.classList.remove('pe-bloqueo');}
+async function mgCargar(forzar){
+  const b=document.getElementById('mgBody');
+  try{
+    const ps=await kxCatalogo(forzar);if(!MG.abierto)return;
+    const k=s=>s?String(s).toLowerCase():'￿';
+    MG.lista=ps.map(x=>({c:String(x.c),d:String(x.n||''),n:mgNorm(x.n||''),nc:mgNorm(x.c),k:k(x.n)}))
+      .sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:a.c<b.c?-1:a.c>b.c?1:0);
+    mgBuscar();
+    if(!forzar){const q=document.getElementById('mgQ');if(q&&!q.value)setTimeout(()=>q.focus(),250);}
+  }catch(e){if(b)b.innerHTML=`<div class="kx-msg mal">${esc(e.message)}</div><div class="kx-msg"><button class="kx-b cla" style="height:38px" onclick="mgCargar(true)">Volver a intentar</button></div>`;}
+}
+// Misma búsqueda que al facturar: todas las palabras en la descripción o el código; si hay letras, primero los códigos
+// que empiezan con lo escrito; el código exacto va primero.
+function mgBuscar(){
+  const q=document.getElementById('mgQ'),b=document.getElementById('mgBody');if(!q||!b||!MG.lista)return;
+  MG.pide++;
+  const raw=q.value,qn=mgNorm(raw).trim();MG.toks=qn.split(/\s+/).filter(Boolean);
+  if(!MG.toks.length){MG.res=[];MG.act=-1;b.innerHTML=`<div class="kx-msg">${MG.lista.length.toLocaleString('en-US')} productos · escribe para buscar</div>`;return;}
+  let r=MG.lista.filter(p=>MG.toks.every(t=>p.n.includes(t)||p.nc.includes(t)));
+  if(/[a-zñ]/.test(qn)){const pre=qn.replace(/\s+/g,''),ar=[],re=[];for(const p of r)(p.nc.replace(/\s+/g,'').startsWith(pre)?ar:re).push(p);r=ar.concat(re);}
+  const ex=MG.lista.find(p=>p.c===raw.trim())||MG.lista.find(p=>p.nc===qn);if(ex)r=[ex,...r.filter(p=>p!==ex)];
+  MG.res=r;MG.act=r.length&&r[0].nc===qn?0:-1;
+  b.innerHTML=r.length?r.slice(0,80).map((p,i)=>`<button class="kx-ri mg-ri${i===MG.act?' on':''}" onclick="mgElegir(${i})"><code>${esc(p.c)}</code><span>${mgMarca(p)}</span></button>`).join('')
+    +(r.length>80?`<div class="kx-msg">Mostrando 80 de ${r.length.toLocaleString('en-US')}. Escribe más para filtrar.</div>`:'')
+    :`<div class="kx-msg">No hay productos con esa búsqueda.<br><button class="kx-b cla" style="height:34px;margin-top:10px" onclick="mgRecargar()">Volver a leer Monica</button></div>`;
+}
+function mgRecargar(){const b=document.getElementById('mgBody');if(b)b.innerHTML='<div class="kx-msg">Leyendo Monica…</div>';mgCargar(true);}
+function mgMarca(p){
+  if(!p.d)return '(sin descripción)';
+  const ch=[...p.d],m=new Array(ch.length).fill(false);
+  for(const t of MG.toks){let i=p.n.indexOf(t);while(i>-1){for(let j=i;j<i+t.length&&j<m.length;j++)m[j]=true;i=p.n.indexOf(t,i+1);}}
+  let o='',ab=false;ch.forEach((c,i)=>{if(m[i]&&!ab){o+='<mark>';ab=true;}if(!m[i]&&ab){o+='</mark>';ab=false;}o+=esc(c);});
+  return o+(ab?'</mark>':'');
+}
+async function mgElegir(i){
+  const p=MG.res[i],b=document.getElementById('mgBody');if(!p||!b)return;
+  const yo=++MG.pide;
+  const cab=`<button class="mg-back" onclick="mgVolver()">‹ Buscar otro</button><div class="mg-n">${esc(p.d)}</div><div class="mg-c">${esc(p.c)}</div>`;
+  b.innerHTML=`<div class="mg-f">${cab}<div class="mg-lee"><i></i>La PC está leyendo Monica…</div></div>`;b.scrollTop=0;
+  let r;
+  try{r=await rpPedir({tipo:'mg_ficha',datos:{codigo:p.c}});}
+  catch(e){if(yo!==MG.pide)return;b.innerHTML=`<div class="mg-f">${cab}<div class="mg-al mal">${esc(e.message)}</div><button class="kx-b cla anch" style="margin-top:12px" onclick="mgElegir(${i})">Volver a intentar</button></div>`;return;}
+  if(yo!==MG.pide||!MG.abierto)return;
+  b.innerHTML=`<div class="mg-f">${cab.replace(esc(p.d),esc(r.nombre||p.d))}${mgFicha(r)}</div>`;
+}
+function mgFicha(r){
+  if(r.costo==null)return `<div class="mg-vac">${ICO_MG_VACIO}<div><b>Sin información de costo</b><span>Aún no hay compras de este producto ingresadas a Monica desde aquí.</span></div></div>
+    <div class="mg-pie">Venta P3 <b>${r.p3>0?mgQ(r.p3):'sin precio'}</b></div>`;
+  if(!r.filas||!r.filas.length)return `<div class="mg-al mal">Sin precio P3 en Monica</div><div class="mg-pie">Último costo <b>${mgQ(r.costo)}</b></div>`;
+  const a=r.filas[0],c=r.compra||{};
+  let h=`<div class="mg-tab"><div class="mg-fi mg-th"><span></span><span>Venta</span><span>Costo</span><span>Margen</span><span>Ganancia</span></div>`+
+    r.filas.map((f,i)=>`<div class="mg-fi${i?'':' act '+mgTono(f.margen)}"><span>${esc(f.t)}</span><span>${mgQ(f.venta)}</span><span>${mgQ(f.costo)}</span><span class="${i?mgTono(f.margen):''}">${mgP(f.margen)}</span><span>${mgQ(f.gana)}</span></div>`).join('')+`</div>`;
+  if(a.margen<=0)h+=`<div class="mg-al mal">No tienes ganancia con la venta actual.</div>`;
+  else if(a.margen<10)h+=`<div class="mg-al bajo">Margen abajo del 10%.</div>`;
+  if(r.p4>0&&r.p4m!=null&&r.p4m<7.5)h+=`<div class="mg-al ${r.p4m<=0?'mal':'bajo'}">P4 ${mgQ(r.p4)} deja ${mgP(r.p4m)} de margen.</div>`;
+  h+=`<div class="mg-pie">Último costo · <b>${esc(c.proveedor||'')}</b> · factura ${esc(c.factura||'')} · ingresado ${esc(c.fecha||'')}`+
+    (r.p4>0&&r.p4m!=null&&r.p4m>=7.5?`<br>P4 ${mgQ(r.p4)} · margen ${mgP(r.p4m)}`:'')+`</div>`;
+  return h;
+}
+function mgVolver(){mgBuscar();const q=document.getElementById('mgQ');if(q)q.focus();}
+
 // ===== Reportes ⚙️ (2/11/2026) — solo el maestro =====
 // "Ventas del día" y "Mapeo por vendedor", iguales a los de Facturación rápida. El celular deja el pedido en Supabase
 // (reportes_pedidos); la PC lo lee de Monica en pocos segundos y devuelve los datos; aquí se arma el mismo PDF.
@@ -4539,6 +4663,7 @@ function rpAbrir(){
     <div class="pe-tbtns"><button class="pe-cerrar" onclick="rpCerrar()" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#1c2433" stroke-width="2.4" stroke-linecap="round"/></svg></button></div></div>
     <div class="al-lista">
       <button class="rp-card rp-kx" onclick="kxAbrir()"><span class="ki">${ICO_KX_CAJAS}</span><span class="kt"><div class="rp-t">Kardex</div><div class="rp-s">Existencias de Monica y pedido sugerido</div></span><svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M1.5 1.5 7.5 7.5l-6 6" stroke="#b3b8c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="rp-card rp-kx rp-mg" onclick="mgAbrir()"><span class="ki">${ICO_MG}</span><span class="kt"><div class="rp-t">Márgenes</div><div class="rp-s">Costo real, venta y margen de un producto</div></span><svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M1.5 1.5 7.5 7.5l-6 6" stroke="#b3b8c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="rp-card"><div class="rp-t">Ventas del día</div><div class="rp-s">Todos los vendedores · notas y tickets</div>
         <label class="rp-l">Fecha<input type="date" id="rpDia" value="${h}" max="${h}"></label>
         <button class="pv-btn" id="rpBtnV" onclick="rpVentas()">PDF</button></div>
@@ -5818,7 +5943,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-11-30.1';
+const VERSION='2026-11-30.2';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

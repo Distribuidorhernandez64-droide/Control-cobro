@@ -195,7 +195,7 @@ main{flex:1;padding:20px 20px calc(28px + env(safe-area-inset-bottom));display:f
 // ===== Control de Efectivo · Distribuidora Hernández =====
 // Datos en la misma base de Cobros (Supabase), en tablas propias (ce_...), solo por funciones (supabase/efectivo.sql).
 // Funciona sin internet: lo que se anota se guarda en el celular y se envía solo cuando vuelve la señal.
-const VERSION = '2026-11-30.1';
+const VERSION = '2026-11-30.2';
 const SB_URL = 'https://shlolncjhfzqmcllwjrk.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
 const TZ = 'America/Guatemala';
@@ -463,7 +463,7 @@ function graficaSemana(d) {
   const letras = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   const fle = r => ICO.chev.replace('class="chev"', `style="transform:rotate(${r}deg)"`).replace('#9AA59F', 'currentColor'), izq = fle(90), der = fle(-90);
   return `<div class="sem7" data-sem>
-    <div class="semc"><span class="tt"><span>Semana ${semanaISO(lunes)} · ${rangoSem(lunes, addDays(lunes, 6))}</span><small>Total de la semana <b>${fmt(dias.reduce((t, p) => t + (p.hay ? p.val : 0), 0))}</b></small></span>
+    <div class="semc"><span class="tt"><span>Semana ${semanaISO(lunes)} · ${rangoSem(lunes, addDays(lunes, 6))}</span><small>Total semana <b>${fmt(dias.reduce((t, p) => t + (p.hay ? p.val : 0), 0))}</b></small></span>
       <span class="fl"><button data-a="semMov" data-d="-1" aria-label="Semana anterior" ${S.semOff <= minOff ? 'disabled' : ''}>${izq}</button><button data-a="semMov" data-d="1" aria-label="Semana siguiente" ${S.semOff >= 0 ? 'disabled' : ''}>${der}</button></span></div>
     <svg viewBox="0 0 ${W} ${H + 13}" role="img" aria-label="Ventas de la semana contra la meta">
       <line x1="-2" x2="${W + 2}" y1="${(base - h(meta)).toFixed(1)}" y2="${(base - h(meta)).toFixed(1)}" stroke="currentColor" stroke-opacity=".3" stroke-width="1" stroke-dasharray="3 3"/>

@@ -527,6 +527,15 @@
   .pe-consb svg{width:16px;height:16px;flex-shrink:0}
   /* Consolidado de las notas escogidas (mismas reglas que el de Facturación rápida) */
   .pv-hoja.alta{max-height:94%}
+  /* 30/11/2026: agregar pedido de Por entregar o manual; regresar nota a Por entregar */
+  .pm-ic.ag{background:#e9effa;color:#3a7bd5}.pm-ic.ag2{background:#f1f0ec;color:#5b6472}
+  .pe-para{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 8px 8px 12px;border-radius:12px;background:#e9effa;font-size:13px;font-weight:700;color:#2f5ea8}
+  .pe-para b{font-weight:900}
+  .pe-para button{height:28px;padding:0 11px;border-radius:14px;border:none;background:#fff;color:#2f5ea8;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0}
+  .pe-agv{height:48px;padding:0 22px;border-radius:999px;border:none;background:#e8902a;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;flex-shrink:0}
+  .pe-agv:active{transform:scale(.96)}
+  .pedwrap .peddel.reg{background:#5b6472}
+  .pb-reg{display:inline-flex;align-items:center;gap:7px;margin:2px 0 10px;padding:0;border:none;background:none;color:#3a7bd5;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
   /* 29/11/2026: recordatorio de cambios en Monica al recibir dinero */
   .modalRcard.rdm-card{display:flex;flex-direction:column;max-width:360px;padding:22px 20px 16px;text-align:left}
   .rdm-ic{width:44px;height:44px;border-radius:14px;background:#f1f0ec;color:#5b6472;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;flex-shrink:0}
@@ -1744,6 +1753,27 @@ function irAEnviar(vid){
 function volverAnotar(vid){const v=viajes.find(x=>x.id===vid);if(v){v.pedidosListos=false;tocar(v);renderZona();}}
 function reabrirEntrada(vid){const v=viajes.find(x=>x.id===vid);if(v){v.entradaLista=false;v.pedidosListos=true;tocar(v);renderZona();}}
 
+// ---- Agregar pedido al viaje: De Por entregar o Manual (30/11/2026) ----
+const ICO_LISTA_AG=`<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor"/></svg>`;
+const ICO_LAPIZ_AG=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 20h4L19 9l-4-4L4 16z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2"/></svg>`;
+function agElegir(vid){
+  const v=viajes.find(x=>x.id===vid);if(!v)return;
+  if(modoLectura){toast('Falta nombre o cantidad',true);return;}
+  const n=pePendientes().length;
+  document.getElementById('modalRecibeBody').innerHTML=`
+    <div class="pm-cab"><b>Agregar pedido</b><span>${esc(v.rutero)} · Viaje ${vcNum(v)}</span></div>
+    <div class="pm-ops">
+      <button class="pm-op" onclick="agDeLista(${vid})"><span class="pm-ic ag">${ICO_LISTA_AG}</span><span class="pm-tx"><b>De Por entregar</b><span>${n?n+(n===1?' nota pendiente':' notas pendientes'):'Notas de Monica'}</span></span><span class="pm-ir">›</span></button>
+      <button class="pm-op" onclick="agManual(${vid})"><span class="pm-ic ag2">${ICO_LAPIZ_AG}</span><span class="pm-tx"><b>Manual</b><span>Cliente y monto</span></span><span class="pm-ir">›</span></button>
+    </div>
+    <button class="btn sec pm-cancel" onclick="cerrarModalRecibe()">Cancelar</button>`;
+  document.getElementById('modalRecibe').classList.add('open');
+}
+function agManual(vid){cerrarModalRecibe();const el=document.getElementById('in-nom-'+vid);if(el)el.focus();}
+function agDeLista(vid){
+  const v=viajes.find(x=>x.id===vid);if(!v)return;
+  cerrarModalRecibe();PE.sel.clear();PE.para={vid,rutero:v.rutero};peAbrir();
+}
 function keyNom(e,vid){if(e.key==='Enter'){e.preventDefault();const m=document.getElementById('in-mon-'+vid);if(m)m.focus();}}
 function keyMon(e,vid){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();addPedido(vid);}}
 function addPedido(vid){
@@ -1751,6 +1781,8 @@ function addPedido(vid){
   const v=viajes.find(x=>x.id===vid);if(!v)return;
   const elN=document.getElementById('in-nom-'+vid), elM=document.getElementById('in-mon-'+vid);
   const nom=(elN.value||'').trim();const tot=parseFloat(elM.value);
+  // 30/11/2026: con los campos vacíos, el + pregunta de dónde: Por entregar (notas de Monica) o Manual
+  if(!nom&&!(elM.value||'').trim()){agElegir(vid);return;}
   if(!nom||isNaN(tot)){toast('Falta nombre o cantidad',true);return;}
   v.pedidos.push({id:nuevoId(),nombre:nom,total:tot,estado:'pagado',devolucion:0,descuento:0,vuelto:0});
   tocar(v);
@@ -1901,7 +1933,7 @@ function borrarPedido(vid,pid){
   const pq=v.pedidos.find(p=>p.id===pid);
   if(pq&&pq.facEnv){toast('Esa nota ya salió en ruta; no se puede quitar',true);return;}
   v.pedidos=v.pedidos.filter(p=>p.id!==pid);
-  if(pq&&pq.fac){peLiberar(pq);peActualizarEnvases(v);} // vuelve a pendientes
+  if(pq&&pq.fac){const nro=pq.fac;peLiberar(pq).then(ok=>toast(ok?`Nota ${nro} regresó a Por entregar`:'⚠ No se pudo regresar a Por entregar. Revisá internet',!ok));peActualizarEnvases(v);} // vuelve a pendientes
   // Dejar constancia de que este pedido se borró A PROPÓSITO. Sin esto, la
   // fusión lo rescataría de la nube y volvería a aparecer.
   (v.pedBorrados=v.pedBorrados||[]).push(pid);
@@ -2061,7 +2093,7 @@ function renderPedidos(v,editable){
     else montoShow=q(ef);
     const btnX=puedeBorrar?`<button onclick="event.stopPropagation();borrarPedido(${v.id},${p.id})" title="Quitar" style="margin-left:8px;width:30px;height:30px;border:none;border-radius:8px;background:#fdeede;color:#d4583e;font-size:17px;font-weight:900;flex-shrink:0;cursor:pointer">×</button>`:'';
     const swipeAttrs = puedeBorrar?`data-swipe="1" data-vid="${v.id}" data-pid="${p.id}"`:'';
-    let row=`<div class="pedwrap">${puedeBorrar?`<button class="peddel" onclick="event.stopPropagation();borrarPedido(${v.id},${p.id})">Eliminar</button>`:''}<div class="ped ${prob?'prob':''}${p.fac?' lp':''}" ${swipeAttrs} ${p.fac?`onpointerdown="rtLPIni(event,${Number(p.fac)},'${esc(String(v.rutero||'')).replace(/'/g,'')}')" onpointerup="rtLPFin()" onpointerleave="rtLPFin()" onpointercancel="rtLPFin()" onpointermove="rtLPMueve(event)" oncontextmenu="return false"`:''} ${editable?`onclick="if(rtLPFue())return;abrirPed(${v.id},${p.id})"`:noEnt?`onclick="if(rtLPFue())return;peNoEntMenu(${v.id},${p.id})"`:''}>
+    let row=`<div class="pedwrap">${puedeBorrar?`<button class="peddel${p.fac&&!p.facEnv?' reg':''}" onclick="event.stopPropagation();borrarPedido(${v.id},${p.id})">${p.fac&&!p.facEnv?'Regresar':'Eliminar'}</button>`:''}<div class="ped ${prob?'prob':''}${p.fac?' lp':''}" ${swipeAttrs} ${p.fac?`onpointerdown="rtLPIni(event,${Number(p.fac)},'${esc(String(v.rutero||'')).replace(/'/g,'')}')" onpointerup="rtLPFin()" onpointerleave="rtLPFin()" onpointercancel="rtLPFin()" onpointermove="rtLPMueve(event)" oncontextmenu="return false"`:''} ${editable?`onclick="if(rtLPFue())return;abrirPed(${v.id},${p.id})"`:noEnt?`onclick="if(rtLPFue())return;peNoEntMenu(${v.id},${p.id})"`:''}>
       <div style="display:flex;align-items:center;gap:11px">
         <span style="width:38px;height:38px;border-radius:50%;background:#eef0f3;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="#9aa1ad" stroke-width="1.8"/><path d="M5 19c0-3.3 3-5.5 7-5.5s7 2.2 7 5.5" stroke="#9aa1ad" stroke-width="1.8" stroke-linecap="round"/></svg></span>
         <div><span class="pn${puedeEditar?' edt':''}" ${puedeEditar?`onclick="event.stopPropagation();editarPed(${v.id},${p.id},'nombre')"`:''}>${p.nombre}</span>${pedTag(p)}${p.fac?`<span class="tag t-fac">${p.facEnv?ICO_CANDADO+' ':''}Nota ${p.fac}</span>`:''}${av.tags}${av.sinSub?'':`<div class="sub">${pedidoSub(p)}</div>`}${av.linea}</div>
@@ -2083,6 +2115,7 @@ function renderPedidos(v,editable){
           <div><label class="fld">Pagó en efectivo</label><input inputmode="decimal" value="${p.abono||''}" placeholder="0" onclick="event.stopPropagation()" onchange="setAj(${v.id},${p.id},'abono',this.value)"></div>
           <div style="padding:0 0 9px 4px;font-size:13px;color:var(--credit)">Queda a crédito<br><b id="cr-${v.id}-${p.id}" style="font-size:16px">${q(creditoDe(p))}</b></div>
         </div>`:''}
+        ${p.fac&&!p.facEnv&&!v.entradaLista&&puedeBorrar?`<button class="pb-reg" onclick="event.stopPropagation();borrarPedido(${v.id},${p.id})"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 14 4 9l5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Regresar a Por entregar</button>`:''}
         <div class="efline"><span class="e">Recibido: <b id="ef-${v.id}-${p.id}">${q(ef)}</b></span>
           <button class="btn ok" style="padding:8px 18px" onclick="event.stopPropagation();cerrarPed(${v.id},${p.id})">Listo</button></div>
       </div>`;
@@ -4683,7 +4716,7 @@ function peAbrir(){
   peCargar();
 }
 function peCerrar(sinRender){
-  PE.abierto=false;peMarcarVistas();peVerCerrar();peMapaQuitar();PE.mapaInfo=null;PE.mapaSin=false;
+  PE.abierto=false;PE.para=null;peMarcarVistas();peVerCerrar();peMapaQuitar();PE.mapaInfo=null;PE.mapaSin=false;
   const ov=document.getElementById('overlay'),sh=document.getElementById('sheet');
   if(document.activeElement&&document.activeElement.id==='peBuscar')document.activeElement.blur();
   ov.classList.remove('open','pe-modo');ov.style.top='';ov.style.height='';
@@ -5462,6 +5495,7 @@ function peRenderPanel(){
         <div class="pe-buscar">${ICO_LUPA}<input id="peBuscar" type="text" inputmode="search" placeholder="Cliente, nota o código" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(PE.buscar)}" oninput="peBuscar(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">
           <button id="peLimpiar" class="pe-limpiar${PE.buscar?' ver':''}" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="peLimpiar()" aria-label="Borrar búsqueda"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></button></div>
         <div class="pe-chips" id="peChips"></div>
+        <div id="pePara"></div>
       </div>
       <div id="peLista"></div>
       <div id="peBarra"></div>`;
@@ -5475,6 +5509,9 @@ function peRenderPanel(){
     .concat(pos.length?[`<button class="pe-chip${PE.filtro==='__m'?' on':''}" onclick="peFiltro('__m')">${ICO_LUNA} Mañana <b>${pos.length}</b></button>`]:[]).join('');
   const ce=document.getElementById('peChips');if(ce.__h!==chips){ce.innerHTML=chips;ce.__h=chips;}
   const ee=document.getElementById('peEst'),est=peEstadoPuente();if(ee.__h!==est){ee.innerHTML=est;ee.__h=est;}
+  const pv=PE.para&&viajes.find(x=>x.id===PE.para.vid);
+  const pa=pv?`<div class="pe-para"><span>Agregar a <b>${esc(pv.rutero)} · Viaje ${vcNum(pv)}</b></span><button onclick="PE.para=null;PE.sel.clear();peRenderPanel()">Quitar</button></div>`:'';
+  const pe_=document.getElementById('pePara');if(pe_&&pe_.__h!==pa){pe_.innerHTML=pa;pe_.__h=pa;}
   peRenderLista();
 }
 function peRenderLista(){
@@ -5542,8 +5579,8 @@ function peRenderBarra(){
   const nuevo=!b.firstElementChild;
   b.innerHTML=`<div class="pe-flota${nuevo?' entra':''}">
     <div class="pe-ftx"><b>${q(tot)}</b><span>${fs.length} nota${fs.length===1?'':'s'}${env?' · '+esc(env):''}</span></div>
-    ${esMaestro()?`<button class="pe-novaf" onclick="peDescartarPreguntar()">No va</button>`:''}
-    <button class="pe-mas" onclick="peElegirRutero()" aria-label="Mandar a un rutero"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/></svg></button>
+    ${PE.para?'':esMaestro()?`<button class="pe-novaf" onclick="peDescartarPreguntar()">No va</button>`:''}
+    ${PE.para?`<button class="pe-agv" onclick="peElegirRutero()">Agregar</button>`:`<button class="pe-mas" onclick="peElegirRutero()" aria-label="Mandar a un rutero"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/></svg></button>`}
   </div>`;
 }
 
@@ -5556,12 +5593,14 @@ function peElegirRutero(){
       <div style="font-size:17px;font-weight:900;margin-bottom:6px">Montos sin confirmar</div>
       <div style="font-size:13.5px;color:var(--mut);margin-bottom:16px;line-height:1.5">Facturación rápida no reporta${m}. Si cambiaron alguna nota en Monica, aquí todavía no se ve. Abrí Facturación rápida en la PC.</div>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <button class="btn" style="padding:14px" onclick="peElegirRuteroYa()">Seguir igual</button>
+        <button class="btn" style="padding:14px" onclick="PE.para?peAgregarPara():peElegirRuteroYa()">Seguir igual</button>
         <button class="btn sec" style="padding:12px" onclick="cerrarModalRecibe()">Esperar</button></div>`;
     document.getElementById('modalRecibe').classList.add('open');return;
   }
+  if(PE.para){peAgregarPara();return;}
   peElegirRuteroYa();
 }
+function peAgregarPara(){const pa=PE.para;if(!pa)return;peAsignar(pa.rutero,pa.vid);}
 function peElegirRuteroYa(){
   const fs=PE.filas.filter(f=>PE.sel.has(f.nro)), tot=fs.reduce((s,f)=>s+f.total,0);
   const filas=ruteros.map(r=>{
@@ -5594,14 +5633,16 @@ function peCrearYAsignar(){
   peAsignar(n);
 }
 let _peAsignando=false;
-async function peAsignar(r){
+async function peAsignar(r,vidPara){
   if(_peAsignando||modoLectura)return;
   const nros=[...PE.sel].filter(n=>!pePedidoDe(n));
   if(!nros.length){cerrarModalRecibe();return;}
   _peAsignando=true;cerrarModalRecibe();toast('Mandando…');
   // El viaje que se está armando para ese rutero; si no hay, uno nuevo
-  let v=viajes.filter(x=>x&&x.rutero===r&&!x.entradaLista&&!x.cerrado).pop();
-  const nuevo=!v;
+  let v=vidPara?viajes.find(x=>x&&x.id===vidPara&&!x.entradaLista&&!x.cerrado):null;
+  if(vidPara&&!v){cerrarModalRecibe();toast('Ese viaje ya salió. Escogé otro rutero',true);PE.para=null;peRenderPanel();return;}
+  if(!v)v=viajes.filter(x=>x&&x.rutero===r&&!x.entradaLista&&!x.cerrado).pop();
+  const nuevo=!v,listosAntes=!!v&&!!v.pedidosListos;
   if(nuevo)v={id:nuevoId(),uid:uid(),rutero:r,pedidos:[],cerrado:false,envases:'',envOk:false,entradaLista:false,pedidosListos:false};
   // Se apartan en la nube: si otro aparato ya la tomó, no se repite
   let tomadas=[];
@@ -5623,7 +5664,7 @@ async function peAsignar(r){
       v.pedidos.push(Object.assign({id:nuevoId(),nombre:f.cliente||('Nota '+f.nro),total:f.total,estado:'pagado',devolucion:0,descuento:0,vuelto:0,
         fac:f.nro,codCli:f.codigo_cliente||'',vendMon:f.vendedor||'',horaFac:f.hora||'',env:f.envases||[]},u?{lat:u[0],lng:u[1]}:{}));
     });
-    v.pedidosListos=true; // directo al paso de "Enviar ruta" (ahí está "Agregar más pedidos")
+    v.pedidosListos=vidPara?listosAntes:true; // directo a "Enviar ruta"; si se agregó desde el viaje, queda donde estaba
     tocar(v);peActualizarEnvases(v);
     logAudit('FACTURAS A RUTA',`${r}: notas ${tomadas.map(f=>f.nro).join(', ')} (${q(tomadas.reduce((s,f)=>s+f.total,0))})`);
     const mapa={};tomadas.forEach(f=>mapa[f.nro]=f);
@@ -5634,7 +5675,9 @@ async function peAsignar(r){
   if(tomadas.length){
     // Se cierra la lista y se va directo al viaje del rutero, listo para "Enviar ruta"
     peCerrar(true);
-    abrirVendedor(r);irAEnviar(v.id);
+    abrirVendedor(r);
+    if(vidPara){const vid=v.id;setTimeout(()=>{const fs=document.querySelectorAll('#viaje-'+vid+' .ped');const u=fs[fs.length-1];if(u)u.scrollIntoView({behavior:'smooth',block:'center'});},150);}
+    else irAEnviar(v.id);
   }else{peRenderPanel();if(!vistaDetalle)renderZona();}
   const faltan=nros.length-tomadas.length;
   let ok=true;
@@ -5679,9 +5722,11 @@ async function peDevolver(nro){
 }
 // Al quitar de un viaje (antes de salir) una nota de Monica, vuelve a pendientes
 async function peLiberar(p){
-  if(!p||!p.fac||p.facEnv)return;
-  try{await sb.from('pendientes_entrega').update({estado:'pendiente',rutero:null,viaje_uid:null}).eq('nro',p.fac).eq('estado','asignada');}catch(e){}
+  if(!p||!p.fac||p.facEnv)return false;
+  let ok=false;
+  try{const r=await sb.from('pendientes_entrega').update({estado:'pendiente',rutero:null,viaje_uid:null}).eq('nro',p.fac).eq('estado','asignada');ok=!r.error;}catch(e){}
   peCargar();
+  return ok;
 }
 
 // ---- Envases de las notas (cajas, vidrio, cilindros) ----
@@ -5773,7 +5818,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-11-29.3';
+const VERSION='2026-11-30.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

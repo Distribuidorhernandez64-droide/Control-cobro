@@ -123,3 +123,13 @@ agregados, o nota anulada), sale primero una ventana "Notas modificadas" con cad
 (Eliminado −2 coca… −Q144.00 / Agregado +2 agua… +Q24.00 / Nota anulada Q100.00) y un solo botón **Continuar**, que sigue igual que siempre
 (envases → ¿Quién recibió?). Notas que solo abrieron en Monica o con solo cambio de precio no salen.
 Clases `rdm-*` (ojo: `rb-*` ya es de la barra "Rutas en curso"). Prueba: `prueba-recibir-cambios.js`.
+
+## Agregar pedido: De Por entregar o Manual · Regresar a Por entregar (30/11/2026, v2026-11-30.1)
+
+En un viaje que se está armando, el **+** con Cliente y Q vacíos abre "Agregar pedido": **De Por entregar**
+(abre Por entregar con el aviso "Agregar a Pedro · Viaje 3"; se escogen notas y el botón dice **Agregar**; van a
+ESE viaje, que se queda en el paso donde estaba) o **Manual** (pone el cursor en Cliente). Con cliente y monto
+escritos, el + agrega directo como siempre. Si el viaje salió mientras se escogía, avisa y no las manda.
+Una nota de Monica en un viaje que no ha salido: al tocarla sale **Regresar a Por entregar** (y al deslizarla el
+botón dice "Regresar" en gris en vez de "Eliminar"); avisa "Nota N regresó a Por entregar".
+`peAsignar(rutero, vid)` recibe el viaje de destino. Prueba: `prueba-agregar-de-lista.js`.

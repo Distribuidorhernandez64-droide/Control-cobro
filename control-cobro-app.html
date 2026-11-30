@@ -827,6 +827,15 @@
   .kx-b.osc{background:var(--ink);color:#fff}.kx-b.cla{background:#f1f0ec;color:var(--ink)}.kx-b.ama{background:var(--yellow);color:var(--ink)}
   .kx-b.roja{background:#fbe9e4;color:var(--bad)}.kx-b.verde{background:var(--green);color:#fff}
   .kx-b:disabled{opacity:.45;cursor:default}.kx-b.anch{width:100%}
+  /* Reportes como cuadritos (30/11/2026) */
+  .rp-apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+  .rp-apps[hidden],.rp-sec[hidden],.rp-sec .rp-card[hidden]{display:none}
+  .rp-app{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:150px;padding:16px 15px 15px;border-radius:22px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);font-family:inherit;text-align:left;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent;transition:transform .12s}
+  .rp-app:active{transform:scale(.97)}
+  .rp-ai{width:50px;height:50px;border-radius:16px;background:var(--ac,#f1f0ec);display:flex;align-items:center;justify-content:center;margin-bottom:auto}
+  .rp-app b{display:block;margin-top:16px;font-size:15.5px;font-weight:900;letter-spacing:-.2px;line-height:1.2}
+  .rp-app small{display:block;margin-top:3px;font-size:12px;font-weight:700;color:var(--mut);line-height:1.3}
+  .rp-sec{padding-top:6px}.rp-sec .rp-card{margin-top:4px}
   /* ===== Márgenes (30/11/2026) ===== */
   .mg-q{position:relative;margin:12px 0 12px}
   .mg-q svg{position:absolute;left:14px;top:15px;width:18px;height:18px;color:var(--mut)}
@@ -4653,6 +4662,10 @@ function mgVolver(){mgBuscar();const q=document.getElementById('mgQ');if(q)q.foc
 // (reportes_pedidos); la PC lo lee de Monica en pocos segundos y devuelve los datos; aquí se arma el mismo PDF.
 const RP={vens:null,ocupado:false};
 function rpHoy(){return new Date().toLocaleDateString('en-CA');}
+// 30/11/2026: Reportes como cuadritos (apps): Kardex, Márgenes, Ventas del día y Mapeo por vendedor.
+// Ventas y Mapeo abren su formulario dentro del mismo panel ("‹ Reportes" regresa a los cuadritos).
+const ICO_RP_VEN=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1c2433" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>`;
+const ICO_RP_MAP=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1c2433" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M15 11.5h6M18 8.5l3 3-3 3"/></svg>`;
 function rpAbrir(){
   if(!esMaestro())return;
   let p=document.getElementById('rpPanel');if(!p){p=document.createElement('div');p.id='rpPanel';document.body.appendChild(p);}
@@ -4662,19 +4675,30 @@ function rpAbrir(){
   p.innerHTML=`<div class="al-cab"><div><h2>Reportes</h2><div class="al-sub">Los arma la PC desde Monica</div></div>
     <div class="pe-tbtns"><button class="pe-cerrar" onclick="rpCerrar()" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#1c2433" stroke-width="2.4" stroke-linecap="round"/></svg></button></div></div>
     <div class="al-lista">
-      <button class="rp-card rp-kx" onclick="kxAbrir()"><span class="ki">${ICO_KX_CAJAS}</span><span class="kt"><div class="rp-t">Kardex</div><div class="rp-s">Existencias de Monica y pedido sugerido</div></span><svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M1.5 1.5 7.5 7.5l-6 6" stroke="#b3b8c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="rp-card rp-kx rp-mg" onclick="mgAbrir()"><span class="ki">${ICO_MG}</span><span class="kt"><div class="rp-t">Márgenes</div><div class="rp-s">Costo real, venta y margen de un producto</div></span><svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M1.5 1.5 7.5 7.5l-6 6" stroke="#b3b8c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="rp-card"><div class="rp-t">Ventas del día</div><div class="rp-s">Todos los vendedores · notas y tickets</div>
+      <div class="rp-apps" id="rpApps">
+        <button class="rp-app rp-kx" style="--ac:var(--yellow)" onclick="kxAbrir()"><span class="rp-ai">${ICO_KX_CAJAS}</span><b>Kardex</b><small>Existencias y pedido</small></button>
+        <button class="rp-app rp-mg" style="--ac:#d3efdf" onclick="mgAbrir()"><span class="rp-ai">${ICO_MG}</span><b>Márgenes</b><small>Costo, venta y margen</small></button>
+        <button class="rp-app rp-ven" style="--ac:#dde9fb" onclick="rpIr('ventas')"><span class="rp-ai">${ICO_RP_VEN}</span><b>Ventas del día</b><small>Todos · notas y tickets</small></button>
+        <button class="rp-app rp-map" style="--ac:#e9e2fb" onclick="rpIr('mapa')"><span class="rp-ai">${ICO_RP_MAP}</span><b>Por vendedor</b><small>Mapeo · fechas · PDF</small></button>
+      </div>
+      <div class="rp-sec" id="rpSec" hidden><button class="mg-back" onclick="rpIr(null)">‹ Reportes</button>
+      <div class="rp-card" data-k="ventas"><div class="rp-t">Ventas del día</div><div class="rp-s">Todos los vendedores · notas y tickets</div>
         <label class="rp-l">Fecha<input type="date" id="rpDia" value="${h}" max="${h}"></label>
         <button class="pv-btn" id="rpBtnV" onclick="rpVentas()">PDF</button></div>
-      <div class="rp-card"><div class="rp-t">Mapeo por vendedor</div><div class="rp-s">Un vendedor · rango de fechas</div>
+      <div class="rp-card" data-k="mapa"><div class="rp-t">Mapeo por vendedor</div><div class="rp-s">Un vendedor · rango de fechas</div>
         <label class="rp-l">Vendedor<select id="rpVen">${rpOpciones()}</select></label>
         <div class="rp-2"><label class="rp-l">Desde<input type="date" id="rpDe" value="${h}" max="${h}"></label><label class="rp-l">Hasta<input type="date" id="rpA" value="${h}" max="${h}"></label></div>
         <button class="pv-btn" id="rpBtnM" onclick="rpMapa()">PDF</button>
         <div class="rm-omw rp-kml"><button class="btn rm-om" id="rpBtnK" onclick="rpKml()">${ICO_PIN}Archivo Organic Maps</button></div></div>
+      </div>
       <div class="rp-est" id="rpEst"></div>
     </div>`;
   rpCargarVendedores();
+}
+function rpIr(k){
+  const g=document.getElementById('rpApps'),s=document.getElementById('rpSec');if(!g||!s)return;
+  g.hidden=!!k;s.hidden=!k;rpEstado('');
+  s.querySelectorAll('.rp-card[data-k]').forEach(c=>c.hidden=c.dataset.k!==k);
 }
 function rpCerrar(){const p=document.getElementById('rpPanel');if(p){p.className='al-ov';p.innerHTML='';}
   if(!(PE&&PE.abierto))document.body.classList.remove('pe-bloqueo');}
@@ -5943,7 +5967,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-11-30.2';
+const VERSION='2026-11-30.3';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

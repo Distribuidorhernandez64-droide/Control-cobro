@@ -53,16 +53,19 @@ window.supabase={createClient:()=>({
   // capturar el PDF (sin menú de compartir en esta prueba)
   await p.evaluate(()=>{navigator.canShare=null;window.__pdfs=[];const pon=()=>{const O=window.jspdf.jsPDF;window.jspdf.jsPDF=function(...a){const d=new O(...a);d.save=n=>{window.__pdfs.push([n,d.getNumberOfPages()]);};return d;};};
     const vieja=csCargarPdf;csCargarPdf=async()=>{await vieja();if(!window.__pdfPuesto){pon();window.__pdfPuesto=1;}};});
+  await p.click('.rp-ven');await p.waitForTimeout(200);
   await p.click('#rpBtnV');await p.waitForTimeout(2600);
   const v=await p.evaluate(()=>window.__pdfs.slice());
   ok('Ventas del día: PDF "Cuentas tienda dd-mm-aaaa" ('+JSON.stringify(v)+')',v.length===1&&/^Cuentas tienda \d\d-\d\d-\d{4}\.pdf$/.test(v[0][0]));
   ok('El pedido quedó con la fecha de hoy',await p.evaluate(()=>{const r=window.__DB.reportes_pedidos.find(x=>x.tipo==='ventas');return r&&r.desde===new Date().toLocaleDateString('en-CA')&&r.pedido_por==='César';}));
+  await p.click('#rpSec .mg-back');await p.click('.rp-map');await p.waitForTimeout(200);
   await p.selectOption('#rpVen','42');await p.click('#rpBtnM');await p.waitForTimeout(2600);
   const m=await p.evaluate(()=>window.__pdfs.slice());
   ok('Mapeo: PDF "Mapa brenda (pueblo) dd-mm-aaaa"',m.length===2&&/^Mapa brenda \(pueblo\) \d\d-\d\d-\d{4}\.pdf$/.test(m[1][0]));
   ok('El mapeo pidió el vendedor 42',await p.evaluate(()=>window.__DB.reportes_pedidos.some(x=>x.tipo==='mapa'&&x.vendedor_id===42)));
   // PC apagada
   await p.evaluate(()=>{window.__pcViva=false;const f=Date.now;let base=f();Date.now=()=>base+=20000;});
+  await p.click('#rpSec .mg-back');await p.click('.rp-ven');await p.waitForTimeout(200);
   await p.click('#rpBtnV');await p.waitForTimeout(6000);
   ok('Si la PC no contesta, lo dice',(await p.textContent('#rpEst')).includes('La PC no respondió'));
   await p.evaluate(()=>{});

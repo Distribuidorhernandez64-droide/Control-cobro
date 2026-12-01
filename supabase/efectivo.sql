@@ -180,6 +180,36 @@ end $$;
 drop trigger if exists notas_tiendas_guardia on public.notas_tiendas;
 create trigger notas_tiendas_guardia before insert or update on public.notas_tiendas
   for each row execute function public.notas_tiendas_guardia();
+-- Historial: cada cambio que le hacen a la nota en Monica después de los primeros 30 min (cómo estaba y cómo quedó)
+create table if not exists public.notas_tiendas_hist (
+  id              bigserial primary key,
+  nro             bigint not null references public.notas_tiendas(nro),
+  cuando          timestamptz not null default now(),
+  total_antes     numeric(12,2),
+  total_despues   numeric(12,2),
+  detalle_antes   jsonb,
+  detalle_despues jsonb,
+  anulada         boolean not null default false
+);
+create index if not exists notas_tiendas_hist_nro on public.notas_tiendas_hist (nro, id);
+alter table public.notas_tiendas_hist enable row level security;
+revoke all on public.notas_tiendas_hist from anon, authenticated;
+revoke all on sequence public.notas_tiendas_hist_id_seq from anon, authenticated;
+create or replace function public.notas_tiendas_historial() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if now() - old.creado_en >= interval '30 minutes'
+     and (new.total is distinct from old.total or coalesce(new.detalle, '[]'::jsonb) is distinct from coalesce(old.detalle, '[]'::jsonb)
+          or new.anulada is distinct from old.anulada) then
+    insert into public.notas_tiendas_hist (nro, total_antes, total_despues, detalle_antes, detalle_despues, anulada)
+    values (new.nro, old.total, new.total, old.detalle, new.detalle, new.anulada);
+  end if;
+  return null;
+end $$;
+revoke all on function public.notas_tiendas_historial() from public, anon, authenticated;
+drop trigger if exists notas_tiendas_historial on public.notas_tiendas;
+create trigger notas_tiendas_historial after update on public.notas_tiendas
+  for each row execute function public.notas_tiendas_historial();
 alter table public.notas_tiendas enable row level security;
 drop policy if exists nt_leer on public.notas_tiendas;
 drop policy if exists nt_agregar on public.notas_tiendas;
@@ -338,7 +368,10 @@ begin
                  'total_orig', n.total_orig, 'total', n.total, 'detalle', n.detalle, 'detalle_orig', n.detalle_orig,
                  'revisada', n.revisada_en is not null,
                  'ingresada', case when u.rol = 'admin' then n.ingresada_en is not null end,
-                 'ingresada_en', case when u.rol = 'admin' then n.ingresada_en end)
+                 'ingresada_en', case when u.rol = 'admin' then n.ingresada_en end,
+                 'hist', (select json_agg(json_build_object('cuando', h.cuando, 'total_antes', h.total_antes, 'total_despues', h.total_despues,
+                            'detalle_antes', h.detalle_antes, 'detalle_despues', h.detalle_despues, 'anulada', h.anulada) order by h.id desc)
+                            from public.notas_tiendas_hist h where h.nro = n.nro))
           from public.notas_tiendas n join public.ce_tiendas ti on ti.id = t
          where n.codigo_cliente = ti.monica_cliente and n.nro > coalesce(ti.monica_desde, 0)
            and not exists (select 1 from public.ce_ingresos i where i.tienda_id = t and i.factura = n.nro::text)

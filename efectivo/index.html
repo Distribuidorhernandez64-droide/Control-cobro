@@ -112,7 +112,8 @@ main{flex:1;padding:20px 20px calc(28px + env(safe-area-inset-bottom));display:f
 .vacio{padding:16px;font-size:14px;color:#5C6862;margin:0}
 .chip{height:32px;padding:0 10px;border:1px solid #D5DBD7;border-radius:8px;background:#FFF;font-size:12px;font-weight:600}
 .tm{margin-left:6px;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:700;vertical-align:1px}
-.tm.mod{background:#FDF0DC;color:#8A4B0B}.tm.anu{background:#EEF0EE;color:#5C6862}
+.tm.mod{background:#F6F0E6;color:#9A7B4F}.tm.anu{background:#EEF0EE;color:#7A8580}
+.tm.mod.viva{background:#E8820C;color:#FFF;box-shadow:0 1px 4px rgba(232,130,12,.35)}.tm.anu.viva{background:#5C6862;color:#FFF}
 .tachado{text-decoration:line-through;opacity:.55}
 .hoja-fondo{position:fixed;inset:0;z-index:50;background:rgba(22,33,28,.32);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s;touch-action:none}
 .hoja-fondo.open{opacity:1}
@@ -127,14 +128,19 @@ main{flex:1;padding:20px 20px calc(28px + env(safe-area-inset-bottom));display:f
 .hoja .cuerpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;border-top:1px solid #EEF1EF}
 .hoja .lista2{padding:2px 20px 8px}
 .pl .d .dq{display:inline-block;margin-left:6px;padding:0 6px;height:18px;line-height:18px;border-radius:5px;font-size:11px;font-weight:800;vertical-align:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pl .d .dq.mas{background:#E1F1E8;color:#145238}.pl .d .dq.menos{background:#FBE4E1;color:#B42318}
+.pl .d .dq.sube{background:#E1F1E8;color:#145238}.pl .d .dq.baja{background:#FBE4E1;color:#B42318}
 .pl .d .otro{display:block;margin-top:2px;color:#8A4B0B;font-weight:600}
 .pl.quit .d b{color:#8A958F;text-decoration:line-through;text-decoration-color:rgba(138,149,143,.6)}.pl.quit .d b .dq{text-decoration:none}
 .pl.quit .q{color:#8A958F}.pl.quit .i{color:#B42318}
-.resc{margin:14px 20px 4px;padding:12px 14px;border-radius:12px;background:#FDF6EA;color:#5C3A0B;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.resc .col span:first-child{font-size:11px;font-weight:600;opacity:.8}.resc .col span:last-child{font-size:16px;font-weight:800}
-.resc .dif{font-size:13px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.7)}
-.gcam{padding:10px 20px 0;font-size:11px;font-weight:700;letter-spacing:.4px;color:#5C6862}
+.hoja .pest{display:flex;gap:4px;margin:0 20px 10px;padding:3px;background:#EEF0EE;border-radius:9px;width:max-content}
+.hoja .pest button{height:28px;padding:0 14px;border:0;border-radius:7px;background:transparent;font-size:12.5px;font-weight:600;color:#5C6862}
+.hoja .pest button.on{background:#FFF;color:#16211C;box-shadow:0 1px 2px rgba(22,33,28,.12)}
+.hcam{border-bottom:8px solid #F5F6F4}
+.hcab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 20px 4px;font-size:12px;font-weight:600;color:#5C6862}
+.hcab b{font-size:13px;color:#16211C;white-space:nowrap}.hcab b i{font-style:normal;margin-left:6px;font-size:12px}
+.hcab b.anu{color:#5C6862}
+.hcab i.sube,.pl .i.sube,.pl .q.sube{color:#145238}.hcab i.baja,.pl .i.baja,.pl .q.baja{color:#B42318}
+.horig{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px 18px;font-size:12px;color:#5C6862}.horig b{font-size:13px;color:#16211C}
 .ing{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:700;vertical-align:1px;white-space:nowrap}
 .ing.si{background:#E1F1E8;color:#145238}.ing.no{background:#FBE4E1;color:#B42318}
 .b.cbdg{position:relative;white-space:nowrap}
@@ -151,8 +157,6 @@ main{flex:1;padding:20px 20px calc(28px + env(safe-area-inset-bottom));display:f
 .ck[aria-pressed="true"] span{background:#1B6B4F;border-color:#1B6B4F;color:#FFF}
 .listo{background:#FFF;border-radius:14px;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#5C6862;font-size:14px}
 .listo b{color:#145238;font-size:16px}
-.ingst{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 20px 12px;font-size:13px;font-weight:600;color:#145238}
-.ingst button{height:34px;padding:0 10px;border:0;background:transparent;color:#5C6862;font-size:13px;font-weight:600}
 .pl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid #F1F3F2;font-size:14px}
 .pl:last-child{border-bottom:0}
 .pl .q{font-weight:700;text-align:right;color:#16211C}
@@ -160,8 +164,6 @@ main{flex:1;padding:20px 20px calc(28px + env(safe-area-inset-bottom));display:f
 .pl .i{font-weight:600;white-space:nowrap}
 .hoja .pie{flex:none;display:flex;justify-content:space-between;align-items:baseline;padding:12px 20px 14px;border-top:1px solid #EEF1EF;font-size:13px;color:#5C6862}
 .hoja .pie b{font-size:20px;color:#16211C}
-.revisar{background:#FFF;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 3px 0 0 #D69A2D}
-.hoja .acc{flex:none;padding:0 20px 16px;display:flex;gap:10px}.hoja .acc .b{flex:1}
 .cambios{margin:12px 20px 4px;padding:12px 14px;border-radius:12px;background:#FDF6EA;color:#5C3A0B;font-size:13px;display:flex;flex-direction:column;gap:6px}
 .cambios .t{font-weight:700;font-size:12px;letter-spacing:.2px}
 .cambios div{display:flex;justify-content:space-between;gap:10px}
@@ -226,7 +228,7 @@ main{flex:1;padding:20px 20px calc(28px + env(safe-area-inset-bottom));display:f
 // ===== Control de Efectivo · Distribuidora Hernández =====
 // Datos en la misma base de Cobros (Supabase), en tablas propias (ce_...), solo por funciones (supabase/efectivo.sql).
 // Funciona sin internet: lo que se anota se guarda en el celular y se envía solo cuando vuelve la señal.
-const VERSION = '2026-11-30.4';
+const VERSION = '2026-11-30.5';
 const SB_URL = 'https://shlolncjhfzqmcllwjrk.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
 const TZ = 'America/Guatemala';
@@ -522,9 +524,10 @@ const cargando = () => `<p class="vacio" style="text-align:center">${S.online ? 
 // ---------- notas de Monica ----------
 const impLinea = l => n2((Number(l.q) || 0) * (Number(l.p) || 0) - (Number(l.x) || 0));
 const cantTxt = q => { q = Number(q) || 0; return Number.isInteger(q) ? String(q) : q.toFixed(2).replace(/0+$/, '').replace(/\.$/, ''); };
-function cambiosNota(i) {
-  const a = Array.isArray(i.detalle_orig) ? i.detalle_orig : [], b = Array.isArray(i.detalle) ? i.detalle : [];
-  const agr = ls => { const o = new Map(); ls.forEach(l => { const k = l.c ? 'c' + l.c : 'd' + (l.d || '');
+// Qué cambió entre dos versiones de la nota (por producto): agregaron, quitaron y cambios de precio o descuento
+function difDetalle(a, b) {
+  a = Array.isArray(a) ? a : []; b = Array.isArray(b) ? b : [];
+  const agr = ls => { const o = new Map(); ls.forEach(l => { const k = claveL(l);
     const g = o.get(k) || { d: l.d || l.c || '', q: 0, G: 0, X: 0 }; g.q += Number(l.q) || 0; g.G += (Number(l.q) || 0) * (Number(l.p) || 0); g.X += Number(l.x) || 0; o.set(k, g); }); return o; };
   const A = agr(a), B = agr(b), quit = [], agre = [], otros = [], E = 1e-6;
   A.forEach((g, k) => { const h = B.get(k);
@@ -538,69 +541,74 @@ function cambiosNota(i) {
   B.forEach((h, k) => { if (!A.has(k) && h.q > E) agre.push({ k, d: h.d, q: h.q, m: n2(h.G - h.X) }); });
   return { quit, agre, otros };
 }
-const tagNota = i => i.anulada ? '<span class="tm anu">Anulada</span>' : i.modificada ? '<span class="tm mod">Modificada</span>' : '';
-// ¿Ya se pasó al sistema de la tienda? Solo lo ve administración
-const tagIng = i => !admReal() || !i.monica || i.anulada || i.ingresada ? '' : '<span class="ing no">Pendiente de ingresar</span>';
+const cambiosNota = i => difDetalle(i.detalle_orig, i.detalle);
+// Modificada / Anulada: resaltada mientras administración no ha visto los cambios; después, tenue
+const tagNota = i => { const viva = admReal() && !i.revisada ? ' viva' : '';
+  return i.anulada ? `<span class="tm anu${viva}">Anulada</span>` : i.modificada ? `<span class="tm mod${viva}">Modificada</span>` : ''; };
+// ¿Ya se pasó al sistema de la tienda? Solo lo ve administración, y solo cuando falta
+const tagIng = i => !admReal() || !i.monica || i.anulada || i.ingresada ? '' : '<span class="ing no">Sin ingresar</span>';
 const porIngresar = d => d.ingresos.filter(i => i.monica && !i.anulada && !i.ingresada);
 const subNota = i => i.modificada && !i.anulada && i.total_orig != null ? ` · Antes ${fmt(i.total_orig)}` : '';
-// Notas de Monica anuladas o modificadas que administración todavía no revisa
-function porRevisar(d) { return d.ingresos.filter(i => i.monica && (i.anulada || i.modificada) && !i.revisada).sort((a, b) => a.fecha < b.fecha ? 1 : -1); }
-function revisarHtml(d) {
-  const rs = porRevisar(d); if (!rs.length) return '';
-  return `<section class="sec"><div class="sech"><h2 style="color:#8A4B0B">Revisar</h2></div><div class="revisar">${rs.map(i => `<button class="fila" data-a="verNota" data-id="${i.id}" data-lp="${i.id}"><span class="col"><span class="t1">Factura ${esc(i.factura)}${tagNota(i)}</span><span class="t2">${fdate(i.fecha)}${i.anulada ? ' · ya no suma' : ' · Antes ' + fmt(i.total_orig) + ' · Ahora ' + fmt(i.total)}</span></span>${ICO.chev.replace('class="chev"', 'class="chev" style="transform:rotate(-90deg)"')}</button>`).join('')}</div></section>`;
-}
-// Hoja de la factura: arriba el título (fijo), en medio lo que se desliza (Productos o Cambios), abajo el total y los botones.
 const claveL = l => l.c ? 'c' + l.c : 'd' + (l.d || '');
 const admReal = () => esAdmin() && !S.preview;
-function verNota(id) {
+const cuandoTxt = iso => { const f = diaDe(iso); return diaCorto(f) + '/' + f.slice(5, 7) + ' · ' + horaDe(iso); };
+
+// Hoja de la factura: arriba el título (fijo), en medio lo que se desliza, abajo el total.
+// Siempre abre con todos los productos y el cambio a la par; si la modificaron o anularon, una pestaña "Cambios" con el historial.
+function verNota(id, vista) {
   const d = D(); const i = d && d.ingresos.find(x => x.id === id); if (!i || !i.monica) return;
   const det = Array.isArray(i.detalle) ? i.detalle : [];
   const c = i.modificada && !i.anulada ? cambiosNota(i) : null;
-  // Cambio de cada producto, a la par: +agregado (verde) / −quitado (rojo) y cambios de precio o descuento
-  const dq = {}, txt = {};
-  if (c) { c.agre.forEach(x => { dq[x.k] = (dq[x.k] || 0) + x.q; }); c.quit.forEach(x => { if (!x.todo) dq[x.k] = (dq[x.k] || 0) - x.q; });
-    c.otros.forEach(x => { (txt[x.k] = txt[x.k] || []).push(x.t); }); }
-  const usado = {};   // si el producto sale en varias líneas, el cambio se pone solo en la primera
-  const filaP = l => { const k = claveL(l); const pri = !usado[k]; usado[k] = 1; const q = pri ? dq[k] : 0, ot = pri ? txt[k] : null;
-    const m = q ? `<span class="dq ${q > 0 ? 'mas' : 'menos'}">${q > 0 ? '+' : '−'}${cantTxt(Math.abs(q))}</span>` : '';
-    return `<div class="pl"><span class="q">${cantTxt(l.q)}</span><span class="d"><b>${esc(l.d || l.c || '')}${m}</b><span>${l.c ? 'Cód. ' + esc(l.c) + ' · ' : ''}${fmt(l.p)} c/u${Number(l.x) > 0 ? ' · desc. −' + fmt(l.x) : ''}</span>${ot ? `<span class="otro">${ot.map(esc).join(' · ')}</span>` : ''}</span><span class="i">${fmt(impLinea(l))}</span></div>`; };
-  // Productos que quitaron completos: al final, tachados
-  const quitados = c ? c.quit.filter(x => x.todo) : [];
-  const filasQ = quitados.map(x => `<div class="pl quit"><span class="q">${cantTxt(x.q)}</span><span class="d"><b>${esc(x.d)}<span class="dq menos">Quitado</span></b></span><span class="i">−${fmt(x.m)}</span></div>`).join('');
-  const nCam = c ? new Set(Object.keys(dq).filter(k => Math.abs(dq[k]) > 1e-6).concat(quitados.map(x => x.k), Object.keys(txt))).size : 0;
-  let res = '';
-  if (i.anulada) res = `<div class="resc"><span class="col"><span>Anulada en Monica</span><span>Ya no suma al balance</span></span></div>`;
-  else if (c) { const dif = n2(Number(i.total) - Number(i.total_orig));
-    res = `<div class="resc"><span class="col"><span>Antes</span><span>${fmt(i.total_orig)}</span></span>${ICO.flecha.replace('margin-bottom:4px', 'margin:0').replace('#9AA59F', 'currentColor')}<span class="col"><span>Ahora</span><span>${fmt(i.total)}</span></span><span class="dif">${dif > 0 ? '+' : ''}${fmt(dif)}</span></div>
-      ${nCam ? `<div class="gcam">${nCam} producto${nCam === 1 ? '' : 's'} con cambios</div>` : ''}`; }
-  const productos = `${res}<div class="lista2">${det.map(filaP).join('') || '<p class="vacio" style="padding:16px 0">Sin productos.</p>'}${filasQ}</div>`;
-  // Botones de abajo (solo administración): Revisado y si ya se pasó al sistema de la tienda
-  const verRev = admReal() && (i.anulada || i.modificada) && !i.revisada;
-  const verIng = admReal() && !i.anulada;
-  const acc = [];
-  if (verRev) acc.push(`<button class="b n" data-a="revisarNota" data-id="${esc(id)}">Revisado</button>`);
-  if (verIng && !i.ingresada) acc.push(`<button class="b g" data-a="marcarIng" data-id="${esc(id)}">Ya la ingresé</button>`);
-  const ingSt = verIng && i.ingresada ? `<div class="ingst"><span>✓ Ingresada${i.ingresada_en ? ' el ' + fcorta(diaDe(i.ingresada_en)) + ' · ' + horaDe(i.ingresada_en) : ''}</span><button data-a="marcarIng" data-id="${esc(id)}">Quitar</button></div>` : '';
+  const hayCam = !!(i.anulada || i.modificada);
+  const ver = hayCam && vista === 'cam' ? 'cam' : 'prod';
+  // Al abrir "Cambios", administración ya los vio: la etiqueta queda tenue
+  if (ver === 'cam' && admReal() && !i.revisada) { i.revisada = true; setD(d); encolar('ce_revisar_nota', { p_nro: Number(i.factura) }); sync(); }
+  let cuerpo;
+  if (ver === 'prod') {
+    // Cambio de cada producto, a la par: +agregado (verde) / −quitado (rojo) y cambios de precio o descuento
+    const dq = {}, txt = {};
+    if (c) { c.agre.forEach(x => { dq[x.k] = (dq[x.k] || 0) + x.q; }); c.quit.forEach(x => { if (!x.todo) dq[x.k] = (dq[x.k] || 0) - x.q; });
+      c.otros.forEach(x => { (txt[x.k] = txt[x.k] || []).push(x.t); }); }
+    const usado = {};   // si el producto sale en varias líneas, el cambio se pone solo en la primera
+    const filaP = l => { const k = claveL(l); const pri = !usado[k]; usado[k] = 1; const q = pri ? dq[k] : 0, ot = pri ? txt[k] : null;
+      const m = q ? `<span class="dq ${q > 0 ? 'sube' : 'baja'}">${q > 0 ? '+' : '−'}${cantTxt(Math.abs(q))}</span>` : '';
+      return `<div class="pl"><span class="q">${cantTxt(l.q)}</span><span class="d"><b>${esc(l.d || l.c || '')}${m}</b><span>${l.c ? 'Cód. ' + esc(l.c) + ' · ' : ''}${fmt(l.p)} c/u${Number(l.x) > 0 ? ' · desc. −' + fmt(l.x) : ''}</span>${ot ? `<span class="otro">${ot.map(esc).join(' · ')}</span>` : ''}</span><span class="i">${fmt(impLinea(l))}</span></div>`; };
+    const quitados = c ? c.quit.filter(x => x.todo) : [];
+    const filasQ = quitados.map(x => `<div class="pl quit"><span class="q">${cantTxt(x.q)}</span><span class="d"><b>${esc(x.d)}<span class="dq baja">Quitado</span></b></span><span class="i">−${fmt(x.m)}</span></div>`).join('');
+    cuerpo = `<div class="lista2">${det.map(filaP).join('') || '<p class="vacio" style="padding:16px 0">Sin productos.</p>'}${filasQ}</div>`;
+  } else {
+    // Historial: lo más reciente arriba; hasta abajo, cómo se hizo la factura
+    const fila = (x, cls, signo) => `<div class="pl"><span class="q ${cls}">${x.q != null ? signo + cantTxt(x.q) : ''}</span><span class="d"><b>${esc(x.d)}${cls === 'baja' && x.todo ? '<span class="dq baja">Quitado</span>' : ''}</b>${x.t ? `<span class="otro">${esc(x.t)}</span>` : ''}</span><span class="i ${cls}">${x.m != null ? signo + fmt(x.m) : ''}</span></div>`;
+    const bloque = (cuando, antes, despues, dA, dB, anul) => {
+      const z = difDetalle(dA, dB); const dif = n2(Number(despues) - Number(antes));
+      const filas = z.agre.map(x => fila(x, 'sube', '+')).concat(z.quit.map(x => fila(x, 'baja', '−')), z.otros.map(x => fila(x, '', ''))).join('');
+      return `<div class="hcam"><div class="hcab"><span>${cuando ? cuandoTxt(cuando) : 'Cambios'}</span>${anul ? '<b class="anu">Anulada</b>' : `<b>${fmt(antes)} → ${fmt(despues)}<i class="${dif < 0 ? 'baja' : 'sube'}">${dif > 0 ? '+' : ''}${fmt(dif)}</i></b>`}</div>
+        ${filas ? `<div class="lista2">${filas}</div>` : ''}</div>`; };
+    const hs = Array.isArray(i.hist) ? i.hist : [];
+    const bloques = hs.length ? hs.map((h, k) => bloque(h.cuando, h.total_antes, h.total_despues, h.detalle_antes, h.detalle_despues, h.anulada && !(hs[k + 1] && hs[k + 1].anulada)))
+      : [bloque(i.modificada_en, i.total_orig, i.total, i.detalle_orig, i.detalle, i.anulada)];
+    cuerpo = `${bloques.join('')}<div class="horig"><span>Factura original · ${dia(i.fecha)}${i.hora ? ' · ' + esc(i.hora) : ''}</span><b>${fmt(i.total_orig)}</b></div>`;
+  }
+  const pest = hayCam ? `<div class="pest" role="tablist"><button role="tab" data-a="notaVer" data-id="${esc(id)}" data-v="prod" class="${ver === 'prod' ? 'on' : ''}" aria-selected="${ver === 'prod'}">Productos</button><button role="tab" data-a="notaVer" data-id="${esc(id)}" data-v="cam" class="${ver === 'cam' ? 'on' : ''}" aria-selected="${ver === 'cam'}">Cambios</button></div>` : '';
   const scroll = cerrarNota(true);
   const el = document.createElement('div'); el.className = 'hoja-fondo'; el.id = 'hojaNota';
-  el.innerHTML = `<div class="hoja ${det.length > 6 || res ? '' : 'corta'}" role="dialog" aria-modal="true" aria-label="Productos de la factura ${esc(i.factura)}">
+  el.innerHTML = `<div class="hoja ${det.length > 6 || hayCam ? '' : 'corta'}" role="dialog" aria-modal="true" aria-label="Productos de la factura ${esc(i.factura)}">
     <div class="tope" data-arrastre><div class="asa"></div>
       <div class="cab"><div><b>Factura ${esc(i.factura)}${tagNota(i)}</b><span class="sb">${esc(d.tienda.nombre)} · ${dia(i.fecha)}${i.hora ? ' · ' + esc(i.hora) : ''}</span></div>
-        <button class="ib" data-a="cerrarNota" aria-label="Cerrar">${ICO.cerrar}</button></div></div>
-    <div class="cuerpo">${productos}</div>
-    <div class="pie"><span>${det.length} producto${det.length === 1 ? '' : 's'}</span><b class="${i.anulada ? 'tachado' : ''}">${fmt(i.total)}</b></div>
-    ${ingSt}${acc.length ? `<div class="acc">${acc.join('')}</div>` : ''}</div>`;
+        <button class="ib" data-a="cerrarNota" aria-label="Cerrar">${ICO.cerrar}</button></div>${pest}</div>
+    <div class="cuerpo">${cuerpo}</div>
+    <div class="pie"><span>${det.length} producto${det.length === 1 ? '' : 's'}</span><b class="${i.anulada ? 'tachado' : ''}">${fmt(i.total)}</b></div></div>`;
   el.addEventListener('click', e => { if (e.target === el) cerrarNota(); });
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
-  S.notaTab = { id };
-  if (scroll != null) { el.classList.add('open'); const cu = el.querySelector('.cuerpo'); if (cu && scroll.id === id) cu.scrollTop = scroll.top; }
+  S.notaTab = { id, v: ver };
+  if (scroll != null) { el.classList.add('open'); const cu = el.querySelector('.cuerpo'); if (cu && scroll.id === id && scroll.v === ver) cu.scrollTop = scroll.top; }
   else requestAnimationFrame(() => el.classList.add('open'));
 }
 // Cierra la hoja. Con 'ya' la quita de una vez (para volver a pintarla) y devuelve dónde iba deslizada.
 function cerrarNota(ya) { const el = document.getElementById('hojaNota'); if (!el) return null;
-  const cu = el.querySelector('.cuerpo'); const pos = { id: S.notaTab && S.notaTab.id, top: cu ? cu.scrollTop : 0 };
+  const cu = el.querySelector('.cuerpo'); const pos = { id: S.notaTab && S.notaTab.id, v: S.notaTab && S.notaTab.v, top: cu ? cu.scrollTop : 0 };
   if (ya) { el.remove(); return pos; }
-  document.body.style.overflow = ''; S.notaTab = null;
+  document.body.style.overflow = ''; S.notaTab = null; if (S.ses) render();
   el.classList.remove('open'); const h = el.querySelector('.hoja'); if (h) h.style.transform = 'translateY(100%)';
   setTimeout(() => el.remove(), 220); return null; }
 // Arrastrar la hoja hacia abajo (desde el título) la cierra
@@ -674,8 +682,7 @@ function vistaAdmin() {
         ? `<button class="fila apagada" data-a="dia" data-fecha="${v.fecha}"><span class="col"><span class="t1">${dia(v.fecha)}</span>${v.marcado.nota ? `<span class="t2">${esc(v.marcado.nota)}</span>` : ''}</span><span class="marca">${v.marcado.motivo === 'descanso' ? 'Descanso' : 'Cerrado'}</span></button>`
         : `<div class="fila"><span class="col"><span class="t1">${diaMarca(v, true)}${tc(d, v)}</span>${lineaAdm(d, v)}</span><span class="mn" style="font-weight:600">${fmt(v.monto)}</span></div>`).join('')}
       ${!filasAdm.length ? '<p class="vacio">Todo lo anotado ya fue entregado.</p>' : ''}${masBtn('adm', filasAdm.length)}</div></section>
-  ${revisarHtml(d)}
-  <div class="dos"><button class="b n med cbdg" data-a="porIngresar">Ingresar mercadería${porIngresar(d).length ? `<span class="bdg" aria-label="${porIngresar(d).length} pendientes de ingresar">${porIngresar(d).length}</span>` : ''}</button><button class="b l med" data-a="ajustes">Saldo y tope</button></div>
+  <div class="dos"><button class="b n med cbdg" data-a="porIngresar">Ingresar mercadería${porIngresar(d).length ? `<span class="bdg" aria-label="${porIngresar(d).length} sin ingresar">${porIngresar(d).length}</span>` : ''}</button><button class="b l med" data-a="ajustes">Saldo y tope</button></div>
   <section class="sec"><div class="sech"><h2>Últimos movimientos</h2>${d.ingresos.length && S.movF !== 'efectivo' ? '<span class="tip">Desliza una factura ← para editar</span>' : ''}</div>
     <div class="filtros" role="group" aria-label="Filtrar movimientos">${[['todos', 'Todos'], ['efectivo', 'Efectivo'], ['merc', 'Mercadería']].map(([k, t]) => `<button data-a="movF" data-k="${k}" class="${S.movF === k ? 'on' : ''}" aria-pressed="${S.movF === k}">${t}</button>`).join('')}</div>
     <div class="lista">${movs.length ? movs.slice(0, S.lim.mov).map(m => {
@@ -703,12 +710,12 @@ function vistaPorIngresar() {
   const tot = n2(pend.reduce((a, i) => a + Number(i.total), 0));
   const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   return `<div class="repcab"><button class="atras" data-a="home">${ICO.atras}Volver</button></div>
-  <div class="form" style="gap:14px"><div><h2>Ingresar mercadería</h2><p class="sub">${esc(d.tienda.nombre)} · facturas de Monica pendientes de pasar al sistema de la tienda</p></div>
-  ${ls.length ? `<div class="pcab"><span>${pend.length ? pend.length + (pend.length === 1 ? ' pendiente' : ' pendientes') + ' de ingresar' : 'Todo ingresado'}</span>${pend.length ? `<b>${fmt(tot)}</b>` : ''}</div>
+  <div class="form" style="gap:14px"><div><h2>Ingresar mercadería</h2><p class="sub">${esc(d.tienda.nombre)} · facturas de Monica que faltan en el sistema de la tienda</p></div>
+  ${ls.length ? `<div class="pcab"><span>${pend.length ? pend.length + ' sin ingresar' : 'Todo ingresado'}</span>${pend.length ? `<b>${fmt(tot)}</b>` : ''}</div>
     <div class="lista">${ls.map(i => { const det = Array.isArray(i.detalle) ? i.detalle.length : 0;
       return `<div class="pi ${i.ingresada ? 'ok' : ''}"><button class="ab" data-a="verNota" data-id="${i.id}" data-lp="${i.id}"><span class="col"><span class="t1">Factura ${esc(i.factura)}${tagNota(i)}</span><span class="t2">${diaCorto(i.fecha)}/${i.fecha.slice(5, 7)}${i.hora ? ' · ' + esc(i.hora) : ''} · ${det} producto${det === 1 ? '' : 's'}</span></span><span class="mn">${fmt(i.total)}</span></button>
         <button class="ck" data-a="marcarIng" data-id="${i.id}" aria-pressed="${!!i.ingresada}" aria-label="${i.ingresada ? 'Quitar marca de ingresada' : 'Marcar como ingresada'}"><span>${ck}</span></button></div>`; }).join('')}</div>
-    <p class="nota" style="text-align:center">Toca una factura para ver sus productos. Marca ✓ cuando ya la ingresaste.</p>`
+    <p class="nota" style="text-align:center">Toca una factura para ver sus productos. Marca ✓ al ingresarla.</p>`
   : `<div class="listo"><b>Todo ingresado</b><span>No hay facturas pendientes de ingresar en esta tienda.</span></div>`}
   <button class="devolver" data-a="ingreso" style="margin-top:-4px">Agregar factura a mano</button></div>`;
 }
@@ -965,6 +972,7 @@ const A = {
   tienda(el) { S.semOff = 0; S.tienda = el.dataset.id; LS.set('ce_tienda_admin', S.tienda); S.lim = Object.assign({}, LIM0); S.swiped = null; render(); sync(); },
   verNota(el) { if (_lpHecho) { _lpHecho = false; return; } verNota(el.dataset.id); },
   cerrarNota() { cerrarNota(); },
+  notaVer(el) { verNota(el.dataset.id, el.dataset.v); },
   porIngresar() { abrir('porIngresar', { hechas: {} }); sync(); },
   marcarIng(el) {
     const d = D(); const i = d && d.ingresos.find(x => x.id === el.dataset.id); if (!i || !i.monica || i.anulada) return;
@@ -972,17 +980,10 @@ const A = {
     if (S.view === 'porIngresar') { S.f.hechas = S.f.hechas || {}; S.f.hechas[i.id] = true; }
     encolar('ce_ingresar_nota', { p_nro: Number(i.factura), p_si: si });
     try { navigator.vibrate && navigator.vibrate(15); } catch (x) {}
-    if (document.getElementById('hojaNota')) verNota(i.id);
-    if (S.view !== 'porIngresar') avisar('Factura ' + i.factura + (si ? ' ingresada' : ' pendiente de ingresar'));
+    if (S.view !== 'porIngresar') avisar('Factura ' + i.factura + (si ? ' ingresada' : ' sin ingresar'));
     render(); sync();
   },
   semMov(el) { S.semOff = (S.semOff || 0) + Number(el.dataset.d); render(); },
-  revisarNota(el) {
-    const d = D(); const i = d && d.ingresos.find(x => x.id === el.dataset.id); if (!i) return;
-    i.revisada = true; setD(d);
-    encolar('ce_revisar_nota', { p_nro: Number(i.factura) });
-    cerrarNota(); avisar('Factura ' + i.factura + ' revisada'); render(); sync();
-  },
   quitarAviso() { S.aviso = ''; render(); },
   preview() { S.preview = true; S.swiped = null; S.lim = Object.assign({}, LIM0); render(); window.scrollTo(0, 0); },
   cerrarPreview() { S.preview = false; S.lim = Object.assign({}, LIM0); render(); window.scrollTo(0, 0); },

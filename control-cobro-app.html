@@ -926,6 +926,10 @@
   .kx-h summary{list-style:none;display:flex;justify-content:space-between;align-items:baseline;cursor:pointer;font-size:14px;font-weight:800}
   .kx-h summary::-webkit-details-marker{display:none}
   .kx-h summary span{font-size:12px;font-weight:700;color:var(--mut)}
+  .kx-hacc{display:flex;gap:8px;margin-top:12px}.kx-hacc .kx-b{flex:1;height:40px;font-size:13.5px}
+  .kx-edit{margin:12px 0 2px;display:flex;align-items:center;gap:10px;background:var(--yellow2);border-radius:14px;padding:10px 12px 10px 14px;font-size:13px;font-weight:700;color:#6f5a14}
+  .kx-edit span{flex:1}.kx-edit b{color:var(--ink);font-weight:900}
+  .kx-edit button{height:32px;padding:0 12px;border-radius:10px;border:none;background:rgba(28,36,51,.08);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}
   .kx-h pre{white-space:pre-wrap;font-family:inherit;font-size:13px;font-weight:700;color:#5b6472;margin:8px 0 0;line-height:1.5}
   .kx-toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-10px);z-index:470;background:var(--ink);color:#fff;border-radius:14px;padding:11px 16px;font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:all .2s;max-width:calc(100% - 32px)}
   .kx-toast.ver{opacity:1;transform:translateX(-50%);pointer-events:auto}
@@ -4175,10 +4179,12 @@ const ICO_KX_BASURA=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none"
 const ICO_KX_MANO=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>`;
 const ICO_KX_CAJAS=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1c2433" stroke-width="2" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>`;
 
-function kxGuardarDraft(){try{localStorage.setItem('kxDraft',JSON.stringify(KX.draft));}catch(e){}}
+function kxGuardarDraft(){try{localStorage.setItem('kxDraft',JSON.stringify(KX.draft));localStorage.setItem('kxEdit',JSON.stringify(KX.edit||{}));}catch(e){}}
+const kxFechaCorta=iso=>new Date(iso).toLocaleDateString('es-GT',{weekday:'short',day:'numeric',month:'short'});
 async function kxAbrir(){
   if(!esMaestro())return;
   try{KX.draft=JSON.parse(localStorage.getItem('kxDraft')||'{}')||{};}catch(e){KX.draft={};}
+  try{KX.edit=JSON.parse(localStorage.getItem('kxEdit')||'{}')||{};}catch(e){KX.edit={};}
   let p=document.getElementById('kxPanel');if(!p){p=document.createElement('div');p.id='kxPanel';document.body.appendChild(p);}
   p.className='al-ov open';document.body.classList.add('pe-bloqueo');KX.abierto=true;
   p.innerHTML=`<div class="kx-cab"><div class="kx-top"><div><h2>Kardex</h2><div class="kx-sub">Cargando…</div></div>
@@ -4244,6 +4250,8 @@ function kxRender(){
 function kxCuerpo(p){
   const prods=p.productos||[],cada=kxN(p.cada_dias),ent=kxN(p.entrega_dias),res=kxN(p.reserva);
   let h='';
+  const ed=KX.edit&&KX.edit[p.id];
+  if(ed)h+=`<div class="kx-edit"><span>Modificando el pedido del <b>${esc(kxFechaCorta(ed.at))}</b></span><button onclick="kxCancelarEdit()">Cancelar</button></div>`;
   if(!(cada>0))h+=`<div class="kx-falta"><div><b>¿Cada cuántos días te visita ${esc(p.nombre)}?</b>Con eso te digo cuánto pedir.</div><button onclick="kxAjustes()">Poner días</button></div>`;
   else h+=`<button class="kx-plan" onclick="kxAjustes()">${ICO_KX_CAL}<span>Visita cada <b>${kxF(cada)} ${cada===1?'día':'días'}</b> · llega en <b>${ent>0?kxF(ent)+(ent===1?' día':' días'):'el mismo día'}</b> · reserva <b>${kxF(res>=0?res:25)} %</b></span></button>`;
   if(!prods.length)return h+`<div class="kx-vacio"><b>Sin productos</b>Toca + para buscar en Monica y agregarlos.</div>`;
@@ -4304,8 +4312,9 @@ function kxBarra(){
 }
 // Borrar todo el pedido de este proveedor (queda en 0, como al empezar); se puede deshacer
 function kxBorrar(){const p=kxP();if(!p)return;const antes=KX.draft[p.id];if(!antes||!Object.keys(antes).length)return;
-  delete KX.draft[p.id];kxGuardarDraft();kxRender();
-  kxToast('Pedido borrado','Deshacer',()=>{KX.draft[p.id]=antes;kxGuardarDraft();if(KX.cur===p.id)kxRender();});}
+  const ed=KX.edit&&KX.edit[p.id];delete KX.draft[p.id];if(ed)delete KX.edit[p.id];kxGuardarDraft();kxRender();
+  kxToast('Pedido borrado','Deshacer',()=>{KX.draft[p.id]=antes;if(ed)KX.edit[p.id]=ed;kxGuardarDraft();if(KX.cur===p.id)kxRender();});}
+function kxCancelarEdit(){const p=kxP();if(!p)return;delete KX.draft[p.id];delete KX.edit[p.id];kxGuardarDraft();kxRender();kxToast('Se dejó como estaba');}
 function kxUsarSug(){const p=kxP();if(!p)return;const d=KX.draft[p.id]=KX.draft[p.id]||{};let n=0;
   (p.productos||[]).forEach(x=>{if(x.surtido)return;const s=kxSug(p,x);if(s.t==='ok'&&s.q>0&&!(kxN(d[x.c])>0)){d[x.c]=String(s.q);n++;}});
   kxGuardarDraft();kxRender();kxToast(n?(n===1?'1 sugerido puesto':`${n} sugeridos puestos`):'Ya estaban puestos');}
@@ -4557,7 +4566,8 @@ function kxTexto(p){
   (p.productos||[]).forEach(x=>{const q=kxN(d[x.c]);if(!(q>0))return;const f=x.fam||'OTROS';let g=fams.find(a=>a[0]===f);if(!g)fams.push(g=[f,[]]);g[1].push([x,q]);});
   const L=[];fams.forEach(([f,xs])=>{L.push('*'+f+'*');xs.forEach(([x,q])=>{const u=kxU(x),s=kxSug(p,x);u==='paq'?pq+=q:cj+=q;
     L.push(`${kxF(q)} ${u} - ${kxNom(x.n)}`);items.push({c:x.c,n:x.n,q,u,sug:s.t==='ok'?s.q:null});});L.push('');});
-  const hoy=new Date().toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const ed=KX.edit&&KX.edit[p.id];
+  const hoy=new Date(ed?ed.at:Date.now()).toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric'});
   const txt=`*PEDIDO ${p.nombre.toUpperCase()} ${hoy}*\n\n${L.join('\n')}*TOTAL: ${[cj?kxF(cj)+' cja':'',pq?kxF(pq)+' paq':''].filter(Boolean).join(' + ')}*`;
   return {txt,items};
 }
@@ -4571,18 +4581,37 @@ async function kxEnviar(compartir){
   if(compartir&&navigator.share){try{await navigator.share({text:txt});}catch(e){if(e&&e.name==='AbortError')return;}}
   else{let ok=true;try{await navigator.clipboard.writeText(txt);}catch(e){ok=false;}
     if(!ok){m.className='kx-msg mal';m.textContent='No se pudo copiar. Mantén presionado el texto para copiarlo.';return;}}
-  const r=await sb.from('kardex_pedidos').insert({prov:p.id,items,texto:txt,hecho_por:sesion?sesion.nombre:'?'}).select('*').single();
-  if(r.error){m.className='kx-msg mal';m.textContent='Se envió, pero no se guardó en el historial';return;}
-  (KX.ped[p.id]=KX.ped[p.id]||[]).unshift(r.data);delete KX.draft[p.id];kxGuardarDraft();
-  kxCerrarHoja();kxRender();kxToast(compartir&&navigator.share?'Pedido guardado':'Copiado y guardado');
+  const ed=KX.edit&&KX.edit[p.id];
+  // Si se está modificando un pedido del historial, se cambia ese mismo (misma fecha); si no, se guarda uno nuevo
+  const r=ed?await sb.from('kardex_pedidos').update({items,texto:txt}).eq('id',ed.id).select('*').maybeSingle()
+            :await sb.from('kardex_pedidos').insert({prov:p.id,items,texto:txt,hecho_por:sesion?sesion.nombre:'?'}).select('*').single();
+  if(r.error||!r.data){m.className='kx-msg mal';m.textContent='Se envió, pero no se guardó en el historial';return;}
+  const L=KX.ped[p.id]=KX.ped[p.id]||[];
+  if(ed){const i=L.findIndex(o=>o.id===ed.id);if(i>=0)L[i]=r.data;else L.unshift(r.data);delete KX.edit[p.id];}else L.unshift(r.data);
+  delete KX.draft[p.id];kxGuardarDraft();
+  kxCerrarHoja();kxRender();kxToast(ed?'Pedido modificado':compartir&&navigator.share?'Pedido guardado':'Copiado y guardado');
 }
-function kxVaciar(){const p=kxP();delete KX.draft[p.id];kxGuardarDraft();kxCerrarHoja();kxRender();}
+function kxVaciar(){const p=kxP();delete KX.draft[p.id];if(KX.edit)delete KX.edit[p.id];kxGuardarDraft();kxCerrarHoja();kxRender();}
+// Historial: copiar el texto de un pedido, o cargarlo otra vez para modificarlo
+function kxTextoDe(p,o){if(o.texto)return o.texto;const its=o.items||[];let cj=0,pq=0;its.forEach(i=>{i.u==='paq'?pq+=+i.q:cj+=+i.q;});
+  return `*PEDIDO ${p.nombre.toUpperCase()} ${new Date(o.at).toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric'})}*\n\n`+its.map(i=>`${kxF(+i.q)} ${i.u} - ${kxNom(i.n)}`).join('\n')+
+    `\n\n*TOTAL: ${[cj?kxF(cj)+' cja':'',pq?kxF(pq)+' paq':''].filter(Boolean).join(' + ')}*`;}
+async function kxHCopiar(id){const p=kxP(),o=(KX.ped[p.id]||[]).find(x=>x.id===id);if(!o)return;
+  try{await navigator.clipboard.writeText(kxTextoDe(p,o));kxToast('Pedido copiado');}catch(e){kxToast('No se pudo copiar');}}
+function kxHModificar(id,b){const p=kxP(),o=(KX.ped[p.id]||[]).find(x=>x.id===id);if(!o)return;
+  const d=KX.draft[p.id];
+  if(d&&Object.values(d).some(v=>kxN(v)>0)&&!(b&&b.dataset.ok)){if(b){b.dataset.ok='1';b.textContent='¿Reemplazar lo escrito?';}return;}
+  const hay=new Set((p.productos||[]).map(x=>x.c)),nd={};let falta=0;
+  (o.items||[]).forEach(i=>{if(hay.has(i.c))nd[i.c]=String(i.q);else falta++;});
+  KX.draft[p.id]=nd;(KX.edit=KX.edit||{})[p.id]={id:o.id,at:o.at};kxGuardarDraft();kxCerrarHoja();kxRender();
+  kxToast(falta?`Cargado · ${falta} ya no ${falta===1?'está':'están'} en la lista`:`Pedido del ${kxFechaCorta(o.at)} cargado`);}
 function kxHistorial(){
   const p=kxP();if(!p)return;const L=(KX.ped[p.id]||[]).slice(0,40);
   kxHoja(kxCab(`Pedidos de ${esc(p.nombre)}`,L.length?`Últimos ${L.length}`:'')+`<div class="kx-hcuerpo">${L.length?L.map(o=>{
       const its=o.items||[],cj=its.filter(i=>i.u!=='paq').reduce((a,i)=>a+(+i.q||0),0),pq=its.filter(i=>i.u==='paq').reduce((a,i)=>a+(+i.q||0),0);
       const f=new Date(o.at).toLocaleDateString('es-GT',{weekday:'short',day:'numeric',month:'short'})+' · '+new Date(o.at).toLocaleTimeString('es-GT',{hour:'numeric',minute:'2-digit'});
-      return `<details class="kx-h"><summary>${esc(f)}<span>${[cj?kxF(cj)+' cja':'',pq?kxF(pq)+' paq':''].filter(Boolean).join(' + ')}</span></summary><pre>${esc(its.map(i=>`${kxF(+i.q)} ${i.u} - ${kxNom(i.n)}`).join('\n'))}</pre></details>`;}).join('')
+      return `<details class="kx-h"><summary>${esc(f)}<span>${[cj?kxF(cj)+' cja':'',pq?kxF(pq)+' paq':''].filter(Boolean).join(' + ')}</span></summary><pre>${esc(its.map(i=>`${kxF(+i.q)} ${i.u} - ${kxNom(i.n)}`).join('\n'))}</pre>
+        <div class="kx-hacc"><button class="kx-b cla" onclick="kxHCopiar(${+o.id})">Copiar</button><button class="kx-b osc" onclick="kxHModificar(${+o.id},this)">Modificar</button></div></details>`;}).join('')
     :`<div class="kx-vacio"><b>Sin pedidos</b>Aquí quedan los que envíes.</div>`}</div>`);
 }
 

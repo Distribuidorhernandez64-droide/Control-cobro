@@ -156,6 +156,21 @@ window.supabase={createClient:()=>({
   await p.click('#kxPanel .kx-tab:has-text("AJE")');await p.waitForTimeout(300);
   await p.evaluate(()=>kxHistorial());await p.waitForTimeout(300);
   ok('Historial muestra el pedido de AJE',(await p.textContent('#kxOv')).includes('18 cja + 3 paq'));
+  await p.click('#kxOv details.kx-h summary');await p.waitForTimeout(200);
+  await p.click('#kxOv .kx-hacc button:has-text("Copiar")');await p.waitForTimeout(300);
+  ok('Historial › Copiar copia el texto del pedido',await p.evaluate(()=>window.__copiado&&window.__copiado.includes('16 cja - Big 1.3lt cifrut 9ud')));
+  await p.screenshot({path:'/tmp/kx-11-historial.png'});
+  const n0=await p.evaluate(()=>window.__DB.kardex_pedidos.length);
+  await p.click('#kxOv .kx-hacc button:has-text("Modificar")');await p.waitForTimeout(500);
+  ok('Modificar carga el pedido como estaba (033=16, 090=2, 035=3) y avisa',await p.inputValue('.kx-q[data-c="033"]')==='16'&&await p.inputValue('.kx-q[data-c="090"]')==='2'&&await p.inputValue('.kx-q[data-c="035"]')==='3'&&(await p.textContent('.kx-edit')).includes('Modificando el pedido'));
+  await p.screenshot({path:'/tmp/kx-12-modificando.png'});
+  await p.fill('.kx-q[data-c="033"]','12');await p.dispatchEvent('.kx-q[data-c="033"]','input');
+  await p.click('#kxOk');await p.waitForTimeout(300);await p.click('.kx-hpie button:has-text("Copiar")');await p.waitForTimeout(500);
+  ok('Al copiar, cambia ese mismo pedido (no crea otro) con 12',await p.evaluate(n0=>window.__DB.kardex_pedidos.length===n0&&window.__DB.kardex_pedidos[0].items.find(i=>i.c==='033').q===12,n0)&&!(await p.isVisible('.kx-edit')));
+  await p.evaluate(()=>kxHistorial());await p.waitForTimeout(300);await p.click('#kxOv details.kx-h summary');
+  await p.click('#kxOv .kx-hacc button:has-text("Modificar")');await p.waitForTimeout(400);
+  await p.click('.kx-edit button');await p.waitForTimeout(300);
+  ok('Cancelar deja todo como estaba (sin pedido escrito)',await p.evaluate(()=>!KX.draft.aje&&!KX.edit.aje)&&!(await p.isVisible('.kx-edit')));
   // PC apagada al cuadrar: el celular marca el pedido como error y dice que no se tocó Monica
   await p.evaluate(()=>kxCerrarHoja());await p.waitForTimeout(300);
   await p.click('.kx-sw[data-c="033"] .kx-ex');await p.waitForTimeout(350);await p.fill('#kxCont','9');await p.dispatchEvent('#kxCont','input');

@@ -114,23 +114,55 @@ main{flex:1;padding:20px 20px calc(28px + env(safe-area-inset-bottom));display:f
 .tm{margin-left:6px;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:700;vertical-align:1px}
 .tm.mod{background:#FDF0DC;color:#8A4B0B}.tm.anu{background:#EEF0EE;color:#5C6862}
 .tachado{text-decoration:line-through;opacity:.55}
-.hoja-fondo{position:fixed;inset:0;z-index:50;background:rgba(22,33,28,.32);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
+.hoja-fondo{position:fixed;inset:0;z-index:50;background:rgba(22,33,28,.32);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s;touch-action:none}
 .hoja-fondo.open{opacity:1}
-.hoja{width:100%;max-width:520px;max-height:86vh;background:#FFF;border-radius:20px 20px 0 0;display:flex;flex-direction:column;transform:translateY(24px);transition:transform .22s ease;padding-bottom:env(safe-area-inset-bottom)}
+.hoja{width:100%;max-width:520px;height:88vh;height:88dvh;background:#FFF;border-radius:20px 20px 0 0;display:flex;flex-direction:column;transform:translateY(24px);transition:transform .22s ease;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 30px rgba(22,33,28,.12)}
+.hoja.corta{height:auto;max-height:88vh;max-height:88dvh}
 .hoja-fondo.open .hoja{transform:none}
-.hoja .asa{width:36px;height:4px;border-radius:2px;background:#DDE2DF;margin:8px auto 0}
-.hoja .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 20px 10px;border-bottom:1px solid #EEF1EF}
-.hoja .cab b{font-size:17px}.hoja .cab .sb{display:block;font-size:12px;color:#5C6862;margin-top:3px}
-.hoja .lista2{overflow-y:auto;padding:4px 20px}
+.hoja.arrastre{transition:none}
+.hoja .tope{flex:none;touch-action:none;cursor:grab}
+.hoja .asa{width:40px;height:5px;border-radius:3px;background:#D5DBD7;margin:8px auto 0}
+.hoja .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 16px 12px 20px}
+.hoja .cab b{font-size:18px;letter-spacing:-.2px}.hoja .cab .sb{display:block;font-size:12px;color:#5C6862;margin-top:3px}
+.hoja .pest{margin:0 20px 10px}
+.hoja .pest button{height:32px;display:flex;align-items:center;justify-content:center;gap:6px}
+.hoja .pest button i{font-style:normal;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E3E7E5;color:#5C6862;display:inline-flex;align-items:center;justify-content:center}
+.hoja .pest button.on i{background:#FDF0DC;color:#8A4B0B}
+.hoja .cuerpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;border-top:1px solid #EEF1EF}
+.hoja .lista2{padding:2px 20px 8px}
+.pl .nuevo{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;background:#E1F1E8;color:#145238;font-size:10.5px;font-weight:700;vertical-align:1px}
+.resc{margin:14px 20px 4px;padding:12px 14px;border-radius:12px;background:#FDF6EA;color:#5C3A0B;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.resc .col span:first-child{font-size:11px;font-weight:600;opacity:.8}.resc .col span:last-child{font-size:16px;font-weight:800}
+.resc .dif{font-size:13px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.7)}
+.gcam{padding:10px 20px 2px;font-size:11px;font-weight:700;letter-spacing:.4px;color:#5C6862}
+.pl.cm .q{color:inherit}.pl.cm.mas .i{color:#145238}.pl.cm.menos .i{color:#B42318}
+.ing{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:700;vertical-align:1px;white-space:nowrap}
+.ing.si{background:#E1F1E8;color:#145238}.ing.no{background:#FBE4E1;color:#B42318}
+.b.cbdg{position:relative;white-space:nowrap}
+.bdg{position:absolute;top:-7px;right:-5px;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#E0483A;color:#FFF;font-size:12px;font-weight:800;box-shadow:0 0 0 2px #F5F6F4}
+.ing.t2i{margin:0 6px 0 0}
+.pcab{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;font-size:13px;font-weight:600;color:#5C6862}.pcab b{color:#16211C;font-size:14px}
+.pi{display:flex;align-items:center;gap:4px;min-height:64px;padding:0 8px 0 0;border-bottom:1px solid #EEF1EF;background:#FFF;transition:background .2s}
+.pi:last-child{border-bottom:0}
+.pi .ab{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;align-self:stretch;padding:0 6px 0 16px;border:0;background:transparent;text-align:left}
+.pi.ok{background:#F2F9F5}
+.pi.ok .t1,.pi.ok .mn{color:#5C6862}
+.ck{flex:none;width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+.ck span{width:28px;height:28px;border-radius:999px;border:2px solid #C4CCC8;display:grid;place-items:center;color:transparent;transition:all .15s}
+.ck[aria-pressed="true"] span{background:#1B6B4F;border-color:#1B6B4F;color:#FFF}
+.listo{background:#FFF;border-radius:14px;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#5C6862;font-size:14px}
+.listo b{color:#145238;font-size:16px}
+.ingst{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 20px 12px;font-size:13px;font-weight:600;color:#145238}
+.ingst button{height:34px;padding:0 10px;border:0;background:transparent;color:#5C6862;font-size:13px;font-weight:600}
 .pl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid #F1F3F2;font-size:14px}
 .pl:last-child{border-bottom:0}
 .pl .q{font-weight:700;text-align:right;color:#16211C}
 .pl .d b{font-weight:600;display:block}.pl .d span{font-size:12px;color:#5C6862}
 .pl .i{font-weight:600;white-space:nowrap}
-.hoja .pie{display:flex;justify-content:space-between;align-items:baseline;padding:12px 20px 16px;border-top:1px solid #EEF1EF;font-size:13px;color:#5C6862}
+.hoja .pie{flex:none;display:flex;justify-content:space-between;align-items:baseline;padding:12px 20px 14px;border-top:1px solid #EEF1EF;font-size:13px;color:#5C6862}
 .hoja .pie b{font-size:20px;color:#16211C}
 .revisar{background:#FFF;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 3px 0 0 #D69A2D}
-.hoja .acc{padding:0 20px 16px}
+.hoja .acc{flex:none;padding:0 20px 16px;display:flex;gap:10px}.hoja .acc .b{flex:1}
 .cambios{margin:12px 20px 4px;padding:12px 14px;border-radius:12px;background:#FDF6EA;color:#5C3A0B;font-size:13px;display:flex;flex-direction:column;gap:6px}
 .cambios .t{font-weight:700;font-size:12px;letter-spacing:.2px}
 .cambios div{display:flex;justify-content:space-between;gap:10px}
@@ -195,7 +227,7 @@ main{flex:1;padding:20px 20px calc(28px + env(safe-area-inset-bottom));display:f
 // ===== Control de Efectivo · Distribuidora Hernández =====
 // Datos en la misma base de Cobros (Supabase), en tablas propias (ce_...), solo por funciones (supabase/efectivo.sql).
 // Funciona sin internet: lo que se anota se guarda en el celular y se envía solo cuando vuelve la señal.
-const VERSION = '2026-11-30.2';
+const VERSION = '2026-11-30.3';
 const SB_URL = 'https://shlolncjhfzqmcllwjrk.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
 const TZ = 'America/Guatemala';
@@ -333,7 +365,7 @@ async function sync() {
     const antes = JSON.stringify(LS.get(keyDatos(t), null));
     LS.set(keyDatos(t), d);
     if (d && d.yo) { S.ses.nombre = d.yo.nombre; LS.set('ce_sesion', S.ses); }
-    if ((S.view === 'home' || S.view === 'reporte') && antes !== JSON.stringify(d)) render(); else pintarCab();
+    if (['home', 'reporte', 'porIngresar'].includes(S.view) && antes !== JSON.stringify(d)) render(); else pintarCab();
   } catch (e) {
     if (e.sesion) sesionVencida();
     else if (e.offline) { S.online = false; pintarCab(); }
@@ -419,7 +451,7 @@ function cabecera() {
     seg = `<div class="seg tiendas">${ts.map(t => `<button data-a="tienda" data-id="${esc(t.id)}" class="${t.id === S.tienda ? 'on' : ''}" aria-pressed="${t.id === S.tienda}">${TEMA[t.id] ? TEMA[t.id].ico : ''}<span>${esc(t.nombre.replace(/^Tienda\s+/i, ''))}</span></button>`).join('')}</div>`;
   }
   // En administración el encabezado toma el color de la tienda que se está viendo
-  const tema = esAdmin() && ['home', 'ingreso', 'ajustes', 'reporte', 'dia'].includes(S.view) ? TEMA[S.tienda] : null;
+  const tema = esAdmin() && ['home', 'ingreso', 'porIngresar', 'ajustes', 'reporte', 'dia'].includes(S.view) ? TEMA[S.tienda] : null;
   return `<header class="${tema ? 'tinta' : ''}" style="${temaVars(tema)}"><div class="hrow"><div class="htit"><h1>${esc(titulo)}</h1>${sub}</div><div class="hico">${ico}</div></div>${seg}</header>`;
 }
 function pintarCab() {
@@ -497,17 +529,20 @@ function cambiosNota(i) {
     const g = o.get(k) || { d: l.d || l.c || '', q: 0, G: 0, X: 0 }; g.q += Number(l.q) || 0; g.G += (Number(l.q) || 0) * (Number(l.p) || 0); g.X += Number(l.x) || 0; o.set(k, g); }); return o; };
   const A = agr(a), B = agr(b), quit = [], agre = [], otros = [], E = 1e-6;
   A.forEach((g, k) => { const h = B.get(k);
-    if (!h || h.q < g.q - E) { const q = g.q - (h ? h.q : 0), pu = g.q > E ? g.G / g.q : 0; quit.push({ d: g.d, q, m: n2(q * pu) }); }
-    else if (h.q > g.q + E) { const pu = h.G / h.q; agre.push({ d: g.d, q: h.q - g.q, m: n2((h.q - g.q) * pu) }); }
+    if (!h || h.q < g.q - E) { const q = g.q - (h ? h.q : 0), pu = g.q > E ? g.G / g.q : 0; quit.push({ k, d: g.d, q, m: n2(q * pu) }); }
+    else if (h.q > g.q + E) { const pu = h.G / h.q; agre.push({ k, d: g.d, q: h.q - g.q, m: n2((h.q - g.q) * pu), parte: true }); }
     if (h && h.q > E && g.q > E) {
       const pa = g.G / g.q, pb = h.G / h.q;
       if (Math.abs(pa - pb) > 0.005) otros.push({ d: g.d, t: 'Precio ' + fmt(pa) + ' → ' + fmt(pb) });
       if (Math.abs(h.X - g.X) > 0.005) otros.push({ d: g.d, t: (h.X > g.X ? 'Descuento ' : 'Quitaron descuento ') + fmt(g.X) + ' → ' + fmt(h.X) });
     } });
-  B.forEach((h, k) => { if (!A.has(k) && h.q > E) agre.push({ d: h.d, q: h.q, m: n2(h.G - h.X) }); });
+  B.forEach((h, k) => { if (!A.has(k) && h.q > E) agre.push({ k, d: h.d, q: h.q, m: n2(h.G - h.X) }); });
   return { quit, agre, otros };
 }
 const tagNota = i => i.anulada ? '<span class="tm anu">Anulada</span>' : i.modificada ? '<span class="tm mod">Modificada</span>' : '';
+// ¿Ya se pasó al sistema de la tienda? Solo lo ve administración
+const tagIng = i => !admReal() || !i.monica || i.anulada ? '' : i.ingresada ? '<span class="ing si">Ingresada</span>' : '<span class="ing no">Por ingresar</span>';
+const porIngresar = d => d.ingresos.filter(i => i.monica && !i.anulada && !i.ingresada);
 const subNota = i => i.modificada && !i.anulada && i.total_orig != null ? ` · Antes ${fmt(i.total_orig)}` : '';
 // Notas de Monica anuladas o modificadas que administración todavía no revisa
 function porRevisar(d) { return d.ingresos.filter(i => i.monica && (i.anulada || i.modificada) && !i.revisada).sort((a, b) => a.fecha < b.fecha ? 1 : -1); }
@@ -515,29 +550,64 @@ function revisarHtml(d) {
   const rs = porRevisar(d); if (!rs.length) return '';
   return `<section class="sec"><div class="sech"><h2 style="color:#8A4B0B">Revisar</h2></div><div class="revisar">${rs.map(i => `<button class="fila" data-a="verNota" data-id="${i.id}" data-lp="${i.id}"><span class="col"><span class="t1">Factura ${esc(i.factura)}${tagNota(i)}</span><span class="t2">${fdate(i.fecha)}${i.anulada ? ' · ya no suma' : ' · Antes ' + fmt(i.total_orig) + ' · Ahora ' + fmt(i.total)}</span></span>${ICO.chev.replace('class="chev"', 'class="chev" style="transform:rotate(-90deg)"')}</button>`).join('')}</div></section>`;
 }
-function verNota(id) {
+// Hoja de la factura: arriba el título (fijo), en medio lo que se desliza (Productos o Cambios), abajo el total y los botones.
+const claveL = l => l.c ? 'c' + l.c : 'd' + (l.d || '');
+const admReal = () => esAdmin() && !S.preview;
+function verNota(id, tab) {
   const d = D(); const i = d && d.ingresos.find(x => x.id === id); if (!i || !i.monica) return;
   const det = Array.isArray(i.detalle) ? i.detalle : [];
-  const c = i.modificada ? cambiosNota(i) : null;
-  const lin = (t, arr, signo) => arr.length ? `<span class="t">${t}</span>${arr.map(x => `<div><span>${x.q != null ? cantTxt(x.q) + ' · ' : ''}${esc(x.d)}${x.t ? ' · ' + esc(x.t) : ''}</span>${x.m != null ? `<span>${signo}${fmt(x.m)}</span>` : ''}</div>`).join('')}` : '';
-  const caja = i.anulada ? `<div class="cambios"><span class="t">ANULADA EN MONICA</span><div><span>Esta nota ya no suma al balance.</span></div></div>`
-    : c ? `<div class="cambios">${lin('QUITARON', c.quit, '−')}${lin('AGREGARON', c.agre, '+')}${lin('CAMBIOS', c.otros, '')}
-        <div style="border-top:1px solid rgba(92,58,11,.15);padding-top:6px;font-weight:700"><span>Antes ${fmt(i.total_orig)}</span><span>Ahora ${fmt(i.total)}</span></div></div>` : '';
-  const filas = det.map(l => `<div class="pl"><span class="q">${cantTxt(l.q)}</span><span class="d"><b>${esc(l.d || l.c || '')}</b><span>${l.c ? 'Cód. ' + esc(l.c) + ' · ' : ''}${fmt(l.p)} c/u${Number(l.x) > 0 ? ' · desc. −' + fmt(l.x) : ''}</span></span><span class="i">${fmt(impLinea(l))}</span></div>`).join('');
-  cerrarNota(true);
+  const c = i.modificada && !i.anulada ? cambiosNota(i) : null;
+  const nCam = c ? c.quit.length + c.agre.length + c.otros.length : 0;
+  const pes = (i.anulada || nCam) ? (tab || S.notaTab && S.notaTab.id === id && S.notaTab.t || (admReal() && !i.revisada ? 'cam' : 'prod')) : 'prod';
+  S.notaTab = { id, t: pes };
+  const nuevos = {}; if (c) c.agre.forEach(x => { nuevos[x.k] = x.parte ? '+' + cantTxt(x.q) : 'Nuevo'; });
+  const filaP = l => `<div class="pl"><span class="q">${cantTxt(l.q)}</span><span class="d"><b>${esc(l.d || l.c || '')}${nuevos[claveL(l)] ? `<span class="nuevo">${nuevos[claveL(l)]}</span>` : ''}</b><span>${l.c ? 'Cód. ' + esc(l.c) + ' · ' : ''}${fmt(l.p)} c/u${Number(l.x) > 0 ? ' · desc. −' + fmt(l.x) : ''}</span></span><span class="i">${fmt(impLinea(l))}</span></div>`;
+  const productos = `<div class="lista2">${det.map(filaP).join('') || '<p class="vacio" style="padding:16px 0">Sin productos.</p>'}</div>`;
+  const grupo = (t, arr, cls, signo) => arr.length ? `<div class="gcam">${t} · ${arr.length}</div><div class="lista2">${arr.map(x => `<div class="pl cm ${cls}"><span class="q">${x.q != null ? cantTxt(x.q) : ''}</span><span class="d"><b>${esc(x.d)}</b>${x.t ? `<span>${esc(x.t)}</span>` : ''}</span><span class="i">${x.m != null ? signo + fmt(x.m) : ''}</span></div>`).join('')}</div>` : '';
+  let cambios = '';
+  if (i.anulada) cambios = `<div class="resc"><span class="col"><span>Anulada en Monica</span><span>Ya no suma al balance</span></span></div>`;
+  else if (c) { const dif = n2(Number(i.total) - Number(i.total_orig));
+    cambios = `<div class="resc"><span class="col"><span>Antes</span><span>${fmt(i.total_orig)}</span></span>${ICO.flecha.replace('margin-bottom:4px', 'margin:0').replace('#9AA59F', 'currentColor')}<span class="col"><span>Ahora</span><span>${fmt(i.total)}</span></span><span class="dif">${dif > 0 ? '+' : ''}${fmt(dif)}</span></div>
+      ${grupo('AGREGARON', c.agre, 'mas', '+')}${grupo('QUITARON', c.quit, 'menos', '−')}${grupo('OTROS CAMBIOS', c.otros, '', '')}`; }
+  const conPest = !!cambios;
+  const pest = conPest ? `<div class="seg pest" role="tablist"><button role="tab" data-a="notaTab" data-id="${esc(id)}" data-t="prod" class="${pes === 'prod' ? 'on' : ''}" aria-selected="${pes === 'prod'}">Productos <i>${det.length}</i></button><button role="tab" data-a="notaTab" data-id="${esc(id)}" data-t="cam" class="${pes === 'cam' ? 'on' : ''}" aria-selected="${pes === 'cam'}">${i.anulada ? 'Anulada' : 'Cambios'}${i.anulada ? '' : ` <i>${nCam}</i>`}</button></div>` : '';
+  // Botones de abajo (solo administración): Revisado y si ya se pasó al sistema de la tienda
+  const verRev = admReal() && (i.anulada || i.modificada) && !i.revisada;
+  const verIng = admReal() && !i.anulada;
+  const acc = [];
+  if (verRev) acc.push(`<button class="b n" data-a="revisarNota" data-id="${esc(id)}">Revisado</button>`);
+  if (verIng && !i.ingresada) acc.push(`<button class="b g" data-a="marcarIng" data-id="${esc(id)}">Ya la ingresé</button>`);
+  const ingSt = verIng && i.ingresada ? `<div class="ingst"><span>✓ Ingresada${i.ingresada_en ? ' el ' + fcorta(diaDe(i.ingresada_en)) + ' · ' + horaDe(i.ingresada_en) : ''}</span><button data-a="marcarIng" data-id="${esc(id)}">Quitar</button></div>` : '';
+  const scroll = cerrarNota(true);
   const el = document.createElement('div'); el.className = 'hoja-fondo'; el.id = 'hojaNota';
-  el.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" aria-label="Productos de la factura ${esc(i.factura)}"><div class="asa"></div>
-    <div class="cab"><div><b>Factura ${esc(i.factura)}${tagNota(i)}</b><span class="sb">${esc(d.tienda.nombre)} · ${dia(i.fecha)}${i.hora ? ' · ' + esc(i.hora) : ''}</span></div>
-      <button class="ib" data-a="cerrarNota" aria-label="Cerrar">${ICO.cerrar || '×'}</button></div>
-    ${caja}
-    <div class="lista2">${filas || '<p class="vacio" style="padding:16px 0">Sin productos.</p>'}</div>
+  el.innerHTML = `<div class="hoja ${det.length > 6 || conPest ? '' : 'corta'}" role="dialog" aria-modal="true" aria-label="Productos de la factura ${esc(i.factura)}">
+    <div class="tope" data-arrastre><div class="asa"></div>
+      <div class="cab"><div><b>Factura ${esc(i.factura)}${tagNota(i)}</b><span class="sb">${esc(d.tienda.nombre)} · ${dia(i.fecha)}${i.hora ? ' · ' + esc(i.hora) : ''}</span></div>
+        <button class="ib" data-a="cerrarNota" aria-label="Cerrar">${ICO.cerrar}</button></div>
+      ${pest}</div>
+    <div class="cuerpo">${pes === 'cam' && conPest ? cambios : productos}</div>
     <div class="pie"><span>${det.length} producto${det.length === 1 ? '' : 's'}</span><b class="${i.anulada ? 'tachado' : ''}">${fmt(i.total)}</b></div>
-    ${esAdmin() && (i.anulada || i.modificada) && !i.revisada ? `<div class="acc"><button class="b n" style="width:100%" data-a="revisarNota" data-id="${i.id}">Revisado</button></div>` : ''}</div>`;
+    ${ingSt}${acc.length ? `<div class="acc">${acc.join('')}</div>` : ''}</div>`;
   el.addEventListener('click', e => { if (e.target === el) cerrarNota(); });
-  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('open'));
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  if (scroll != null) { el.classList.add('open'); const cu = el.querySelector('.cuerpo'); if (cu && scroll.id === id && scroll.t === pes) cu.scrollTop = scroll.top; }
+  else requestAnimationFrame(() => el.classList.add('open'));
 }
-function cerrarNota(ya) { const el = document.getElementById('hojaNota'); if (!el) return; if (ya) { el.remove(); return; }
-  el.classList.remove('open'); setTimeout(() => el.remove(), 200); }
+// Cierra la hoja. Con 'ya' la quita de una vez (para volver a pintarla) y devuelve dónde iba deslizada.
+function cerrarNota(ya) { const el = document.getElementById('hojaNota'); if (!el) return null;
+  const cu = el.querySelector('.cuerpo'); const pos = { id: S.notaTab && S.notaTab.id, t: S.notaTab && S.notaTab.t, top: cu ? cu.scrollTop : 0 };
+  if (ya) { el.remove(); return pos; }
+  document.body.style.overflow = ''; S.notaTab = null;
+  el.classList.remove('open'); const h = el.querySelector('.hoja'); if (h) h.style.transform = 'translateY(100%)';
+  setTimeout(() => el.remove(), 220); return null; }
+// Arrastrar la hoja hacia abajo (desde el título) la cierra
+(() => { let y0 = null, h = null, dy = 0;
+  document.addEventListener('pointerdown', e => { const t = e.target.closest('[data-arrastre]'); if (!t || e.target.closest('button')) return;
+    h = t.closest('.hoja'); y0 = e.clientY; dy = 0; h.classList.add('arrastre'); try { t.setPointerCapture(e.pointerId); } catch (x) {} });
+  document.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); h.style.transform = `translateY(${dy}px)`; });
+  const fin = () => { if (y0 === null) return; y0 = null; h.classList.remove('arrastre');
+    if (dy > 90) cerrarNota(); else h.style.transform = ''; h = null; };
+  document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin); })();
 
 function vistaTienda(prev) {
   const d = D(); if (!d) return cargando();
@@ -602,14 +672,14 @@ function vistaAdmin() {
         : `<div class="fila"><span class="col"><span class="t1">${diaMarca(v, true)}${tc(d, v)}</span>${lineaAdm(d, v)}</span><span class="mn" style="font-weight:600">${fmt(v.monto)}</span></div>`).join('')}
       ${!filasAdm.length ? '<p class="vacio">Todo lo anotado ya fue entregado.</p>' : ''}${masBtn('adm', filasAdm.length)}</div></section>
   ${revisarHtml(d)}
-  <div class="dos"><button class="b n med" data-a="ingreso">Ingresar mercadería</button><button class="b l med" data-a="ajustes">Saldo y tope</button></div>
+  <div class="dos"><button class="b n med cbdg" data-a="porIngresar">Ingresar mercadería${porIngresar(d).length ? `<span class="bdg" aria-label="${porIngresar(d).length} por ingresar">${porIngresar(d).length}</span>` : ''}</button><button class="b l med" data-a="ajustes">Saldo y tope</button></div>
   <section class="sec"><div class="sech"><h2>Últimos movimientos</h2>${d.ingresos.length && S.movF !== 'efectivo' ? '<span class="tip">Desliza una factura ← para editar</span>' : ''}</div>
     <div class="filtros" role="group" aria-label="Filtrar movimientos">${[['todos', 'Todos'], ['efectivo', 'Efectivo'], ['merc', 'Mercadería']].map(([k, t]) => `<button data-a="movF" data-k="${k}" class="${S.movF === k ? 'on' : ''}" aria-pressed="${S.movF === k}">${t}</button>`).join('')}</div>
     <div class="lista">${movs.length ? movs.slice(0, S.lim.mov).map(m => {
       if (m.tipo === 'dia') { const et = m.o.motivo === 'descanso' ? 'Descanso' : 'Cerrado';
         const nota = m.o.nota && m.o.nota.trim().toLowerCase() !== et.toLowerCase() ? m.o.nota : '';
         return `<button class="fila apagada" data-a="dia" data-fecha="${m.fecha}" style="min-height:58px"><span class="col"><span class="t1">${dia(m.fecha)}</span>${nota ? `<span class="t2">${esc(nota)}</span>` : ''}</span><span class="marca">${et}</span></button>`; }
-      if (m.tipo === 'ing' && m.o.monica) return `<button class="fila" data-a="verNota" data-id="${m.id}" data-lp="${m.id}" style="min-height:58px"><span class="col"><span class="t1">Factura ${esc(m.o.factura)}${tagNota(m.o)}</span><span class="t2">Mercadería · ${fdate(m.o.fecha)}${subNota(m.o)}</span></span><span class="mn vino ${m.o.anulada ? 'tachado' : ''}" style="font-size:15px">+${fmt(m.o.total)}</span></button>`;
+      if (m.tipo === 'ing' && m.o.monica) return `<button class="fila" data-a="verNota" data-id="${m.id}" data-lp="${m.id}" style="min-height:58px"><span class="col"><span class="t1">Factura ${esc(m.o.factura)}${tagNota(m.o)}</span><span class="t2">${tagIng(m.o) ? tagIng(m.o).replace('class="ing ', 'class="ing t2i ') + fcorta(m.o.fecha) : 'Mercadería · ' + fdate(m.o.fecha)}${subNota(m.o)}</span></span><span class="mn vino ${m.o.anulada ? 'tachado' : ''}" style="font-size:15px">+${fmt(m.o.total)}</span></button>`;
       if (m.tipo === 'ing') return `<div class="sw ${S.swiped === m.id ? 'abierta' : ''}"><button class="accion" data-a="editarIng" data-id="${m.id}" tabindex="${S.swiped === m.id ? 0 : -1}">Editar</button>
         <div class="fila" data-swipe="${m.id}"><span class="col"><span class="t1">Factura ${esc(m.o.factura)}</span><span class="t2">Mercadería · ${fdate(m.o.fecha)}</span></span><span class="mn vino" style="font-size:15px">+${fmt(m.o.monto)}</span></div></div>`;
       const ab = !!S.abiertos[m.id], vt = tardeVigente(m.o);
@@ -617,6 +687,27 @@ function vistaAdmin() {
         <span style="display:flex;align-items:center;gap:6px"><span class="mn verde" style="font-size:15px">−${fmt(m.o.total)}</span>${ICO.chev}</span></button>
         ${ab ? `<div class="det">${ventasDeRec(d, m.id).map(v => `<div><span>${diaMarca(v, vt)}${tc(d, v)}${horaTag(v)}</span><span>${fmt(v.monto)}</span></div>`).join('')}</div>` : ''}`;
     }).join('') : '<p class="vacio">Todavía no hay movimientos.</p>'}${masBtn('mov', movs.length)}</div></section>`;
+}
+
+// Facturas de Monica que todavía no se pasan al sistema de la tienda (se ingresan a mano).
+// La más vieja primero. Las que se marcan se quedan a la vista (en verde) hasta salir, por si fue un error.
+function vistaPorIngresar() {
+  const d = D(); if (!d) return cargando();
+  const hechas = S.f.hechas || {};
+  const ls = d.ingresos.filter(i => i.monica && !i.anulada && (!i.ingresada || hechas[i.id]))
+    .sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : Number(a.factura) - Number(b.factura));
+  const pend = ls.filter(i => !i.ingresada);
+  const tot = n2(pend.reduce((a, i) => a + Number(i.total), 0));
+  const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  return `<div class="repcab"><button class="atras" data-a="home">${ICO.atras}Volver</button></div>
+  <div class="form" style="gap:14px"><div><h2>Ingresar mercadería</h2><p class="sub">${esc(d.tienda.nombre)} · facturas de Monica por pasar al sistema de la tienda</p></div>
+  ${ls.length ? `<div class="pcab"><span>${pend.length ? pend.length + ' por ingresar' : 'Todo ingresado'}</span>${pend.length ? `<b>${fmt(tot)}</b>` : ''}</div>
+    <div class="lista">${ls.map(i => { const det = Array.isArray(i.detalle) ? i.detalle.length : 0;
+      return `<div class="pi ${i.ingresada ? 'ok' : ''}"><button class="ab" data-a="verNota" data-id="${i.id}" data-lp="${i.id}"><span class="col"><span class="t1">Factura ${esc(i.factura)}${tagNota(i)}</span><span class="t2">${dia(i.fecha)}${i.hora ? ' · ' + esc(i.hora) : ''} · ${det} producto${det === 1 ? '' : 's'}</span></span><span class="mn">${fmt(i.total)}</span></button>
+        <button class="ck" data-a="marcarIng" data-id="${i.id}" aria-pressed="${!!i.ingresada}" aria-label="${i.ingresada ? 'Quitar marca de ingresada' : 'Marcar como ingresada'}"><span>${ck}</span></button></div>`; }).join('')}</div>
+    <p class="nota" style="text-align:center">Toca una factura para ver sus productos. Marca ✓ cuando ya la ingresaste.</p>`
+  : `<div class="listo"><b>Todo ingresado</b><span>No hay facturas pendientes de ingresar en esta tienda.</span></div>`}
+  <button class="devolver" data-a="ingreso" style="margin-top:-4px">Agregar factura a mano</button></div>`;
 }
 
 const botones = (accion, txt, color) => `<div class="dos"><button class="b l" data-a="home">Cancelar</button><button class="b ${color || 'g'}" data-a="${accion}">${txt || 'Guardar'}</button></div>`;
@@ -871,6 +962,18 @@ const A = {
   tienda(el) { S.semOff = 0; S.tienda = el.dataset.id; LS.set('ce_tienda_admin', S.tienda); S.lim = Object.assign({}, LIM0); S.swiped = null; render(); sync(); },
   verNota(el) { if (_lpHecho) { _lpHecho = false; return; } verNota(el.dataset.id); },
   cerrarNota() { cerrarNota(); },
+  notaTab(el) { verNota(el.dataset.id, el.dataset.t); },
+  porIngresar() { abrir('porIngresar', { hechas: {} }); sync(); },
+  marcarIng(el) {
+    const d = D(); const i = d && d.ingresos.find(x => x.id === el.dataset.id); if (!i || !i.monica || i.anulada) return;
+    const si = !i.ingresada; i.ingresada = si; i.ingresada_en = si ? new Date().toISOString() : null; setD(d);
+    if (S.view === 'porIngresar') { S.f.hechas = S.f.hechas || {}; S.f.hechas[i.id] = true; }
+    encolar('ce_ingresar_nota', { p_nro: Number(i.factura), p_si: si });
+    try { navigator.vibrate && navigator.vibrate(15); } catch (x) {}
+    if (document.getElementById('hojaNota')) verNota(i.id);
+    if (S.view !== 'porIngresar') avisar('Factura ' + i.factura + (si ? ' ingresada' : ' por ingresar'));
+    render(); sync();
+  },
   semMov(el) { S.semOff = (S.semOff || 0) + Number(el.dataset.d); render(); },
   revisarNota(el) {
     const d = D(); const i = d && d.ingresos.find(x => x.id === el.dataset.id); if (!i) return;
@@ -1031,9 +1134,9 @@ function render() {
   if (!S.ses) { app.innerHTML = vistaLogin(); return; }
   const v = {
     home: () => esAdmin() ? (S.preview ? vistaTienda(true) : vistaAdmin()) : vistaTienda(false), venta: vistaVenta, corregir: vistaCorregir, entrega: vistaEntrega,
-    ingreso: vistaIngreso, ajustes: vistaAjustes, dia: vistaDia, reporte: vistaReporte, usuarios: vistaUsuarios, usuario: vistaUsuario
+    ingreso: vistaIngreso, porIngresar: vistaPorIngresar, ajustes: vistaAjustes, dia: vistaDia, reporte: vistaReporte, usuarios: vistaUsuarios, usuario: vistaUsuario
   }[S.view] || (() => '');
-  const tema = esAdmin() && ['home', 'ingreso', 'ajustes', 'reporte', 'dia'].includes(S.view) ? TEMA[S.tienda] : null;
+  const tema = esAdmin() && ['home', 'ingreso', 'porIngresar', 'ajustes', 'reporte', 'dia'].includes(S.view) ? TEMA[S.tienda] : null;
   app.className = tema ? 'marco' : ''; app.style.cssText = temaVars(tema);
   app.innerHTML = cabecera() + '<main>' + v() + '</main>';
 }

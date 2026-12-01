@@ -144,6 +144,8 @@ create table if not exists public.notas_tiendas (
 );
 -- Administración marca "Revisado" una nota modificada o anulada; si vuelve a cambiar, vuelve a avisar
 alter table public.notas_tiendas add column if not exists revisada_en timestamptz;
+-- Administración marca cuando ya pasó la nota al sistema de la tienda (lo hace a mano). Solo lo cambia ce_ingresar_nota.
+alter table public.notas_tiendas add column if not exists ingresada_en timestamptz;
 create or replace function public.notas_tiendas_guardia() returns trigger
 language plpgsql as $$
 begin
@@ -169,8 +171,9 @@ begin
   if tg_op = 'UPDATE' then
     if coalesce(current_setting('ce.revisar', true), '') <> '1' then new.revisada_en := old.revisada_en; end if;
     if new.modificada_en is distinct from old.modificada_en or new.anulada is distinct from old.anulada then new.revisada_en := null; end if;
+    if coalesce(current_setting('ce.ingresar', true), '') <> '1' then new.ingresada_en := old.ingresada_en; end if;
   else
-    new.revisada_en := null;
+    new.revisada_en := null; new.ingresada_en := null;
   end if;
   return new;
 end $$;
@@ -333,7 +336,9 @@ begin
                  'monto', case when n.anulada then 0 else n.total end, 'creado_en', n.creado_en, 'monica', true,
                  'hora', n.hora, 'anulada', n.anulada, 'modificada', n.modificada, 'modificada_en', n.modificada_en,
                  'total_orig', n.total_orig, 'total', n.total, 'detalle', n.detalle, 'detalle_orig', n.detalle_orig,
-                 'revisada', n.revisada_en is not null)
+                 'revisada', n.revisada_en is not null,
+                 'ingresada', case when u.rol = 'admin' then n.ingresada_en is not null end,
+                 'ingresada_en', case when u.rol = 'admin' then n.ingresada_en end)
           from public.notas_tiendas n join public.ce_tiendas ti on ti.id = t
          where n.codigo_cliente = ti.monica_cliente and n.nro > coalesce(ti.monica_desde, 0)
            and not exists (select 1 from public.ce_ingresos i where i.tienda_id = t and i.factura = n.nro::text)
@@ -478,6 +483,16 @@ begin
   perform set_config('ce.revisar', '1', true);
   update public.notas_tiendas set revisada_en = now() where nro = p_nro and (modificada or anulada);
   perform set_config('ce.revisar', '', true);
+end $$;
+
+-- Administración: marcar (o quitar) que una nota de Monica ya se pasó al sistema de la tienda
+create or replace function public.ce_ingresar_nota(p_token text, p_nro bigint, p_si boolean) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform public.cei_admin(p_token);
+  perform set_config('ce.ingresar', '1', true);
+  update public.notas_tiendas set ingresada_en = case when p_si then coalesce(ingresada_en, now()) else null end where nro = p_nro;
+  perform set_config('ce.ingresar', '', true);
 end $$;
 
 -- Saldo inicial, tope y meta diaria (administración). La meta es opcional: si no viene, no cambia.

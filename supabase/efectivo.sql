@@ -367,8 +367,8 @@ begin
                  'hora', n.hora, 'anulada', n.anulada, 'modificada', n.modificada, 'modificada_en', n.modificada_en,
                  'total_orig', n.total_orig, 'total', n.total, 'detalle', n.detalle, 'detalle_orig', n.detalle_orig,
                  'revisada', n.revisada_en is not null,
-                 'ingresada', case when u.rol = 'admin' then n.ingresada_en is not null end,
-                 'ingresada_en', case when u.rol = 'admin' then n.ingresada_en end,
+                 'ingresada', n.ingresada_en is not null,
+                 'ingresada_en', n.ingresada_en,
                  'hist', (select json_agg(json_build_object('cuando', h.cuando, 'total_antes', h.total_antes, 'total_despues', h.total_despues,
                             'detalle_antes', h.detalle_antes, 'detalle_despues', h.detalle_despues, 'anulada', h.anulada) order by h.id desc)
                             from public.notas_tiendas_hist h where h.nro = n.nro))

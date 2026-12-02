@@ -228,7 +228,7 @@ main{flex:1;padding:20px 20px calc(28px + env(safe-area-inset-bottom));display:f
 // ===== Control de Efectivo · Distribuidora Hernández =====
 // Datos en la misma base de Cobros (Supabase), en tablas propias (ce_...), solo por funciones (supabase/efectivo.sql).
 // Funciona sin internet: lo que se anota se guarda en el celular y se envía solo cuando vuelve la señal.
-const VERSION = '2026-11-30.5';
+const VERSION = '2026-12-02.1';
 const SB_URL = 'https://shlolncjhfzqmcllwjrk.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
 const TZ = 'America/Guatemala';
@@ -545,8 +545,8 @@ const cambiosNota = i => difDetalle(i.detalle_orig, i.detalle);
 // Modificada / Anulada: resaltada mientras administración no ha visto los cambios; después, tenue
 const tagNota = i => { const viva = admReal() && !i.revisada ? ' viva' : '';
   return i.anulada ? `<span class="tm anu${viva}">Anulada</span>` : i.modificada ? `<span class="tm mod${viva}">Modificada</span>` : ''; };
-// ¿Ya se pasó al sistema de la tienda? Solo lo ve administración, y solo cuando falta
-const tagIng = i => !admReal() || !i.monica || i.anulada || i.ingresada ? '' : '<span class="ing no">Sin ingresar</span>';
+// ¿Ya se pasó al sistema de la tienda? Lo ven administración y la tienda, solo cuando falta
+const tagIng = i => !i.monica || i.anulada || i.ingresada ? '' : '<span class="ing no">Sin ingresar</span>';
 const porIngresar = d => d.ingresos.filter(i => i.monica && !i.anulada && !i.ingresada);
 const subNota = i => i.modificada && !i.anulada && i.total_orig != null ? ` · Antes ${fmt(i.total_orig)}` : '';
 const claveL = l => l.c ? 'c' + l.c : 'd' + (l.d || '');
@@ -644,7 +644,7 @@ function vistaTienda(prev) {
     }).join('') : '<p class="vacio">Todavía no hay entregas.</p>'}${masBtn('ent', ents.length)}</div></section>
   <section class="sec"><div class="sech"><h2>Mercadería recibida</h2></div>
     <div class="lista">${ings.length ? ings.slice(0, S.lim.ing).map(i => i.monica
-        ? `<button class="fila" data-a="verNota" data-id="${i.id}" data-lp="${i.id}"><span class="col"><span class="t1">Factura ${esc(i.factura)}${tagNota(i)}</span><span class="t2">${fdate(i.fecha)}${subNota(i)}</span></span><span class="mn ${i.anulada ? 'tachado' : ''}">${fmt(i.total)}</span></button>`
+        ? `<button class="fila" data-a="verNota" data-id="${i.id}" data-lp="${i.id}"><span class="col"><span class="t1">Factura ${esc(i.factura)}${tagNota(i)}</span><span class="t2">${tagIng(i) ? tagIng(i).replace('class="ing ', 'class="ing t2i ') + fcorta(i.fecha) : fdate(i.fecha) + subNota(i)}</span></span><span class="mn ${i.anulada ? 'tachado' : ''}">${fmt(i.total)}</span></button>`
         : `<div class="fila"><span class="col"><span class="t1">Factura ${esc(i.factura)}</span><span class="t2">${fdate(i.fecha)}</span></span><span class="mn">${fmt(i.monto)}</span></div>`).join('')
       : '<p class="vacio">Todavía no hay facturas.</p>'}${masBtn('ing', ings.length)}</div></section>`;
 }

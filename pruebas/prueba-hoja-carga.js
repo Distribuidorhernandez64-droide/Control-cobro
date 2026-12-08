@@ -37,7 +37,7 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   const filas=pg=>pg.$$eval('#peVista .cg-f',a=>a.map(x=>({q:x.querySelector('.cg-q').textContent,n:x.querySelector('.cg-n').textContent,s:(x.className.match(/st-(\w+)/)||[])[1],sub:(x.querySelector('.cg-sub')||{}).textContent||''})));
   const fila=async(pg,nombre)=>(await filas(pg)).find(f=>f.n===nombre);
   const idx=async(pg,nombre)=>{const i=(await filas(pg)).findIndex(f=>f.n===nombre);if(i<0)throw new Error('No está la fila '+nombre);return i;};
-  const tocar=async(pg,nombre)=>{await pg.locator('#peVista .cg-f').nth(await idx(pg,nombre)).locator('.cg-tx').click();await pg.waitForTimeout(250);};
+  const tocar=async(pg,nombre)=>{await pg.locator('#peVista .cg-f').nth(await idx(pg,nombre)).locator('.cg-tk').click();await pg.waitForTimeout(250);};
   const numero=async(pg,nombre)=>{await pg.locator('#peVista .cg-f').nth(await idx(pg,nombre)).locator('.cg-q').click();await pg.waitForTimeout(300);};
   const enNube=()=>((db.tablas.dias[0]||{}).estado||{}).cargas||[];
   const esperarGuardado=async pg=>{await pg.waitForTimeout(900);await pg.waitForFunction(()=>!CG.guardando&&!CG.tg||true);await pg.waitForTimeout(900);};
@@ -55,6 +55,10 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   ok('Solo abrir no aparta las notas', (await p.evaluate(()=>cargas.length))===0&&(await p.evaluate(()=>pePendientes().length))===5);
   await p.screenshot({path:SHOTS+'/hc2-hoja-nueva.png'});
   // 2) Un toque = cargado; otro toque = se quita; deshacer / rehacer
+  await p.locator('#peVista .cg-f').nth(0).locator('.cg-tx').click();await p.waitForTimeout(250);
+  ok('Tocar el nombre no marca (solo la zona del círculo)', (await fila(p,'coca cola 1lt 12ud')).s==='no');
+  const caja=await p.locator('#peVista .cg-f').nth(0).locator('.cg-tk').boundingBox();
+  ok('La zona para marcar tiene margen (≥ 70 px de ancho y todo el alto)', caja.width>=70&&caja.height>=50,caja);
   await tocar(p,'coca cola 1lt 12ud');
   let r=await fila(p,'coca cola 1lt 12ud');
   ok('Un toque: se resalta "Cargado · César"', r.s==='ok'&&/^Cargado · César/.test(r.sub),r);
@@ -80,6 +84,14 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   const cn=enNube();
   ok('La carga está en la nube con quién y la nota', cn.length===1&&cn[0].m.mlt.q===0.5&&cn[0].m.mlt.u==='César'&&cn[0].m.mlt.nota==='faltó en bodega',cn[0]&&cn[0].m.mlt);
   ok('Tocar la carga no deja copias de respaldo', db.tablas.respaldos.length===0,db.tablas.respaldos.length);
+  // Escribir la cantidad (0.75): se toca el número del medio
+  await numero(p,'coca cola 3lt 1x4');await p.fill('#cgMq','0.75');await p.click('#cgM .pv-btn');await p.waitForTimeout(400);
+  r=await fila(p,'coca cola 3lt 1x4');
+  ok('Escribir 0.75: "Se fue 0.75 de 2.00"', r.s==='pa'&&r.sub.startsWith('Se fue 0.75 de 2.00'),r);
+  await numero(p,'coca cola 3lt 1x4');await p.click('#cgM .cg-step button[aria-label="Menos"]');
+  ok('Después de escribir, − / + sigue de 0.5 en 0.5 (0.75 → 0.25)', (await p.inputValue('#cgMq'))==='0.25');
+  await p.click('#cgM .cg-lnk.rojo');await p.waitForTimeout(400);
+  ok('Quitar marca desde la ventana', (await fila(p,'coca cola 3lt 1x4')).s==='no');
   // 4) Monica cambia una fila ya marcada
   const n7=db.tablas.pendientes_entrega.find(f=>f.nro===23887);
   n7.detalle=n7.detalle.map(l=>l.c==='12o'?Object.assign({},l,{q:.5}):l);n7.total=tot(n7.detalle);

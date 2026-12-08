@@ -133,3 +133,13 @@ escritos, el + agrega directo como siempre. Si el viaje salió mientras se escog
 Una nota de Monica en un viaje que no ha salido: al tocarla sale **Regresar a Por entregar** (y al deslizarla el
 botón dice "Regresar" en gris en vez de "Eliminar"); avisa "Nota N regresó a Por entregar".
 `peAsignar(rutero, vid)` recibe el viaje de destino. Prueba: `prueba-agregar-de-lista.js`.
+
+## Hoja de carga (8/12/2026, v2026-12-08.1)
+
+`prueba-hoja-carga.js` — desde el Consolidado (Por entregar o viaje) "Empezar a cargar": un toque resalta
+(cargado), otro toque quita; deshacer/rehacer; tocar la cantidad = Completo / No se va / − + con nota; las notas
+quedan apartadas desde el primer toque (no antes); Monica cambia una fila marcada → rojo; agregar/quitar pedido →
+azul "Subir/Bajar"; dos aparatos marcan a la vez y no se pisan; "Mandar a rutero" liga la carga al viaje (chip
+"Carga N/M"); al enviar la ruta solo avisa; después "Carga no cuadra" hasta que Monica se corrige; cancelar con dos
+confirmaciones; cada toque NO deja respaldo. Nube simulada (`nube-simulada.js`), sin Postgres.
+La carga vive en `dias.estado.cargas` (se junta por marca de tiempo, como los recuentos).

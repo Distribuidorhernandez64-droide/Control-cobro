@@ -622,6 +622,101 @@
   .cs-av{font-size:12px;font-weight:700;color:#b0601a;line-height:1.35}
   .cs-btns{display:flex;gap:8px;margin-top:2px}
   .cs-btns .pv-btn{margin-top:0;flex:1}
+  /* ===== Hoja de carga (8/12/2026) ===== */
+  .cs-emp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border:none;border-radius:14px;background:var(--green);color:#fff;font-family:inherit;font-size:15.5px;font-weight:900;cursor:pointer;margin-bottom:2px}
+  .cs-emp svg{width:19px;height:19px}
+  .cs-emp:active{transform:scale(.98)}
+  .cg-tb{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .cg-ib{width:36px;height:36px;border-radius:50%;border:none;background:#f1f0ec;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .cg-ib:disabled{opacity:.3;cursor:default}
+  .cg-ib:not(:disabled):active{transform:scale(.92)}
+  .cg-bar{height:5px;border-radius:3px;background:#efede8;margin:2px 16px 10px;overflow:hidden;flex-shrink:0}
+  .cg-bar i{display:block;height:100%;border-radius:3px;background:var(--mint);transition:width .35s ease}
+  .cg-av{margin:0 16px 8px;padding:9px 12px;border-radius:12px;font-size:13px;font-weight:800;line-height:1.35;flex-shrink:0}
+  .cg-av.mal{background:#fbe8e3;color:#b4462e}.cg-av.mov{background:#e7effb;color:#2d5fae}.cg-av.bien{background:var(--green2);color:var(--green)}.cg-av.gris{background:#f4f3ef;color:#5b6472}
+  .cg-pista{margin:-2px 16px 6px;font-size:12.5px;font-weight:700;color:var(--mut);flex-shrink:0}
+  .cg-lista{padding:2px 16px 10px}
+  .cg-f{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #f2f0eb;cursor:pointer;-webkit-user-select:none;user-select:none}
+  .cg-f:last-child{border-bottom:none}
+  .cg-f.gap{margin-top:6px;border-top:1px solid #e3e0d9;padding-top:13px}
+  .cg-q{min-width:56px;height:42px;padding:0 6px;border-radius:12px;border:1.5px solid #e4e2dc;background:#fff;font-family:inherit;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer;flex-shrink:0;transition:border-color .2s,color .2s}
+  .cg-q:active{transform:scale(.95)}
+  .cg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .cg-n{font-size:15px;font-weight:800;line-height:1.35;word-break:break-word}
+  .cg-n mark{background:transparent;color:inherit;padding:1px 5px;margin:0 -5px;border-radius:7px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .25s}
+  .cg-sab{font-size:12px;font-weight:700;color:#7b8290}
+  .cg-sub{font-size:12px;font-weight:800;color:var(--mut);line-height:1.3}
+  .cg-ck{width:28px;height:28px;border-radius:50%;border:2px solid #dcd9d1;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s}
+  .cg-ck i{font-style:normal;font-size:15px;font-weight:900;color:#fff;line-height:1}
+  .st-ok .cg-n mark{background:#c8eed7}.st-ok .cg-ck{background:var(--mint);border-color:var(--mint)}.st-ok .cg-q{border-color:#9ddcb8;color:var(--green)}.st-ok .cg-sub{color:var(--green)}
+  .st-pa .cg-n mark{background:#fce6bd}.st-pa .cg-ck{background:var(--amber);border-color:var(--amber)}.st-pa .cg-q{border-color:#f3cf8f;color:#a5650c}.st-pa .cg-sub{color:#a5650c}
+  .st-bad .cg-n mark{background:#f9d6cc}.st-bad .cg-ck{background:var(--bad);border-color:var(--bad)}.st-bad .cg-q{border-color:#eeb2a3;color:#b4462e}.st-bad .cg-sub{color:#b4462e}
+  .st-mov .cg-n mark{background:#d5e3fa}.st-mov .cg-ck{background:var(--blue);border-color:var(--blue)}.st-mov .cg-q{border-color:#a9c4f0;color:#2d5fae}.st-mov .cg-sub{color:#2d5fae}
+  .cg-f.nofue .cg-n mark{text-decoration:line-through;text-decoration-thickness:1.5px}
+  .cg-f.cero{opacity:.45}
+  .cg-ir{background:var(--green)}
+  .cg-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:4px 0 12px;padding:12px 12px 12px 14px;border-radius:16px;border:1.5px solid #cfe9da;background:#f3faf6;font-family:inherit;color:var(--ink);cursor:pointer}
+  .cg-card:active{transform:scale(.99)}
+  .cg-cico{width:40px;height:40px;border-radius:12px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .cg-cico svg{width:21px;height:21px}
+  .cg-ctx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .cg-ctx b{font-size:14.5px;font-weight:900}
+  .cg-ctx>span:not(.cg-cbar){font-size:12px;font-weight:700;color:#5b6472;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cg-cbar{display:block;height:4px;border-radius:2px;background:#dcefe4;margin-top:4px;overflow:hidden}
+  .cg-cbar i{display:block;height:100%;background:var(--mint)}
+  .cg-cn{font-size:13px;font-weight:900;color:var(--green);font-variant-numeric:tabular-nums;flex-shrink:0}
+  .cg-cn.mal{color:var(--bad)}
+  .cg-vb{position:relative;display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;border:none;background:rgba(255,255,255,.2);color:#fff;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cg-vb.mal{background:#fff;color:var(--bad)}
+  .cg-vb.aviso::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px #fff}
+  .cg-vb:active{transform:scale(.95)}
+  .cg-m{position:fixed;inset:0;z-index:140;background:rgba(20,25,35,0);display:flex;align-items:flex-end;justify-content:center;transition:background .2s}
+  .cg-m.open{background:rgba(20,25,35,.45)}
+  .cg-mh{width:100%;max-width:560px;max-height:90%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--card);border-radius:22px 22px 0 0;padding:0 18px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.2);transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+  .cg-m.open .cg-mh{transform:none}
+  .cg-mt{display:flex;flex-direction:column;gap:2px;padding:10px 0 12px}
+  .cg-mt b{font-size:18px;font-weight:900;line-height:1.25}
+  .cg-mt span{font-size:13px;font-weight:700;color:#5b6472}
+  .cg-mt .cg-mq{font-size:12px;color:var(--mut)}
+  .cg-rap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cg-rap button{height:74px;border-radius:16px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .cg-rap button span{font-size:14px;font-weight:900}
+  .cg-rap button b{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+  .cg-rap .si{border:1.5px solid #bfe6cf;background:#eaf7f0;color:var(--green)}
+  .cg-rap .no{border:1.5px solid #f3d9a8;background:#fdf3e1;color:#a5650c}
+  .cg-rap button:active{transform:scale(.97)}
+  .cg-step{display:flex;align-items:center;justify-content:center;gap:22px;margin:16px 0 14px}
+  .cg-step button{width:54px;height:54px;border-radius:50%;border:1.5px solid #e4e2dc;background:#fff;font-family:inherit;font-size:26px;font-weight:800;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .cg-step button:active{background:#f1f0ec}
+  .cg-step b{min-width:110px;text-align:center;font-size:38px;font-weight:900;font-variant-numeric:tabular-nums}
+  .cg-mas{margin-top:12px;font-size:13.5px}
+  .cg-mas summary{min-height:40px;display:flex;align-items:center;font-weight:800;color:#5b6472;cursor:pointer;list-style:none}
+  .cg-mas summary::-webkit-details-marker{display:none}
+  .cg-mas summary::after{content:"›";margin-left:6px;transition:transform .15s}
+  .cg-mas[open] summary::after{transform:rotate(90deg)}
+  .cg-mas input{width:100%;margin-top:8px;font-family:inherit;font-size:16px;font-weight:700;padding:12px;border-radius:12px;border:1px solid #e4e2dc;background:#fbfaf7;color:var(--ink)}
+  .cg-dl{border:1px solid #efede8;border-radius:12px;padding:4px 12px;background:#fbfaf7}
+  .cg-de{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:13.5px;font-weight:700;border-bottom:1px dashed #ebe9e3}
+  .cg-de:last-child{border-bottom:none}
+  .cg-de span:last-child{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cg-lnk{display:block;width:100%;height:46px;margin-top:4px;border:none;background:transparent;font-family:inherit;font-size:14.5px;font-weight:800;color:#5b6472;cursor:pointer}
+  .cg-lnk.rojo{color:var(--bad)}
+  .cg-rojo{background:var(--bad)}
+  .cg-pel .pm-ic{background:#fbe8e3;color:var(--bad)}
+  .cg-mh .pm-ic{font-size:20px;font-weight:900}
+  .cg-agl{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-bottom:10px}
+  .cg-ar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 2px;border:none;border-bottom:1px solid #f1efea;background:transparent;font-family:inherit;color:var(--ink);cursor:pointer}
+  .cg-arc{width:26px;height:26px;border-radius:50%;border:2px solid #dcd9d1;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .cg-ar.on .cg-arc{background:var(--mint);border-color:var(--mint)}
+  .cg-art{flex:1;min-width:0;display:flex;flex-direction:column}
+  .cg-art b{font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cg-art span{font-size:12px;font-weight:700;color:var(--mut)}
+  .cg-arq{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cg-qb{height:34px;padding:0 14px;border-radius:17px;border:1px solid #eeb2a3;background:#fff;color:var(--bad);font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;flex-shrink:0}
+  .cg-avf{display:flex;flex-direction:column;gap:1px;padding:8px 0;border-bottom:1px dashed #ebe9e3}
+  .cg-avf b{font-size:14px;font-weight:900}
+  .cg-avf span{font-size:12.5px;font-weight:700;color:#b4462e}
+  .cg-avm{font-size:12.5px;font-weight:700;color:var(--mut);margin-top:8px;line-height:1.4}
   .pe-sheet .pe-buscar{height:44px;border-radius:12px;background:#f4f3ef;border:1px solid transparent;padding:0 6px 0 12px;transition:border-color .15s,background .15s}
   .pe-sheet .pe-buscar:focus-within{background:var(--card);border-color:#d9d6ce}
   .pe-sheet .pe-buscar input{font-size:16px;font-weight:700}
@@ -1166,6 +1261,8 @@ let ruteros=[];
 const PALETA=['#2fae74','#3a7bd5','#d4583e','#9b59b6','#e8902a','#1ab5a5','#c2407a','#5d6d7e'];
 function colorRutero(r){const i=ruteros.indexOf(r);return PALETA[i%PALETA.length];}
 let viajes=[];
+let cargas=[];   // 8/12/2026: hojas de carga del día (ver HOJA DE CARGA)
+const CG={id:null,tmp:null,hist:{},tg:null,guardando:false,otra:false,sinc:false,visto:null,d:null,filas:[],mi:null,mq:0,ag:null,mandar:null};
 let selRutero=null, idv=1, idp=1;
 let viajeAbierto=null; // id del viaje cerrado que se está viendo expandido
 let vistaDetalle=false; // false = lista de vendedores; true = adentro de un vendedor
@@ -1271,6 +1368,7 @@ async function guardarAhora(motivo){
     let ruterosFinal=ruteros.slice();
     let auditFinal=auditoria.slice();
     if(nube){
+      try{cargas=cgUnir(cargas,nube.cargas);}catch(ce){}   // 8/12/2026: hoja de carga (se juntan, nunca se pierden)
       unirRuteros(ruterosFinal, nube.ruteros);
       viajesFinal=combinarViajes(viajes, nube.viajes||[]);
       const claves=new Set(auditFinal.map(a=>a.hora+'|'+a.accion+'|'+(a.detalle||'')));
@@ -1324,7 +1422,7 @@ async function guardarAhora(motivo){
     // Limpiar TODO con JSON para evitar DataCloneError
     let estado;
     try{
-      estado=JSON.parse(JSON.stringify({ruteros:ruterosFinal,viajes:viajesValidos,auditoria:auditFinal,idv,idp}));
+      estado=JSON.parse(JSON.stringify({ruteros:ruterosFinal,viajes:viajesValidos,auditoria:auditFinal,idv,idp,cargas:cargas.filter(c=>c&&c.id)}));
     }catch(je){
       _errGuardar='error en los datos';try{renderZona();}catch(_){}
       dotSync('off');console.log('guardar err (limpieza):',je.message);
@@ -1334,7 +1432,7 @@ async function guardarAhora(motivo){
     const{error}=await sb.from('dias').upsert({fecha:HOY,estado:estado,actualizado_en:marca},{onConflict:'fecha'});
     if(error){_errGuardar='la nube no aceptó el guardado';try{renderZona();}catch(_){}dotSync('off');console.log('guardar error:',error.message||JSON.stringify(error));return false;}
     miUltimoGuardado=marca;dotSync('ok');
-    respaldar(estado,marca,motivo); // copia de seguridad, sin esperarla
+    if(motivo!=='carga')respaldar(estado,marca,motivo); // copia de seguridad, sin esperarla (cada toque de la carga no deja copia)
     renderZona();recalc();
     return true;
   }catch(e){
@@ -1352,6 +1450,7 @@ async function cargarNube(){
     if(data&&data.estado){
       const e=data.estado;
       ruteros=e.ruteros||[];viajes=e.viajes||[];auditoria=e.auditoria||[];idv=e.idv||1;idp=e.idp||1;
+      cargas=Array.isArray(e.cargas)?e.cargas:[];
       // Descartar viajes vacíos huérfanos (sin pedidos y sin salir) que quedaron de pruebas
       viajes=viajes.filter(v=>v && ((v.pedidos&&v.pedidos.length>0)||v.entradaLista||v.cerrado));
       viajes.forEach(v=>{if(v&&!v.uid)v.uid=uid();});
@@ -1660,7 +1759,7 @@ function nuevoViaje(){if(modoLectura)return;if(!selRutero)return;const v={id:nue
     const el=document.getElementById('in-nom-'+v.id);if(el)el.focus();
   },80);}
 let _enviando=false;
-async function terminarPedidos(vid,confirmado){if(modoLectura)return;const v=viajes.find(x=>x.id===vid);if(!v)return;
+async function terminarPedidos(vid,confirmado,cargaOk){if(modoLectura)return;const v=viajes.find(x=>x.id===vid);if(!v)return;
   if(_enviando)return; _enviando=true;
   const elN=document.getElementById('in-nom-'+vid), elM=document.getElementById('in-mon-'+vid);
   if(elN&&elM&&(elN.value||'').trim()&&!isNaN(parseFloat(elM.value))){
@@ -1673,6 +1772,9 @@ async function terminarPedidos(vid,confirmado){if(modoLectura)return;const v=via
     if(rv.sinRed)rv={ok:false,cambios:[],anuladas:[],perdidas:[],fresco:false};
     if(!rv.ok){_enviando=false;const elE0=document.getElementById('env-'+vid);if(elE0)v.envases=elE0.value;peAvisoEnvio(vid,rv);return;}
   }
+  // 8/12/2026: hoja de carga sin terminar o que no cuadra con Monica → solo se avisa
+  if(!cargaOk){const cgv=cgDeViaje(v);const pb=cgv&&!cgv.fin?cgProblemas(cgv):null;
+    if(pb){_enviando=false;const elE1=document.getElementById('env-'+vid);if(elE1)v.envases=elE1.value;cgAvisoEnvio(vid,pb);return;}}
   const elE=document.getElementById('env-'+vid);if(elE)v.envases=elE.value;
   let desdeCons=[];try{desdeCons=peHistCambiosDeRuta(v);}catch(e){}
   const desdeRc=vcCambiosAlEnviar(v);
@@ -1683,6 +1785,7 @@ async function terminarPedidos(vid,confirmado){if(modoLectura)return;const v=via
   const yaSalio=v.horaSalida&&(Date.now()-new Date(v.horaSalida).getTime())>5*60000;
   if(!yaSalio)v.horaSalida=new Date().toISOString();
   v.entradaLista=true;tocar(v);
+  try{const cgv=cgDeViaje(v);if(cgv&&!cgv.fin)cgCerrarEnvio(cgv);}catch(ce){console.log('carga:',ce);}
   renderZona();
   const ok=await guardarAhora('ruta enviada');
   toast(ok?'Ruta enviada y guardada ✓':'⚠ No se pudo guardar. Revisá internet',!ok);
@@ -2394,7 +2497,7 @@ function renderZona(){
         <span style="width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="17.5" r="1.8" stroke="#fff" stroke-width="1.8"/><circle cx="17" cy="17.5" r="1.8" stroke="#fff" stroke-width="1.8"/></svg></span>
         <div><div class="t">Viaje ${i+1}</div><div class="s">${enRuta?'En ruta · '+v.pedidos.length+' pedido'+(v.pedidos.length===1?'':'s')+' · salió '+hhmm(v.horaSalida):v.pedidos.length+' pedido'+(v.pedidos.length===1?'':'s')+' · preparando'}</div>${credChip([v])?'<div>'+credChip([v])+'</div>':''}${peModViaje(v)?`<div class="s pe-modh">${esc(peAvisoTxt(peAvisosDe([v])))}</div>`:''}${peAvisosDe([v]).abiertas?`<div class="s pe-abh">${ICO_OJO_S}${esc(peAbiertasTxt(peAvisosDe([v])))}</div>`:''}</div>
       </div>
-      <div class="vc-der"><span class="badge">${enRuta?'En ruta':'Preparando'}</span>${vcBoton(v)}</div></div>`;
+      <div class="vc-der"><span class="badge">${enRuta?'En ruta':'Preparando'}</span>${vcBoton(v)}${cgChipViaje(v)}</div></div>`;
     html+=renderPedidos(v,true);
     if(!v.entradaLista){
       if(!v.pedidosListos){
@@ -2579,6 +2682,7 @@ async function restaurarRespaldo(rid,hora){
       const e=snap.estado;
       borrados=[];
       ruteros=e.ruteros||[];viajes=e.viajes||[];auditoria=e.auditoria||[];
+      cargas=Array.isArray(e.cargas)?e.cargas:[];
       viajes.forEach(v=>{if(v&&!v.uid)v.uid=uid();});
       selRutero=(selRutero&&ruteros.includes(selRutero))?selRutero:(ruteros[0]||null);
       viajeAbierto=null;renderRuteros();renderZona();
@@ -2851,6 +2955,7 @@ async function recargarSiHaceFalta(){
       const e=data.estado;
       unirRuteros(ruteros, e.ruteros);
       viajes=combinarViajes(viajes, e.viajes);
+      try{cargas=cgUnir(cargas,e.cargas);}catch(ce){}
       const claves=new Set(auditoria.map(a=>a.hora+'|'+a.accion+'|'+(a.detalle||'')));
       (e.auditoria||[]).forEach(a=>{const k=a.hora+'|'+a.accion+'|'+(a.detalle||'');if(!claves.has(k))auditoria.push(a);});
       auditoria.sort((a,b)=>new Date(b.hora)-new Date(a.hora));
@@ -2876,6 +2981,7 @@ async function actualizarYa(){
       const e=data.estado;
       unirRuteros(ruteros, e.ruteros);
       viajes=combinarViajes(viajes, e.viajes);
+      try{cargas=cgUnir(cargas,e.cargas);}catch(ce){}
       const claves=new Set(auditoria.map(a=>a.hora+'|'+a.accion+'|'+(a.detalle||'')));
       (e.auditoria||[]).forEach(a=>{const k=a.hora+'|'+a.accion+'|'+(a.detalle||'');if(!claves.has(k))auditoria.push(a);});
       auditoria.sort((a,b)=>new Date(b.hora)-new Date(a.hora));
@@ -2901,6 +3007,7 @@ async function verDia(fecha){
     const e=data.estado;
     _cargando=true;
     ruteros=e.ruteros||[];viajes=e.viajes||[];auditoria=e.auditoria||[];idv=e.idv||1;idp=e.idp||1;
+    cargas=Array.isArray(e.cargas)?e.cargas:[];
     viajes.forEach(v=>{if(v&&!v.uid)v.uid=uid();});
     selRutero=ruteros[0]||null;viajeAbierto=null;vistaDetalle=false;
     _cargando=false;
@@ -2967,7 +3074,7 @@ function peHoyF(){return new Date().toLocaleDateString('en-CA');}
 function peMananaF(){const d=new Date();d.setDate(d.getDate()+1);return d.toLocaleDateString('en-CA');}
 // Nota que el maestro dejó para otro día: no sale en la lista de hoy y regresa sola ese día
 function peEsManana(f){return !!f.pospuesta_hasta&&String(f.pospuesta_hasta).slice(0,10)>peHoyF();}
-function pePendientes(){return PE.filas.filter(f=>f.estado==='pendiente'&&!f.anulada&&!pePedidoDe(f.nro)&&!peEsManana(f));}
+function pePendientes(){return PE.filas.filter(f=>f.estado==='pendiente'&&!f.anulada&&!pePedidoDe(f.nro)&&!peEsManana(f)&&!cgBloq(f.nro));}
 function pePospuestas(){return PE.filas.filter(f=>f.estado==='pendiente'&&!f.anulada&&!pePedidoDe(f.nro)&&peEsManana(f));}
 function peAsignadas(){return PE.filas.filter(f=>f.estado==='asignada'&&!f.anulada);}
 function peFresco(){return PE.edad!==null&&PE.edad!==undefined&&PE.edad<=PE_FRESCO;}
@@ -2997,6 +3104,7 @@ async function peCargar(){
   peReintentarEnviadas();
   peSincRegresos();
   vcVigilar();
+  cgSinc();
   peRenderCampana();
   if(PE.abierto)peRenderPanel();
   if(PE.vista)peRenderVista();
@@ -3379,10 +3487,11 @@ function peRenderCons(hoja,o){o=o||{};
     <div class="cs-solo"><span>Solo cajas (con guiones)</span><button class="cs-sw${PE.consSolo?' on':''}" onclick="peConsSolo()" aria-label="Solo cajas" aria-pressed="${!!PE.consSolo}"></button></div>
     <div class="pv-lista cs-lista">${cuerpo}</div>
     <div class="pv-pie">${sin.length?`<div class="cs-av">Sin productos todavía: ${sin.map(n=>n.nro).join(', ')} (no se cuentan).</div>`:''}${o.pie||''}
+      ${(o.cargar!==undefined?o.cargar:(!o.notas&&!PE.consCopia&&!modoLectura&&con.length&&principal.length))?`<button class="cs-emp" onclick="cgEmpezar()">${ICO_CG}Empezar a cargar</button>`:''}
       <div class="cs-btns"><button class="pv-btn quitar" id="csTxt" onclick="peConsCopiar()">Copiar texto</button><button class="pv-btn" onclick="peConsPdf()">PDF</button></div></div>`;
 }
 // De dónde salen las notas: Por entregar o el viaje abierto (28/11/2026)
-function peConsFuente(){return PE.vista==='vc'?vcNotasCons():peConsNotas();}
+function peConsFuente(){return PE.vista==='vc'?vcNotasCons():PE.vista==='carga'?cgNotasCons():peConsNotas();}
 function peConsTexto(){
   const notas=peConsFuente().filter(n=>Array.isArray(n.detalle)),{principal,bonif}=csArmar(notas,PE.consSolo),ah=new Date(),out=[];
   out.push('*CONSOLIDADO DE CARGA*');if(PE.vista==='vc'&&vcViaje())out.push(vcRutaTxt(vcViaje()));
@@ -3627,7 +3736,7 @@ function vcRender(hoja){
   const lst=hoja.querySelector('.pv-lista'),sy=lst?lst.scrollTop:0,clave=VC.tab+'|'+(VC.ver||''),misma=hoja.dataset.vc===clave;
   if(!v){hoja.innerHTML=`<div class="pv-asa"></div><div class="pv-cab"><div class="pv-tit"><b>Viaje</b></div>${VC_X}</div><div class="pv-vacio">Este viaje ya no está.</div>`;return;}
   const e=vcEstado(v),tit=`Viaje ${vcNum(v)} · ${v.rutero}`;
-  const tabs=`<div class="vc-tabs"><button class="${VC.tab==='cons'?'on':''}" onclick="vcTab('cons')">Consolidado</button><button class="${VC.tab==='rec'?'on':''}" onclick="vcTab('rec')">Recuento${e.cambio?'<i></i>':''}</button></div>`;
+  const tabs=`<div class="vc-tabs"><button class="${VC.tab==='cons'?'on':''}" onclick="vcTab('cons')">Consolidado</button><button class="${VC.tab==='rec'?'on':''}" onclick="vcTab('rec')">Recuento${e.cambio?'<i></i>':''}</button>${(cgv=>cgv?`<button onclick="cgAbrir('${cgv.id}')">Carga${(cgv.salio?cgNoCuadra(cgv).length:0)?'<i></i>':''}</button>`:'')(cgDeViaje(v))}</div>`;
   const manual=(v.pedidos||[]).filter(p=>p&&!p.fac).length,anul=e.docs.filter(d=>d.anulada);
   const notas=[];
   if(VC.cargando&&e.faltan.length)notas.push('Leyendo Monica…');
@@ -3638,7 +3747,8 @@ function vcRender(hoja){
   if(VC.tab==='cons'){
     const tx=e.cambio?vcDiffTxt(e.df):[];
     const cam=e.cambio?`<button class="vc-cam" onclick="vcTab('rec')"><b>Cambió después del Recuento ${e.rcs.length}</b><span>${esc(tx.slice(0,2).join(' · '))}${tx.length>2?' · …':''}</span><em>Ver recuento ›</em></button>`:'';
-    peRenderCons(hoja,{notas:vcNotasCons(),titulo:tit,tabs,aviso:cam+avTxt,vacio:VC.cargando?'Leyendo Monica…':'El viaje no tiene notas de Monica.'});
+    peRenderCons(hoja,{notas:vcNotasCons(),titulo:tit,tabs,aviso:cam+avTxt,vacio:VC.cargando?'Leyendo Monica…':'El viaje no tiene notas de Monica.',
+      cargar:!modoLectura&&!v.entradaLista&&!cgDeViaje(v)&&vcNotasCons().length>0});
   }else vcRenderRec(hoja,v,e,tit,tabs,avTxt);
   hoja.dataset.vc=clave;
   if(misma&&sy){const l2=hoja.querySelector('.pv-lista');if(l2)l2.scrollTop=sy;}
@@ -3881,6 +3991,494 @@ async function vcVigilar(){
 function vcToast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.className='toast show err';clearTimeout(_toastT);_toastT=setTimeout(()=>t.className='toast',5500);}
 // Al enviar la ruta: si cambió algo después del último recuento, aviso corto (no detiene el envío)
 function vcCambiosAlEnviar(v){try{const e=vcEstado(v);return e.cambio?{n:e.rcs.length,tx:vcDiffTxt(e.df)}:null;}catch(er){return null;}}
+
+// ===== 8/12/2026: HOJA DE CARGA (lo que sube al carro) =====
+// Desde el Consolidado (de Por entregar o del viaje) se empieza a cargar. Cada producto se toca al subirlo al carro:
+//  · un toque = se fue completo (se resalta); otro toque = se quita la marca.
+//  · tocar la cantidad = Completo, No se va, u otra cantidad con − / +, y una nota corta.
+// La carga se guarda en la nube dentro del día (estado.cargas) y la ven los dos aparatos. Cada marca lleva quién y a qué
+// hora, y cómo estaban las notas de Monica en ese momento: así se distingue
+//  · Monica cambió después de marcar (rojo: "Monica cambió · ahora X · en el carro Y"),
+//  · se agregó o quitó un pedido de la carga (azul: "Subir X" / "Bajar X"),
+//  · se fue una cantidad distinta a propósito (ámbar: "Se fue X de Y").
+// Las notas de una carga quedan apartadas en Por entregar hasta que salen con un rutero o se cancela la carga.
+// Al enviar la ruta solo se avisa (no se detiene). Después queda en el viaje, con el aviso "Carga no cuadra con Monica"
+// mientras Monica cobre más de lo que subió al carro.
+// Para juntar las copias de los dos aparatos cada dato lleva su marca de tiempo y gana el más nuevo (nunca se pierde una carga).
+// (cargas y CG se declaran junto a 'viajes', arriba)
+const cgAhora=prev=>Math.max(Date.now(),(Number(prev)||0)+1);
+const cgYo=()=>(sesion&&sesion.nombre)||'';
+const cgQ=n=>csF2(csR2(Number(n)||0));
+const cgK=n=>String(n);
+const ICO_CG=`<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="17" rx="2.5" stroke="currentColor" stroke-width="2.1"/><path d="M9 4.2V3.5A1.5 1.5 0 0 1 10.5 2h3A1.5 1.5 0 0 1 15 3.5v.7" stroke="currentColor" stroke-width="2.1"/><path d="m8.6 13 2.4 2.4 4.6-4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICO_CG_OK=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICO_CG_DESH=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M9 14 4 9l5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const ICO_CG_REH=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m15 14 5-5-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const ICO_CG_MAS=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></svg>`;
+
+// ---- Datos ----
+function cgViaje(c){return c&&c.vuid?viajes.find(v=>v&&v.uid===c.vuid)||null:null;}
+// Notas de la carga: las que salieron (fijas), las del viaje si ya tiene rutero, o las que se escogieron
+function cgNros(c){
+  if(!c)return [];
+  if(c.salio&&c.salio.foto)return Object.keys(c.salio.foto).map(Number);
+  const v=cgViaje(c);if(v)return vcPeds(v).map(p=>p.fac);
+  return (c.nros||[]).slice();
+}
+function cgActivas(){return cargas.filter(c=>c&&c.id&&!c.fin);}
+// Nota apartada en una carga que todavía no tiene rutero (no se puede escoger en Por entregar)
+function cgBloq(nro){for(const c of cargas){if(!c||c.fin||cgViaje(c))continue;if((c.nros||[]).includes(nro))return c;}return null;}
+function cgDeViaje(v){if(!v||!v.uid)return null;const l=cargas.filter(c=>c&&c.vuid===v.uid&&!(c.fin&&c.fin.tipo==='cancelada'));return l[l.length-1]||null;}
+function cgActual(){if(CG.tmp&&CG.tmp.id===CG.id)return CG.tmp;return cargas.find(c=>c&&c.id===CG.id)||null;}
+const cgSoloVer=c=>modoLectura||!c||!!c.fin;
+// Cómo está cada nota en Monica: Por entregar (al día) · si ya salió, cómo salió o cómo quedó si la cambiaron
+function cgDoc(c,nro){
+  const f=PE.filas.find(x=>x.nro===nro);
+  if(f)return {nro,cliente:f.cliente||'',total:Number(f.total)||0,anulada:!!f.anulada,detalle:Array.isArray(f.detalle)?f.detalle:null};
+  const fo=c.salio&&c.salio.foto&&c.salio.foto[nro],ch=PE.cambios&&PE.cambios[nro],cli=fo?fo.cli:'';
+  if(c.salio){
+    if(ch&&ch.monica_anulada)return {nro,cliente:cli,anulada:true};
+    if(ch&&Array.isArray(ch.monica_detalle))return {nro,cliente:cli,detalle:ch.monica_detalle};
+    if(fo)return {nro,cliente:cli,anulada:!!fo.an,detalle:(fo.l||[]).map(vcLin)};
+  }
+  const r=VC.det[nro];if(r)return r;
+  return null;
+}
+function cgDatos(c){
+  const nros=cgNros(c),docs=[],faltan=[],fuera=[];
+  nros.forEach(n=>{const d=cgDoc(c,n);if(d)docs.push(d);else if(PE.cargado&&!cgViaje(c)&&!c.salio)fuera.push(n);else faltan.push(n);});
+  const vivos=docs.filter(d=>!d.anulada&&Array.isArray(d.detalle)),sinProd=docs.filter(d=>!d.anulada&&!Array.isArray(d.detalle));
+  const {principal,bonif}=csArmar(vivos,true);
+  const br={};
+  vivos.forEach(d=>d.detalle.forEach(l=>{if(!vcCaja(l))return;const k=String(l.c||'');const b=br[k]||(br[k]={});b[cgK(d.nro)]=csR2((b[cgK(d.nro)]||0)+(+l.q||0));}));
+  const nrosS=new Set(nros.map(cgK));
+  const filas=[];
+  const meter=(x,sec)=>{const k=String(x.codigo||''),o=cgEst(c,k,br[k]||{},nrosS);filas.push({k,nombre:x.nombre,lista:x.lista||[],grupo:x.grupo,sec,o});};
+  principal.forEach(x=>meter(x,''));
+  // Marcados que ya no están en Monica (los quitaron): siguen a la vista hasta que se arregle
+  const ya=new Set([...principal,...bonif].map(x=>String(x.codigo||'')));
+  Object.entries(c.m||{}).forEach(([k,mk])=>{if(!ya.has(k)&&mk&&mk.q!=null)meter({codigo:k,nombre:mk.n||k,lista:[],grupo:9},'');});
+  bonif.forEach(x=>meter(x,'bonif'));
+  const vistas=filas.filter(r=>r.o.need>0.0001||r.o.mk);
+  const marc=vistas.filter(r=>r.o.mk).length;
+  const cuenta=s=>vistas.filter(r=>r.o.s===s).length;
+  return {nros,nrosS,docs,vivos,sinProd,faltan,fuera,br,filas:vistas,marc,tot:vistas.length,
+    bad:cuenta('bad'),mov:cuenta('mov'),pa:cuenta('pa'),ok:cuenta('ok'),sin:vistas.filter(r=>!r.o.mk&&r.o.need>0.0001).length};
+}
+// Estado de un producto: no (sin marcar) · ok (cuadra) · pa (se fue otra cantidad) · bad (Monica cambió) · mov (subir/bajar)
+function cgEst(c,k,b,nrosS){
+  const need=csR2(Object.values(b).reduce((s,x)=>s+x,0)),mk=c.m&&c.m[k]&&c.m[k].q!=null?c.m[k]:null;
+  const o={need,mk};
+  if(!mk){o.s='no';return o;}
+  const carro=csR2(mk.q);o.carro=carro;
+  if(Math.abs(carro-need)<0.001){o.s='ok';return o;}
+  const mb=mk.br||{};let mon=0,own=0;
+  nrosS.forEach(n=>{if(Object.prototype.hasOwnProperty.call(mb,n))mon+=(b[n]||0)-(+mb[n]||0);else own+=(b[n]||0);});
+  Object.keys(mb).forEach(n=>{if(!nrosS.has(n))own-=(+mb[n]||0);});
+  mon=csR2(mon);own=csR2(own);o.mon=mon;o.own=own;
+  if(Math.abs(mon)>0.001){o.s='bad';o.meta=need;}
+  else if(Math.abs(own)>0.001){o.s='mov';o.meta=csR2(Math.max(0,carro+own));}
+  else o.s='pa';
+  return o;
+}
+// Después de salir: Monica cobra más de lo que subió al carro
+function cgNoCuadra(c){if(!c||!c.salio)return [];return cgDatos(c).filas.filter(r=>r.o.mk&&r.o.need>r.o.carro+0.001);}
+// Antes de salir: filas sin marcar y filas que no cuadran
+function cgProblemas(c){const D=cgDatos(c);const malas=D.filas.filter(r=>['pa','bad','mov'].includes(r.o.s));
+  return D.sin||malas.length?{sin:D.sin,malas,D}:null;}
+function cgSubTxt(r,ver){
+  const o=r.o,mk=o.mk;if(!mk)return o.need<=0.0001?'Ya no está en Monica':(ver&&cgActual()&&cgActual().salio?'Sin marcar':'');
+  const n=mk.nota?' · “'+esc(mk.nota)+'”':'',quien=esc(cgQuien(mk.u))+' '+vcHH(mk.t);
+  if(o.s==='ok')return (o.need<=0.0001?'No se fue · ':'Cargado · ')+quien+n;
+  if(o.s==='pa')return (o.carro<=0.0001?'No se fue · Monica '+cgQ(o.need):'Se fue '+cgQ(o.carro)+' de '+cgQ(o.need))+' · '+quien+n;
+  if(o.s==='bad')return ver?`Subió ${cgQ(o.carro)} · Monica ${cgQ(o.need)}${n}`:`Monica cambió · ahora ${cgQ(o.need)} · en el carro ${cgQ(o.carro)}${n}`;
+  if(o.s==='mov'&&ver)return `Subió ${cgQ(o.carro)} · Monica ${cgQ(o.need)}${n}`;
+  if(o.s==='mov'){const d=csR2(o.meta-o.carro);return `${d>0?'Subir':'Bajar'} ${cgQ(Math.abs(d))} · en el carro ${cgQ(o.carro)}${Math.abs(o.meta-o.need)>0.001?' · faltaba '+cgQ(Math.abs(o.need-o.meta)):''}${n}`;}
+  return '';
+}
+const cgQuien=u=>{u=String(u||'');return u?u.charAt(0).toUpperCase()+u.slice(1):'';};
+
+// ---- Juntar copias (dos aparatos) ----
+function cgUnirUna(a,b){
+  const r=Object.assign({},a);
+  if((b.tn||0)>(a.tn||0)){r.nros=b.nros;r.tn=b.tn;}
+  if((b.tv||0)>(a.tv||0)){r.vuid=b.vuid;r.tv=b.tv;}
+  const m=Object.assign({},a.m||{});
+  Object.entries(b.m||{}).forEach(([k,x])=>{if(x&&(!m[k]||(x.t||0)>(m[k].t||0)))m[k]=x;});
+  r.m=m;
+  r.fin=a.fin&&b.fin?((a.fin.t||0)<=(b.fin.t||0)?a.fin:b.fin):(a.fin||b.fin||null);
+  r.salio=a.salio||b.salio||null;
+  return r;
+}
+function cgUnir(loc,nub){
+  const map=new Map();
+  (Array.isArray(nub)?nub:[]).forEach(c=>{if(c&&c.id)map.set(c.id,c);});
+  (Array.isArray(loc)?loc:[]).forEach(c=>{if(!c||!c.id)return;const n=map.get(c.id);map.set(c.id,n?cgUnirUna(c,n):c);});
+  return [...map.values()].sort((x,y)=>(x.t||0)-(y.t||0));
+}
+
+// ---- Guardar (sin respaldo por cada toque) y revisar que quedó en la nube ----
+function cgGuardar(){clearTimeout(CG.tg);CG.tg=setTimeout(cgGuardarYa,700);}
+async function cgGuardarYa(){
+  if(modoLectura)return;
+  if(CG.guardando){CG.otra=true;return;}
+  CG.guardando=true;
+  try{
+    for(let i=0;i<4;i++){
+      const ok=await guardarAhora('carga');
+      if(!ok){toast('⚠ La carga no se guardó. Revisá internet',true);break;}
+      if(await cgEnNube())break;
+      await new Promise(res=>setTimeout(res,350+Math.random()*500));
+    }
+  }finally{
+    CG.guardando=false;
+    if(CG.otra){CG.otra=false;cgGuardar();}
+    if(PE.vista==='carga')peRenderVista();
+  }
+}
+async function cgEnNube(){
+  try{
+    const r=await sb.from('dias').select('estado').eq('fecha',HOY).maybeSingle();
+    if(r.error)return true;
+    const nc=(r.data&&r.data.estado&&r.data.estado.cargas)||[],mp=new Map(nc.map(c=>[c&&c.id,c]));
+    for(const c of cargas){
+      const n=mp.get(c.id);if(!n)return false;
+      if((c.tn||0)>(n.tn||0)||(c.tv||0)>(n.tv||0)||(!!c.fin&&!n.fin)||(!!c.salio&&!n.salio))return false;
+      for(const [k,x] of Object.entries(c.m||{}))if(x&&(!n.m||!n.m[k]||(n.m[k].t||0)<(x.t||0)))return false;
+    }
+    cargas=cgUnir(cargas,nc);
+    return true;
+  }catch(e){return true;}
+}
+// Lo que marcó el otro aparato (se revisa con Por entregar, cada 10 s)
+async function cgSinc(){
+  if(modoLectura||CG.sinc)return;
+  if(!(PE.abierto||PE.vista==='carga'||cgActivas().length))return;
+  CG.sinc=true;
+  try{
+    const r=await sb.from('dias').select('actualizado_en').eq('fecha',HOY).maybeSingle();
+    const t=r&&r.data&&r.data.actualizado_en;
+    if(!t||t===CG.visto)return;
+    if(t===miUltimoGuardado){CG.visto=t;return;}
+    const r2=await sb.from('dias').select('estado').eq('fecha',HOY).maybeSingle();
+    if(r2&&r2.data&&r2.data.estado){
+      const antes=JSON.stringify(cargas);
+      cargas=cgUnir(cargas,r2.data.estado.cargas);CG.visto=t;
+      if(JSON.stringify(cargas)!==antes){
+        if(PE.vista==='carga')peRenderVista();
+        if(PE.abierto)peRenderPanel();
+        if(!PE.vista&&!PE.abierto)renderZonaQuieta();
+      }
+    }
+  }catch(e){}finally{CG.sinc=false;}
+}
+
+// ---- Marcar ----
+function cgPoner(c,cambios,sinHist){
+  if(!c||cgSoloVer(c))return;
+  if(c===CG.tmp){   // primer toque: empieza la carga y las notas quedan apartadas
+    CG.tmp=null;c.t=Date.now();c.por=cgYo();cargas.push(c);
+    const v=cgViaje(c);
+    logAudit('CARGA',`Empezó${v?' · '+v.rutero:''}: notas ${cgNros(c).join(', ')}`);
+  }
+  c.m=c.m||{};
+  cambios.forEach(([k,,nx])=>{c.m[k]=nx;});
+  if(!sinHist){const h=CG.hist[c.id]||(CG.hist[c.id]={u:[],r:[]});h.u.push(cambios);if(h.u.length>80)h.u.shift();h.r=[];}
+  if(PE.vista==='carga')peRenderVista();
+  cgGuardar();
+}
+function cgNueva(k,q,nombre,nota){
+  const D=CG.d,c=cgActual();const prev=c&&c.m?c.m[k]:null;
+  if(q===null)return {q:null,t:cgAhora(prev&&prev.t),u:cgYo()};
+  const b=(D&&D.br[k])||{},br={};(D?D.nrosS:new Set()).forEach(n=>{br[n]=b[n]||0;});
+  return {q:csR2(Math.max(0,q)),mon:csR2(Object.values(br).reduce((s,x)=>s+x,0)),br,u:cgYo(),t:cgAhora(prev&&prev.t),n:nombre,nota:nota||''};
+}
+function cgMarcar(k,q,nombre,nota){
+  const c=cgActual();if(!c||cgSoloVer(c))return;
+  const prev=c.m&&c.m[k]?c.m[k]:null;
+  cgPoner(c,[[k,prev,cgNueva(k,q,nombre,nota)]]);
+}
+function cgTap(i){
+  if(_pg&&_pg.on)return;
+  const c=cgActual(),r=CG.filas[i];if(!c||!r)return;
+  if(cgSoloVer(c)){cgNum(i);return;}
+  const o=r.o;let q;
+  if(o.s==='no'){if(o.need<=0.0001)return;q=o.need;}
+  else if(o.s==='ok'||o.s==='pa')q=null;
+  else q=o.meta;
+  try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}
+  cgMarcar(r.k,q,r.nombre,o.mk&&q!==null?o.mk.nota:'');
+}
+function cgDeshacer(rehacer){
+  const c=cgActual();if(!c||cgSoloVer(c))return;
+  const h=CG.hist[c.id];if(!h)return;
+  const pila=rehacer?h.r:h.u,otra=rehacer?h.u:h.r,e=pila.pop();if(!e)return;
+  const nuevos=e.map(([k,prev,nx])=>{const val=rehacer?nx:prev,cur=c.m&&c.m[k];
+    const t=cgAhora(cur&&cur.t);return [k,null,val?Object.assign({},val,{t}):{q:null,t,u:cgYo()}];});
+  otra.push(e);
+  cgPoner(c,nuevos,true);
+  toast(rehacer?'Rehecho':'Deshecho');
+}
+
+// ---- Abrir ----
+function cgAbrir(id){
+  const pv=document.getElementById('peVista');
+  if(CG.tmp&&CG.tmp.id!==id)CG.tmp=null;
+  CG.id=id;
+  if(pv&&PE.vista){PE.vista='carga';const h=pv.querySelector('.pv-hoja');if(h)h.innerHTML='';peRenderVista();}
+  else peVer('carga');
+}
+// Botón "Empezar a cargar" del consolidado (Por entregar o viaje). Se guarda hasta el primer toque.
+function cgEmpezar(){
+  if(modoLectura)return;
+  let nros=[],vuid=null;
+  if(PE.vista==='vc'){
+    const v=vcViaje();if(!v)return;
+    const ya=cgDeViaje(v);if(ya){cgAbrir(ya.id);return;}
+    if(v.entradaLista){toast('Este viaje ya salió',true);return;}
+    nros=vcPeds(v).map(p=>p.fac);vuid=v.uid;
+  }else{
+    nros=(PE.consNros||[]).filter(n=>PE.filas.some(f=>f.nro===n&&f.estado==='pendiente'&&!f.anulada)&&!pePedidoDe(n));
+    const otra=nros.map(cgBloq).find(Boolean);if(otra){toast('Esas notas ya están en carga',true);cgAbrir(otra.id);return;}
+  }
+  if(!nros.length){toast('No hay notas de Monica para cargar',true);return;}
+  const ah=Date.now();
+  CG.tmp={id:'cg'+ah.toString(36)+Math.random().toString(36).slice(2,6),t:ah,por:cgYo(),nros,tn:ah,m:{},vuid,tv:vuid?ah:0,fin:null,salio:null};
+  PE.consSolo=true;
+  cgAbrir(CG.tmp.id);
+}
+// Mandar las notas de la carga a un rutero (el flujo de siempre)
+function cgMandar(){
+  const c=cgActual();if(!c||cgSoloVer(c)||cgViaje(c))return;
+  const nros=(c.nros||[]).filter(n=>PE.filas.some(f=>f.nro===n&&f.estado==='pendiente'&&!f.anulada)&&!pePedidoDe(n));
+  if(!nros.length){toast('Esas notas ya no están en Por entregar',true);return;}
+  if(c===CG.tmp)CG.tmp=null;
+  peVerCerrar();
+  PE.para=null;PE.sel=new Set(nros);CG.mandar=new Set(nros);
+  peElegirRutero();
+}
+// Al mandar notas a un rutero, la carga que las tiene queda con ese viaje
+function cgLigar(v,nros){
+  const s=new Set(nros);let n=0;
+  cargas.forEach(c=>{if(c&&!c.fin&&!cgViaje(c)&&(c.nros||[]).some(x=>s.has(x))){c.vuid=v.uid;c.tv=cgAhora(c.tv);n++;}});
+  CG.mandar=null;return n;
+}
+function cgIrViaje(){
+  const c=cgActual(),v=cgViaje(c);if(!v)return;
+  peVerCerrar();if(PE.abierto)peCerrar(true);
+  abrirVendedor(v.rutero);
+  setTimeout(()=>{const el=document.getElementById('viaje-'+v.id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},150);
+}
+// Al enviar la ruta: se guarda cómo salió (fija) y queda en el viaje
+function cgCerrarEnvio(c){
+  if(!c||c.fin)return;
+  const D=cgDatos(c),foto={};
+  D.docs.forEach(d=>{foto[d.nro]={cli:csCli(d.cliente),an:!!d.anulada,
+    l:d.anulada?[]:(Array.isArray(d.detalle)?d.detalle:[]).filter(vcCaja).map(l=>[String(l.c||''),String(l.d||''),+l.q||0,+l.p||0,+l.x||0,String(l.m||'')])};});
+  const t=cgAhora(0);
+  c.salio={t,foto};c.fin={tipo:'enviada',t,u:cgYo()};
+  logAudit('CARGA',`Salió${cgViaje(c)?' · '+cgViaje(c).rutero:''}: ${D.marc} de ${D.tot} marcados${D.bad+D.mov+D.pa?' · '+(D.bad+D.mov+D.pa)+' no cuadra'+(D.bad+D.mov+D.pa===1?'':'n'):''}`);
+}
+// Aviso al enviar la ruta (solo avisa)
+function cgAvisoEnvio(vid,p){
+  const c=cgDeViaje(viajes.find(x=>x&&x.id===vid));
+  const li=p.malas.slice(0,6).map(r=>{const o=r.o,b=(p.D.br[r.k])||{};
+    const notas=Object.entries(b).filter(([,qq])=>qq).map(([n,qq])=>`${n} (${cgQ(qq)})`).join(', ');
+    return `<div class="cg-avf"><b>${esc(r.nombre)}</b><span>En el carro ${cgQ(o.carro)} · Monica ${cgQ(o.need)}${notas?' · '+esc(notas):''}</span></div>`;}).join('');
+  document.getElementById('modalRecibeBody').innerHTML=`
+    <div class="pm-cab"><b>Revisá la carga</b><span>${p.sin?p.sin+(p.sin===1?' producto sin marcar':' productos sin marcar'):'Todo marcado'}${p.malas.length?' · '+p.malas.length+' no cuadra'+(p.malas.length===1?'':'n')+' con Monica':''}</span></div>
+    ${li}${p.malas.length>6?`<div class="cg-avm">y ${p.malas.length-6} más</div>`:''}
+    ${p.malas.length?'<div class="cg-avm">Para que cuadre, corregí la nota en Monica. Podés enviar igual.</div>':''}
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+      <button class="btn" style="padding:14px" onclick="cerrarModalRecibe();terminarPedidos(${vid},true,true)">Enviar igual</button>
+      <button class="btn sec" style="padding:12px" onclick="cerrarModalRecibe();cgAbrir('${c?c.id:''}')">Ver la carga</button></div>`;
+  document.getElementById('modalRecibe').classList.add('open');
+}
+
+// ---- Hoja ----
+function cgRender(hoja){
+  const c=cgActual();
+  const X=`<button class="pv-x" onclick="peVerCerrar()" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#1c2433" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
+  if(!c){hoja.innerHTML=`<div class="pv-asa"></div><div class="pv-cab"><div class="pv-tit"><b>Hoja de carga</b></div>${X}</div><div class="pv-vacio">Esta carga ya no está.</div>`;return;}
+  const lst=hoja.querySelector('.pv-lista'),sy=lst?lst.scrollTop:0,misma=hoja.dataset.cg===c.id;
+  const D=cgDatos(c);CG.d=D;CG.filas=D.filas;
+  const v=cgViaje(c),ver=cgSoloVer(c),h=CG.hist[c.id]||{u:[],r:[]},nuevo=c===CG.tmp;
+  const pct=D.tot?Math.round(D.marc/D.tot*100):0;
+  const sub=(v?`${esc(v.rutero)} · Viaje ${vcNum(v)} · `:'')+`${D.nros.length} nota${D.nros.length===1?'':'s'}`+(D.tot?` · ${D.marc} de ${D.tot}`:'');
+  const botones=ver?'':`<button class="cg-ib" onclick="cgDeshacer(false)" ${h.u.length?'':'disabled'} aria-label="Deshacer">${ICO_CG_DESH}</button><button class="cg-ib" onclick="cgDeshacer(true)" ${h.r.length?'':'disabled'} aria-label="Rehacer">${ICO_CG_REH}</button><button class="cg-ib" onclick="cgMenu()" aria-label="Más opciones">${ICO_CG_MAS}</button>`;
+  // Avisos (solo si hay algo que ver)
+  let av='';
+  if(c.fin&&c.fin.tipo==='cancelada')av=`<div class="cg-av gris">Carga cancelada · ${esc(cgQuien(c.fin.u))} ${vcHH(c.fin.t)}</div>`;
+  else if(c.salio){const nc=cgNoCuadra(c);
+    av=nc.length?`<div class="cg-av mal">La carga no cuadra con Monica · ${nc.length} producto${nc.length===1?'':'s'}</div>`
+      :`<div class="cg-av bien">Salió ${vcHH(c.salio.t)}${D.marc===D.tot?' · cuadra con Monica':' · '+D.marc+' de '+D.tot+' marcados'}</div>`;}
+  else{
+    if(D.bad)av+=`<div class="cg-av mal">Monica cambió ${D.bad} producto${D.bad===1?'':'s'} que ya marcaste</div>`;
+    if(D.mov)av+=`<div class="cg-av mov">Se agregaron o quitaron pedidos · revisá ${D.mov} producto${D.mov===1?'':'s'}</div>`;
+  }
+  const notas=[];
+  if(D.faltan.length)notas.push((PE.cargado?'Sin datos de Monica: ':'Leyendo Monica… ')+D.faltan.join(', '));
+  if(D.sinProd.length)notas.push('Sin productos todavía: '+D.sinProd.map(d=>d.nro).join(', '));
+  if(D.fuera.length)notas.push('Ya no están en Por entregar: '+D.fuera.join(', '));
+  const anul=D.docs.filter(d=>d.anulada);
+  const docs=`<div class="cs-docs">${D.docs.map(d=>`<span class="cs-doc"${d.anulada?' style="opacity:.5;text-decoration:line-through"':''}><b>${d.nro}</b>${esc(csNombre(d.cliente))}${d.anulada?' · anulada':''}</span>`).join('')}${D.faltan.concat(D.fuera).map(n=>`<span class="cs-doc" style="opacity:.5"><b>${n}</b></span>`).join('')}</div>`;
+  // Filas
+  let cuerpo='',g=null,sec='';
+  D.filas.forEach((r,i)=>{
+    if(r.sec!==sec){sec=r.sec;cuerpo+=`<div class="cs-sec">Bonificaciones</div>`;g=null;}
+    const gap=!r.sec&&g!==null&&r.grupo!==g;g=r.grupo;
+    const o=r.o,st=o.s,cero=o.mk&&o.carro<=0.0001;
+    const sab=r.lista.length?`<span class="cg-sab">${r.lista.map(([s,qq])=>esc(s)+' '+vcQ(qq)).join(' · ')}</span>`:'';
+    const st2=cgSubTxt(r,ver);
+    cuerpo+=`<div class="cg-f st-${st}${gap?' gap':''}${cero?' nofue':''}${o.need<=0.0001&&!o.mk?' cero':''}" onclick="cgTap(${i})">
+      <button class="cg-q" onclick="event.stopPropagation();cgNum(${i})" aria-label="Cantidad">${cgQ(o.need)}</button>
+      <span class="cg-tx"><span class="cg-n"><mark>${esc(r.nombre)}</mark></span>${sab}${st2?`<span class="cg-sub">${st2}</span>`:''}</span>
+      <span class="cg-ck">${st==='ok'?ICO_CG_OK:st==='pa'?'<i>–</i>':st==='bad'?'<i>!</i>':st==='mov'?`<i>${o.meta>o.carro?'↑':'↓'}</i>`:''}</span></div>`;
+  });
+  if(!D.filas.length)cuerpo=`<div class="pv-vacio">${D.faltan.length&&!PE.cargado?'Leyendo Monica…':'Estas notas no llevan productos con guiones (cajas).'}</div>`;
+  const pista=nuevo&&D.tot?`<div class="cg-pista">Tocá cada producto al subirlo al carro. La cantidad, si se fue distinto.</div>`:'';
+  let prin='';
+  if(!ver&&!nuevo){
+    if(!v)prin=`<button class="pv-btn cg-ir" onclick="cgMandar()">Mandar a rutero</button>`;
+    else if(!v.entradaLista)prin=`<button class="pv-btn cg-ir" onclick="cgIrViaje()">Ir al viaje · Enviar ruta</button>`;
+  }
+  hoja.innerHTML=`<div class="pv-asa"></div>
+    <div class="pv-cab"><div class="pv-tit"><b>Hoja de carga</b><span>${sub}</span></div><div class="cg-tb">${botones}${X}</div></div>
+    <div class="cg-bar"><i style="width:${pct}%"></i></div>
+    ${av}${docs}${pista}
+    <div class="pv-lista cg-lista">${cuerpo}</div>
+    <div class="pv-pie">${notas.length?`<div class="cs-av">${notas.map(esc).join('<br>')}</div>`:''}${anul.length?`<div class="cs-av">Anulada${anul.length===1?'':'s'} en Monica: ${anul.map(d=>d.nro).join(', ')}</div>`:''}
+      ${prin}<div class="cs-btns"><button class="pv-btn quitar" id="csTxt" onclick="peConsCopiar()">Copiar texto</button><button class="pv-btn quitar" onclick="peConsPdf()">PDF</button></div></div>`;
+  hoja.dataset.cg=c.id;
+  if(misma&&sy){const l2=hoja.querySelector('.pv-lista');if(l2)l2.scrollTop=sy;}
+}
+// Notas para Copiar texto / PDF desde la hoja de carga
+function cgNotasCons(){const c=cgActual();if(!c)return [];return cgDatos(c).vivos;}
+
+// ---- Ventana de abajo (cantidad, opciones) ----
+function cgM(html){
+  let el=document.getElementById('cgM');
+  if(!el){el=document.createElement('div');el.id='cgM';el.className='cg-m';
+    el.addEventListener('click',e=>{if(e.target===el)cgMCerrar();});document.body.appendChild(el);}
+  el.innerHTML=`<div class="cg-mh"><div class="pv-asa"></div>${html}</div>`;
+  requestAnimationFrame(()=>el.classList.add('open'));
+}
+function cgMCerrar(){const el=document.getElementById('cgM');if(!el)return;el.classList.remove('open');
+  setTimeout(()=>{if(el.parentNode&&!el.classList.contains('open'))el.remove();},220);}
+function cgNum(i){
+  const c=cgActual(),r=CG.filas[i];if(!c||!r)return;
+  const o=r.o,mk=o.mk,ver=cgSoloVer(c),b=(CG.d&&CG.d.br[r.k])||{};
+  const de=Object.entries(b).filter(([,qq])=>qq).map(([n,qq])=>{const d=CG.d.docs.find(x=>cgK(x.nro)===n);
+    return `<div class="cg-de"><span><b>${n}</b> ${esc(csNombre(d?d.cliente:''))}</span><span>${cgQ(qq)}</span></div>`;}).join('')||'<div class="cg-de"><span>Ninguna nota lo tiene ya</span><span>0.00</span></div>';
+  const info=`<div class="cg-mt"><b>${esc(r.nombre)}</b><span>Monica ${cgQ(o.need)}${mk?' · en el carro '+cgQ(o.carro):''}</span>${mk?`<span class="cg-mq">${esc(cgQuien(mk.u))} · ${vcHH(mk.t)}${mk.nota?' · “'+esc(mk.nota)+'”':''}</span>`:''}</div>`;
+  if(ver){cgM(info+`<div class="cg-dl">${de}</div><button class="cg-lnk" onclick="cgMCerrar()">Cerrar</button>`);return;}
+  CG.mi=i;CG.mq=mk?(o.s==='bad'||o.s==='mov'?o.meta:o.carro):o.need;
+  cgM(info+`
+    <div class="cg-rap"><button class="si" onclick="cgMGuardar(${o.need})"><span>Completo</span><b>${cgQ(o.need)}</b></button><button class="no" onclick="cgMGuardar(0)"><span>No se va</span><b>0.00</b></button></div>
+    <div class="cg-step"><button onclick="cgMPaso(-0.5)" aria-label="Menos">−</button><b id="cgMq">${cgQ(CG.mq)}</b><button onclick="cgMPaso(0.5)" aria-label="Más">+</button></div>
+    <button class="pv-btn" onclick="cgMGuardar()">Guardar</button>
+    <details class="cg-mas"${mk&&mk.nota?' open':''}><summary>Nota y de qué notas viene</summary><div class="cg-dl">${de}</div>
+      <input id="cgMn" maxlength="60" placeholder="Nota corta, por ejemplo: faltó en bodega" value="${esc(mk&&mk.nota||'')}" autocomplete="off"></details>
+    ${mk?'<button class="cg-lnk rojo" onclick="cgMGuardar(null)">Quitar marca</button>':''}
+    <button class="cg-lnk" onclick="cgMCerrar()">Cancelar</button>`);
+}
+function cgMPaso(d){CG.mq=csR2(Math.max(0,CG.mq+d));const el=document.getElementById('cgMq');if(el)el.textContent=cgQ(CG.mq);}
+function cgMGuardar(q){
+  const r=CG.filas[CG.mi];if(!r){cgMCerrar();return;}
+  const el=document.getElementById('cgMn'),nota=el?el.value.trim().slice(0,60):'';
+  const val=q===undefined?CG.mq:q;
+  cgMCerrar();
+  cgMarcar(r.k,val,r.nombre,val===null?'':nota);
+  if(val!==null&&Math.abs(val-r.o.need)>0.001)toast(val<=0.0001?'Anotado: no se va':'Anotado: se fue '+cgQ(val)+' de '+cgQ(r.o.need));
+}
+// ⋯ Agregar / quitar pedido, reiniciar, cancelar
+function cgMenu(){
+  const c=cgActual();if(!c||cgSoloVer(c))return;const v=cgViaje(c);
+  const op=(fn,ic,t,s,cl)=>`<button class="pm-op${cl?' '+cl:''}" onclick="${fn}"><span class="pm-ic">${ic}</span><span class="pm-tx"><b>${t}</b><span>${s}</span></span><span class="pm-ir">›</span></button>`;
+  cgM(`<div class="cg-mt"><b>Carga</b><span>${v?esc(v.rutero)+' · Viaje '+vcNum(v):cgNros(c).length+' notas'}</span></div><div class="pm-ops">
+    ${v?`<div class="cg-avm" style="margin:0 0 4px">Para agregar o quitar pedidos, hacelo en el viaje: la carga se ajusta sola.</div>`
+      :op('cgAgregar()','+','Agregar pedido','Una nota de Por entregar')+op('cgQuitarPed()','−','Quitar pedido','Regresa a Por entregar')}
+    ${op('cgReiniciar()',ICO_CG_DESH,'Reiniciar marcas','Empezar a revisar desde cero')}
+    ${op('cgCancelar(1)','×','Cancelar carga','Se borra y las notas quedan libres','cg-pel')}
+  </div><button class="cg-lnk" onclick="cgMCerrar()">Cerrar</button>`);
+}
+function cgAgregar(){
+  const c=cgActual();if(!c||cgSoloVer(c)||cgViaje(c))return;
+  CG.ag=CG.ag||new Set();
+  const libres=pePendientes().filter(f=>!(c.nros||[]).includes(f.nro)).sort((a,b)=>String(a.vendedor).localeCompare(String(b.vendedor))||a.nro-b.nro);
+  const filas=libres.map(f=>{const on=CG.ag.has(f.nro);
+    return `<button class="cg-ar${on?' on':''}" onclick="cgAgTog(${f.nro})"><span class="cg-arc">${on?ICO_CG_OK:''}</span><span class="cg-art"><b>${esc(f.cliente||'Sin nombre')}</b><span>Nota ${f.nro} · ${esc(peNombreVend(f.vendedor))}</span></span><span class="cg-arq">${q(f.total)}</span></button>`;}).join('');
+  cgM(`<div class="cg-mt"><b>Agregar pedido</b><span>${libres.length?'Escogé las notas que también suben':'No hay más notas en Por entregar'}</span></div>
+    <div class="cg-agl">${filas}</div>
+    ${CG.ag.size?`<button class="pv-btn" onclick="cgAgListo()">Agregar ${CG.ag.size} nota${CG.ag.size===1?'':'s'}</button>`:''}
+    <button class="cg-lnk" onclick="CG.ag=null;cgMCerrar()">Cancelar</button>`);
+}
+function cgAgTog(n){CG.ag=CG.ag||new Set();if(CG.ag.has(n))CG.ag.delete(n);else CG.ag.add(n);
+  const el=document.querySelector('#cgM .cg-agl'),y=el?el.scrollTop:0;cgAgregar();const e2=document.querySelector('#cgM .cg-agl');if(e2)e2.scrollTop=y;}
+function cgAgListo(){
+  const c=cgActual();if(!c||!CG.ag||!CG.ag.size)return;
+  const libres=new Set(pePendientes().map(f=>f.nro)),add=[...CG.ag].filter(n=>libres.has(n));CG.ag=null;cgMCerrar();
+  if(!add.length){toast('Esas notas ya no están en Por entregar',true);return;}
+  c.nros=[...(c.nros||[]),...add];c.tn=cgAhora(c.tn);
+  if(c!==CG.tmp){logAudit('CARGA',`Agregó notas ${add.join(', ')}`);cgGuardar();}
+  peRenderVista();if(PE.abierto)peRenderPanel();
+  toast(add.length===1?'Nota '+add[0]+' agregada':add.length+' notas agregadas');
+}
+function cgQuitarPed(){
+  const c=cgActual();if(!c||cgSoloVer(c)||cgViaje(c))return;
+  const D=cgDatos(c);
+  const filas=(c.nros||[]).map(n=>{const d=D.docs.find(x=>x.nro===n);
+    return `<div class="cg-ar"><span class="cg-art"><b>${esc(csNombre(d?d.cliente:''))||'Nota '+n}</b><span>Nota ${n}${d&&d.total?' · '+q(d.total):''}</span></span><button class="cg-qb" onclick="cgQuitarNota(${n})">Quitar</button></div>`;}).join('');
+  cgM(`<div class="cg-mt"><b>Quitar pedido</b><span>Regresa a Por entregar. Lo que ya subió se marca para bajar.</span></div><div class="cg-agl">${filas}</div><button class="cg-lnk" onclick="cgMCerrar()">Cerrar</button>`);
+}
+function cgQuitarNota(n){
+  const c=cgActual();if(!c)return;
+  c.nros=(c.nros||[]).filter(x=>x!==n);c.tn=cgAhora(c.tn);
+  if(c!==CG.tmp){logAudit('CARGA',`Quitó la nota ${n}`);cgGuardar();}
+  peRenderVista();if(PE.abierto)peRenderPanel();
+  if((c.nros||[]).length)cgQuitarPed();else cgMCerrar();
+  toast('Nota '+n+' regresó a Por entregar');
+}
+function cgReiniciar(ok){
+  const c=cgActual();if(!c||cgSoloVer(c))return;
+  if(!ok){cgM(`<div class="cg-mt"><b>¿Reiniciar marcas?</b><span>Se quitan todas las marcas para revisar desde cero. Se puede deshacer.</span></div>
+    <button class="pv-btn" onclick="cgReiniciar(true)">Reiniciar marcas</button><button class="cg-lnk" onclick="cgMCerrar()">Cancelar</button>`);return;}
+  const cambios=Object.entries(c.m||{}).filter(([,x])=>x&&x.q!=null).map(([k,x])=>[k,x,{q:null,t:cgAhora(x.t),u:cgYo()}]);
+  cgMCerrar();if(!cambios.length)return;
+  cgPoner(c,cambios);logAudit('CARGA','Reinició las marcas');toast('Marcas reiniciadas');
+}
+function cgCancelar(paso){
+  const c=cgActual();if(!c||cgSoloVer(c))return;
+  if(paso===1){cgM(`<div class="cg-mt"><b>¿Cancelar la carga?</b><span>Se borran las marcas y las notas regresan a Por entregar.</span></div>
+    <button class="pv-btn cg-rojo" onclick="cgCancelar(2)">Sí, cancelar</button><button class="cg-lnk" onclick="cgMCerrar()">No</button>`);return;}
+  if(paso===2){cgM(`<div class="cg-mt"><b>Confirmá</b><span>Esto no se puede deshacer.</span></div>
+    <button class="pv-btn cg-rojo" onclick="cgCancelar(3)">Cancelar la carga</button><button class="cg-lnk" onclick="cgMCerrar()">No</button>`);return;}
+  cgMCerrar();
+  if(c===CG.tmp){CG.tmp=null;peVerCerrar();return;}
+  c.fin={tipo:'cancelada',t:cgAhora(0),u:cgYo()};
+  logAudit('CARGA',`Canceló la carga de las notas ${cgNros(c).join(', ')}`);
+  cgGuardar();peVerCerrar();if(PE.abierto)peRenderPanel();else renderZonaQuieta();
+  toast('Carga cancelada');
+}
+
+// ---- Tarjetas (Por entregar y viaje) ----
+function cgTarjetas(){
+  if(modoLectura)return '';
+  return cgActivas().map(c=>{const D=cgDatos(c),v=cgViaje(c);
+    const cli=D.docs.map(d=>csCorto(d.cliente)).filter(Boolean).join(', ');
+    const pct=D.tot?Math.round(D.marc/D.tot*100):0,alerta=D.bad||D.mov;
+    return `<button class="cg-card" onclick="cgAbrir('${c.id}')"><span class="cg-cico">${ICO_CG}</span>
+      <span class="cg-ctx"><b>${v?'Cargando · '+esc(v.rutero):'En carga'} · ${D.nros.length} nota${D.nros.length===1?'':'s'}</b><span>${esc(cli)}</span>
+      <span class="cg-cbar"><i style="width:${pct}%"></i></span></span>
+      <span class="cg-cn${alerta?' mal':''}">${D.marc}/${D.tot}</span><span class="pe-aviso-ir">›</span></button>`;}).join('');
+}
+function cgChipViaje(v){
+  const c=cgDeViaje(v);if(!c)return '';
+  if(c.salio){const n=cgNoCuadra(c).length;return n?`<button class="cg-vb mal" onclick="event.stopPropagation();cgAbrir('${c.id}')">Carga no cuadra</button>`:'';}
+  if(c.fin)return '';
+  const D=cgDatos(c);
+  return `<button class="cg-vb${D.bad||D.mov?' aviso':''}" onclick="event.stopPropagation();cgAbrir('${c.id}')">Carga ${D.marc}/${D.tot}</button>`;
+}
 
 // ---- No se entregó: la nota regresa a "Por entregar" ----
 // El otro usuario (no maestro) también puede marcarlo, solo en notas de Monica de una ruta que salió y no se ha recibido.
@@ -4945,7 +5543,9 @@ function peRenderCampana(){
 // Tarjeta arriba de la lista de ruteros (solo si hay algo por entregar)
 function peTarjetaLista(){
   if(modoLectura)return '';
-  const ps=pePendientes();if(!ps.length)return '';
+  const ps=pePendientes(),nca=cgActivas().filter(c=>!cgViaje(c)).length;if(!ps.length&&!nca)return '';
+  if(!ps.length)return `<button class="pe-aviso" onclick="peAbrir()"><span class="pe-aviso-ico">${ICO_NOTA}</span>
+    <span class="pe-aviso-tx"><b>${nca===1?'Carga en proceso':nca+' cargas en proceso'}</b><span class="pe-aviso-ch"><span class="pe-mini">Por entregar</span></span></span><span class="pe-aviso-ir">›</span></button>`;
   const g={};ps.forEach(f=>{g[f.vendedor]=(g[f.vendedor]||0)+1;});
   const chips=Object.keys(g).sort().map(v=>`<span class="pe-mini"><i style="background:${peColorVend(v)}"></i>${esc(peNombreVend(v))} ${g[v]}</span>`).join('');
   return `<button class="pe-aviso" onclick="peAbrir()">
@@ -5133,6 +5733,7 @@ function peRenderVista(){
   const hoja=el.querySelector('.pv-hoja');if(!hoja)return;
   if(PE.vista==='cons'){hoja.classList.add('alta');return peRenderCons(hoja);}
   if(PE.vista==='vc'){hoja.classList.add('alta');return vcRender(hoja);}
+  if(PE.vista==='carga'){hoja.classList.add('alta');return cgRender(hoja);}
   if(PE.vista==='hist'){hoja.classList.add('alta');peRenderHist(hoja);peHistMarcarVistos();return;}
   const nro=PE.vista, rf=PE.rutaFila&&PE.rutaFila.nro===nro?PE.rutaFila:null, f=rf?(rf.cliente!==undefined?rf:null):PE.filas.find(x=>x.nro===nro);
   const cerrar=`<button class="pv-x" onclick="peVerCerrar()" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#1c2433" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
@@ -5736,7 +6337,9 @@ function peRenderPanel(){
   const pos=pePospuestas();
   if(PE.filtro==='__m'?!pos.length:(PE.filtro!=='todos'&&!g[PE.filtro]))PE.filtro='todos';
   // quitar de la selección lo que ya no está
-  const vivas=new Set(ps.map(f=>f.nro));[...PE.sel].forEach(n=>{if(!vivas.has(n))PE.sel.delete(n);});
+  const vivas=new Set(ps.map(f=>f.nro));
+  const mo=document.getElementById('modalRecibe'),guarda=CG.mandar&&mo&&mo.classList.contains('open')?CG.mandar:null;if(!guarda)CG.mandar=null;
+  [...PE.sel].forEach(n=>{if(!vivas.has(n)&&!(guarda&&guarda.has(n)))PE.sel.delete(n);});
   // El esqueleto (con el buscador) se arma UNA vez: así el teclado no se cierra al refrescar
   if(!document.getElementById('peBuscar')){
     sh.innerHTML=`<div class="pe-cab">
@@ -5769,8 +6372,10 @@ function peRenderLista(){
   if(PE.mapa){peRenderMapa();peRenderBarra();return;}
   if(cont.classList.contains('con-mapa')){peMapaQuitar();cont.classList.remove('con-mapa');cont.innerHTML='';}
   const fs=peFiltradas(), vistas=peVistas(), enM=PE.filtro==='__m';
-  let h='';
-  if(!(enM?pePospuestas():pePendientes()).length){
+  const tcg=enM?'':cgTarjetas();
+  let h=tcg;
+  if(tcg&&!enM&&!pePendientes().length){/* solo la carga */}
+  else if(!(enM?pePospuestas():pePendientes()).length){
     h=`<div class="pe-vacio"><div class="pe-vacio-ico">${ICO_CHECK2}</div><b>Todo entregado</b><span>Cuando se facturen notas de los vendedores de ruta, aparecen aquí.</span></div>`;
   }else if(!fs.length){
     h=`<div class="pe-vacio"><b>Sin resultados</b><span>No hay notas que coincidan con “${esc(PE.buscar)}”.</span></div>`;
@@ -5916,6 +6521,7 @@ async function peAsignar(r,vidPara){
     v.pedidosListos=vidPara?listosAntes:true; // directo a "Enviar ruta"; si se agregó desde el viaje, queda donde estaba
     tocar(v);peActualizarEnvases(v);
     logAudit('FACTURAS A RUTA',`${r}: notas ${tomadas.map(f=>f.nro).join(', ')} (${q(tomadas.reduce((s,f)=>s+f.total,0))})`);
+    try{cgLigar(v,tomadas.map(f=>f.nro));}catch(ce){}
     const mapa={};tomadas.forEach(f=>mapa[f.nro]=f);
     PE.filas=PE.filas.map(f=>mapa[f.nro]||f);
   }
@@ -6067,7 +6673,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-01.1';
+const VERSION='2026-12-08.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

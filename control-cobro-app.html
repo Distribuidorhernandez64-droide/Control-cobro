@@ -630,8 +630,13 @@
   .cg-ib{width:36px;height:36px;border-radius:50%;border:none;background:#f1f0ec;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .cg-ib:disabled{opacity:.3;cursor:default}
   .cg-ib:not(:disabled):active{transform:scale(.92)}
-  .cg-bar{height:5px;border-radius:3px;background:#efede8;margin:2px 16px 10px;overflow:hidden;flex-shrink:0}
-  .cg-bar i{display:block;height:100%;border-radius:3px;background:var(--mint);transition:width .35s ease}
+  .cg-prog{margin:2px 16px 10px;flex-shrink:0}
+  .cg-pt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;font-size:12.5px;font-weight:800;color:#5b6472;font-variant-numeric:tabular-nums}
+  .cg-pf{color:#a5650c}
+  .cg-prog.mal .cg-pf{color:var(--bad)}
+  .cg-prog.listo .cg-pf{color:var(--green)}
+  .cg-bar{height:8px;border-radius:4px;background:#efede8;overflow:hidden}
+  .cg-bar i{display:block;height:100%;border-radius:4px;background:var(--mint);transition:width .35s ease}
   .cg-av{margin:0 16px 8px;padding:9px 12px;border-radius:12px;font-size:13px;font-weight:800;line-height:1.35;flex-shrink:0}
   .cg-av.mal{background:#fbe8e3;color:#b4462e}.cg-av.mov{background:#e7effb;color:#2d5fae}.cg-av.bien{background:var(--green2);color:var(--green)}.cg-av.gris{background:#f4f3ef;color:#5b6472}
   .cg-pista{margin:-2px 16px 6px;font-size:12.5px;font-weight:700;color:var(--mut);flex-shrink:0}
@@ -679,6 +684,7 @@
   .cg-cbar i{display:block;height:100%;background:var(--mint)}
   .cg-cn{font-size:13px;font-weight:900;color:var(--green);font-variant-numeric:tabular-nums;flex-shrink:0}
   .cg-cn.mal{color:var(--bad)}
+  .cg-cn.falta{color:#a5650c}
   .cg-vb{position:relative;display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;border:none;background:rgba(255,255,255,.2);color:#fff;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
   .cg-vb.mal{background:#fff;color:var(--bad)}
   .cg-vb.aviso::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px #fff}
@@ -4086,7 +4092,8 @@ function cgDatos(c){
   const marc=vistas.filter(r=>r.o.mk).length;
   const cuenta=s=>vistas.filter(r=>r.o.s===s).length;
   return {nros,nrosS,docs,vivos,sinProd,faltan,fuera,br,filas:vistas,marc,tot:vistas.length,
-    bad:cuenta('bad'),mov:cuenta('mov'),pa:cuenta('pa'),ok:cuenta('ok'),sin:vistas.filter(r=>!r.o.mk&&r.o.need>0.0001).length};
+    bad:cuenta('bad'),mov:cuenta('mov'),pa:cuenta('pa'),ok:cuenta('ok'),sin:vistas.filter(r=>!r.o.mk&&r.o.need>0.0001).length,
+    cajasSin:csR2(vistas.filter(r=>!r.o.mk).reduce((s2,r)=>s2+Math.max(0,r.o.need),0))};
 }
 // Estado de un producto: no (sin marcar) · ok (cuadra) · pa (se fue otra cantidad) · bad (Monica cambió) · mov (subir/bajar)
 function cgEst(c,k,b,nrosS){
@@ -4105,6 +4112,13 @@ function cgEst(c,k,b,nrosS){
   return o;
 }
 // Después de salir: Monica cobra más de lo que subió al carro
+const cgCajas=n=>{n=csR2(n);const t=Number.isInteger(n)?String(n):String(+n.toFixed(2));return t+(n===1?' caja':' cajas');};
+// Lo que falta, corto: "Faltan 9 · 12.5 cajas" · "Revisá 2" · "Todo cargado"
+function cgFalta(D){
+  if(D.sin)return {t:`Faltan ${D.sin} · ${cgCajas(D.cajasSin)}`,c:'falta',corto:`Faltan ${D.sin}`};
+  if(D.bad+D.mov)return {t:`Revisá ${D.bad+D.mov}`,c:'mal',corto:`Revisá ${D.bad+D.mov}`};
+  return {t:'Todo cargado',c:'listo',corto:'Listo'};
+}
 function cgNoCuadra(c){if(!c||!c.salio)return [];return cgDatos(c).filas.filter(r=>r.o.mk&&r.o.need>r.o.carro+0.001);}
 // Antes de salir: filas sin marcar y filas que no cuadran
 function cgProblemas(c){const D=cgDatos(c);const malas=D.filas.filter(r=>['pa','bad','mov'].includes(r.o.s));
@@ -4272,8 +4286,12 @@ function cgEmpezar(){
   cgAbrir(CG.tmp.id);
 }
 // Mandar las notas de la carga a un rutero (el flujo de siempre)
-function cgMandar(){
+function cgMandar(ya){
   const c=cgActual();if(!c||cgSoloVer(c)||cgViaje(c))return;
+  if(!ya){const D=cgDatos(c);if(D.sin){cgM(`<div class="cg-mt"><b>Faltan ${D.sin} por marcar</b><span>${cgCajas(D.cajasSin)} sin marcar</span></div>
+    <button class="pv-btn" onclick="cgMCerrar();cgMandar(true)">Mandar igual</button><button class="cg-lnk" onclick="cgMCerrar()">Seguir cargando</button>`);return;}}
+  if(document.getElementById('cgM'))cgMCerrar();
+  CG.callar=true;setTimeout(()=>{CG.callar=false;},400);
   const nros=(c.nros||[]).filter(n=>PE.filas.some(f=>f.nro===n&&f.estado==='pendiente'&&!f.anulada)&&!pePedidoDe(n));
   if(!nros.length){toast('Esas notas ya no están en Por entregar',true);return;}
   if(c===CG.tmp)CG.tmp=null;
@@ -4289,7 +4307,7 @@ function cgLigar(v,nros){
 }
 function cgIrViaje(){
   const c=cgActual(),v=cgViaje(c);if(!v)return;
-  peVerCerrar();if(PE.abierto)peCerrar(true);
+  CG.callar=true;peVerCerrar();CG.callar=false;if(PE.abierto)peCerrar(true);
   abrirVendedor(v.rutero);
   setTimeout(()=>{const el=document.getElementById('viaje-'+v.id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},150);
 }
@@ -4328,7 +4346,8 @@ function cgRender(hoja){
   const D=cgDatos(c);CG.d=D;CG.filas=D.filas;
   const v=cgViaje(c),ver=cgSoloVer(c),h=CG.hist[c.id]||{u:[],r:[]},nuevo=c===CG.tmp;
   const pct=D.tot?Math.round(D.marc/D.tot*100):0;
-  const sub=(v?`${esc(v.rutero)} · Viaje ${vcNum(v)} · `:'')+`${D.nros.length} nota${D.nros.length===1?'':'s'}`+(D.tot?` · ${D.marc} de ${D.tot}`:'');
+  const sub=(v?`${esc(v.rutero)} · Viaje ${vcNum(v)} · `:'')+`${D.nros.length} nota${D.nros.length===1?'':'s'}`;
+  const fa=cgFalta(D);
   const botones=ver?'':`<button class="cg-ib" onclick="cgDeshacer(false)" ${h.u.length?'':'disabled'} aria-label="Deshacer">${ICO_CG_DESH}</button><button class="cg-ib" onclick="cgDeshacer(true)" ${h.r.length?'':'disabled'} aria-label="Rehacer">${ICO_CG_REH}</button><button class="cg-ib" onclick="cgMenu()" aria-label="Más opciones">${ICO_CG_MAS}</button>`;
   // Avisos (solo si hay algo que ver)
   let av='';
@@ -4368,7 +4387,7 @@ function cgRender(hoja){
   }
   hoja.innerHTML=`<div class="pv-asa"></div>
     <div class="pv-cab"><div class="pv-tit"><b>Hoja de carga</b><span>${sub}</span></div><div class="cg-tb">${botones}${X}</div></div>
-    <div class="cg-bar"><i style="width:${pct}%"></i></div>
+    ${D.tot?`<div class="cg-prog ${c.salio?'':fa.c}"><div class="cg-pt"><span>${D.marc} de ${D.tot}</span>${c.salio?'':`<span class="cg-pf">${fa.t}</span>`}</div><div class="cg-bar"><i style="width:${pct}%"></i></div></div>`:''}
     ${av}${docs}${pista}
     <div class="pv-lista cg-lista">${cuerpo}</div>
     <div class="pv-pie">${notas.length?`<div class="cs-av">${notas.map(esc).join('<br>')}</div>`:''}${anul.length?`<div class="cs-av">Anulada${anul.length===1?'':'s'} en Monica: ${anul.map(d=>d.nro).join(', ')}</div>`:''}
@@ -4495,14 +4514,14 @@ function cgTarjetas(){
     return `<button class="cg-card" onclick="cgAbrir('${c.id}')"><span class="cg-cico">${ICO_CG}</span>
       <span class="cg-ctx"><b>${v?'Cargando · '+esc(v.rutero):'En carga'} · ${D.nros.length} nota${D.nros.length===1?'':'s'}</b><span>${esc(cli)}</span>
       <span class="cg-cbar"><i style="width:${pct}%"></i></span></span>
-      <span class="cg-cn${alerta?' mal':''}">${D.marc}/${D.tot}</span><span class="pe-aviso-ir">›</span></button>`;}).join('');
+      <span class="cg-cn ${cgFalta(D).c}">${cgFalta(D).corto}</span><span class="pe-aviso-ir">›</span></button>`;}).join('');
 }
 function cgChipViaje(v){
   const c=cgDeViaje(v);if(!c)return '';
   if(c.salio){const n=cgNoCuadra(c).length;return n?`<button class="cg-vb mal" onclick="event.stopPropagation();cgAbrir('${c.id}')">Carga no cuadra</button>`:'';}
   if(c.fin)return '';
   const D=cgDatos(c);
-  return `<button class="cg-vb${D.bad||D.mov?' aviso':''}" onclick="event.stopPropagation();cgAbrir('${c.id}')">Carga ${D.marc}/${D.tot}</button>`;
+  return `<button class="cg-vb${D.bad||D.mov?' aviso':''}" onclick="event.stopPropagation();cgAbrir('${c.id}')">${(f=>f.c==='listo'?'Carga lista':'Carga · '+f.corto.toLowerCase())(cgFalta(D))}</button>`;
 }
 
 // ---- No se entregó: la nota regresa a "Por entregar" ----
@@ -5671,6 +5690,7 @@ async function peVerRuta(nro,rutero){
   if(PE.vista===nro)peRenderVista();
 }
 function peVerCerrar(){
+  try{if(PE.vista==='carga'&&!CG.callar){const c=cgActual();if(c&&c!==CG.tmp&&!c.fin){const D=cgDatos(c);if(D.sin)toast(`Pendientes ${D.sin} por marcar · ${cgCajas(D.cajasSin)}`);}}}catch(e){}
   PE.rutaFila=null;PE.vista=null;const el=document.getElementById('peVista');if(!el)return;
   el.classList.remove('open');setTimeout(()=>{if(!PE.vista&&el.parentNode)el.remove();},220);
 }
@@ -6709,7 +6729,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-08.5';
+const VERSION='2026-12-08.6';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

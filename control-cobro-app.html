@@ -658,8 +658,11 @@
   .st-mov .cg-ck{background:var(--blue);border-color:var(--blue)}.st-mov .cg-q{border-color:#a9c4f0;color:#2d5fae}.st-mov .cg-sub{color:#2d5fae}
   .cg-f.nuevo.st-ok .cg-n mark,.cg-f.nuevo.st-pa .cg-n mark{animation:cgRaya .34s cubic-bezier(.3,.7,.3,1) both}
   .cg-f.nuevo .cg-ck{animation:checkpop .24s}
+  .cg-qn{background:linear-gradient(var(--mint),var(--mint)) no-repeat 0 56%/0 2px;padding:0 2px}
+  .st-ok .cg-qn{background-size:100% 2px}
+  .cg-f.nuevo.st-ok .cg-qn{animation:cgRaya .34s cubic-bezier(.3,.7,.3,1) both}
   @keyframes cgRaya{from{background-size:0 2px}to{background-size:100% 2px}}
-  @media (prefers-reduced-motion:reduce){.cg-f.nuevo .cg-n mark,.cg-f.nuevo .cg-ck{animation:none}}
+  @media (prefers-reduced-motion:reduce){.cg-f.nuevo .cg-qn,.cg-f.nuevo .cg-n mark,.cg-f.nuevo .cg-ck{animation:none}}
   .cg-f.cero{opacity:.45}
   .cg-ir{background:var(--green)}
   .cg-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:4px 0 12px;padding:12px 12px 12px 14px;border-radius:16px;border:1.5px solid #cfe9da;background:#f3faf6;font-family:inherit;color:var(--ink);cursor:pointer}
@@ -4348,7 +4351,7 @@ function cgRender(hoja){
     const sab=r.lista.length?`<span class="cg-sab">${r.lista.map(([s,qq])=>esc(s)+' '+vcQ(qq)).join(' · ')}</span>`:'';
     const st2=cgSubTxt(r,ver);
     cuerpo+=`<div class="cg-f st-${st}${gap?' gap':''}${CG.recien.has(r.k)?' nuevo':''}${o.need<=0.0001&&!o.mk?' cero':''}" onclick="cgTap(${i})">
-      <button class="cg-q" onclick="event.stopPropagation();cgNum(${i})" aria-label="Cantidad">${cgQ(o.need)}</button>
+      <button class="cg-q" onclick="event.stopPropagation();cgNum(${i})" aria-label="Cantidad"><span class="cg-qn">${cgQ(o.need)}</span></button>
       <span class="cg-tx"><span class="cg-n"><mark>${esc(r.nombre)}</mark></span>${sab}${st2?`<span class="cg-sub">${st2}</span>`:''}</span>
       <span class="cg-ck">${st==='ok'?ICO_CG_OK:st==='pa'?'<i>–</i>':st==='bad'?'<i>!</i>':st==='mov'?`<i>${o.meta>o.carro?'↑':'↓'}</i>`:''}</span></div>`;
   });
@@ -6701,7 +6704,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-08.3';
+const VERSION='2026-12-08.4';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

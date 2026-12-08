@@ -128,7 +128,7 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   await t.click('.pe-card.carga:has-text("ANDREA")');await t.waitForTimeout(500);
   ok('Tocar una nota en carga no la escoge: abre la hoja de carga', (await t.evaluate(()=>PE.sel.size))===0&&(await t.evaluate(()=>PE.vista))==='carga');
   await t.evaluate(()=>peVerCerrar());await t.waitForTimeout(300);
-  ok('Al cerrar con pendientes: aviso corto "Pendientes N por marcar"', /^Pendientes \d+ por marcar/.test(await t.textContent('#toast')));
+  ok('Al cerrar con pendientes: aviso corto "Falta N por marcar"', /^Falta [\d.]+ por marcar/.test(await t.textContent('#toast')));
   await t.screenshot({path:SHOTS+'/hc6-otro-por-entregar.png'});
   await t.click('.cg-card');await t.waitForTimeout(500);
   r=await fila(t,'coca cola 1/2lt 24ud');
@@ -146,15 +146,15 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   // 7) Mandar a rutero desde la hoja
   ok('Botón "Mandar a rutero"', await p.isVisible('#peVista .cg-ir'));
   const pf=await p.textContent('#peVista .cg-pf');
-  ok('Arriba: "Faltan N · X cajas"', /^Faltan \d+ · [\d.]+ cajas?$/.test(pf),pf);
+  ok('Arriba: "Falta 8" (solo cajas) y un cuadrito por producto', /^Falta [\d.]+$/.test(pf)&&(await p.$$('#peVista .cg-seg i')).length===(await p.$$('#peVista .cg-f')).length,pf);
   await p.click('#peVista .cg-ir');await p.waitForTimeout(400);
-  ok('Mandar con pendientes: pregunta "Faltan N por marcar"', /^Faltan \d+ por marcar/.test(await p.textContent('#cgM .cg-mt b')));
+  ok('Mandar con pendientes: pregunta "Falta N por marcar"', /^Falta [\d.]+ por marcar/.test(await p.textContent('#cgM .cg-mt b')));
   await p.click('#cgM .pv-btn:has-text("Mandar igual")');await p.waitForTimeout(400);
   await p.click('.pe-rut:has-text("Nuevo rutero")');await p.fill('#peNom','Milton');await p.click('button:has-text("Crear y mandar")');await p.waitForTimeout(1500);
   const vinfo=await p.evaluate(()=>{const v=viajes.find(x=>x.rutero==='Milton');return {n:v.pedidos.length,lig:cargas[0].vuid===v.uid};});
   ok('Las 3 notas van al viaje de Milton y la carga queda con ese viaje', vinfo.n===3&&vinfo.lig,vinfo);
   const chip=await p.textContent('.vhead-open .cg-vb');
-  ok('En el viaje: chip "Carga · faltan N"', /^Carga · faltan \d+$/.test(chip),chip);
+  ok('En el viaje: chip "Carga · falta N"', /^Carga · falta [\d.]+$/.test(chip),chip);
   await p.evaluate(()=>{const h=document.querySelector('.vhead-open');window.scrollTo(0,h.getBoundingClientRect().top+window.scrollY-120);});await p.waitForTimeout(300);
   await p.screenshot({path:SHOTS+'/hc7-viaje.png'});await p.evaluate(()=>document.querySelector('.vhead-open').scrollIntoView({block:'center'}));await p.waitForTimeout(300);await p.screenshot({path:SHOTS+'/hc7b-cabeza.png'});
   await p.click('.vhead-open .cg-vb');await p.waitForTimeout(500);

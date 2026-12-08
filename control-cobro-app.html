@@ -630,9 +630,11 @@
   .cg-ib{width:36px;height:36px;border-radius:50%;border:none;background:#f1f0ec;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .cg-ib:disabled{opacity:.3;cursor:default}
   .cg-ib:not(:disabled):active{transform:scale(.92)}
-  .cg-prog{margin:2px 16px 10px;flex-shrink:0}
-  .cg-pt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;font-size:12.5px;font-weight:800;color:#5b6472;font-variant-numeric:tabular-nums}
-  .cg-pf{color:#a5650c}
+  .cg-prog{margin:0 16px 12px;flex-shrink:0}
+  .cg-pf{text-align:right;font-size:21px;font-weight:900;line-height:1;margin:0 0 10px;color:#c9821f;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .cg-seg{display:flex}
+  .cg-seg i{flex:1;min-width:0;height:12px;border-radius:3px;background:#e9e6df;transition:background .3s ease}
+  .cg-seg .s-ok{background:var(--mint)}.cg-seg .s-pa{background:var(--amber)}.cg-seg .s-bad{background:var(--bad)}.cg-seg .s-mov{background:var(--blue)}
   .cg-prog.mal .cg-pf{color:var(--bad)}
   .cg-prog.listo .cg-pf{color:var(--green)}
   .cg-bar{height:8px;border-radius:4px;background:#efede8;overflow:hidden}
@@ -682,6 +684,9 @@
   .cg-ctx>span:not(.cg-cbar){font-size:12px;font-weight:700;color:#5b6472;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cg-cbar{display:block;height:4px;border-radius:2px;background:#dcefe4;margin-top:4px;overflow:hidden}
   .cg-cbar i{display:block;height:100%;background:var(--mint)}
+  .cg-cseg{display:flex;gap:2px;margin-top:6px}
+  .cg-cseg i{flex:1;min-width:0;height:5px;border-radius:2px;background:#d9ebe1}
+  .cg-cseg .s-ok{background:var(--mint)}.cg-cseg .s-pa{background:var(--amber)}.cg-cseg .s-bad{background:var(--bad)}.cg-cseg .s-mov{background:var(--blue)}
   .cg-cn{font-size:13px;font-weight:900;color:var(--green);font-variant-numeric:tabular-nums;flex-shrink:0}
   .cg-cn.mal{color:var(--bad)}
   .cg-cn.falta{color:#a5650c}
@@ -4114,8 +4119,9 @@ function cgEst(c,k,b,nrosS){
 // Después de salir: Monica cobra más de lo que subió al carro
 const cgCajas=n=>{n=csR2(n);const t=Number.isInteger(n)?String(n):String(+n.toFixed(2));return t+(n===1?' caja':' cajas');};
 // Lo que falta, corto: "Faltan 9 · 12.5 cajas" · "Revisá 2" · "Todo cargado"
+const cgN2=n=>{n=csR2(n);return Number.isInteger(n)?String(n):String(+n.toFixed(2));};
 function cgFalta(D){
-  if(D.sin)return {t:`Faltan ${D.sin} · ${cgCajas(D.cajasSin)}`,c:'falta',corto:`Faltan ${D.sin}`};
+  if(D.sin)return {t:`Falta ${cgN2(D.cajasSin)}`,c:'falta',corto:`Falta ${cgN2(D.cajasSin)}`};
   if(D.bad+D.mov)return {t:`Revisá ${D.bad+D.mov}`,c:'mal',corto:`Revisá ${D.bad+D.mov}`};
   return {t:'Todo cargado',c:'listo',corto:'Listo'};
 }
@@ -4288,7 +4294,7 @@ function cgEmpezar(){
 // Mandar las notas de la carga a un rutero (el flujo de siempre)
 function cgMandar(ya){
   const c=cgActual();if(!c||cgSoloVer(c)||cgViaje(c))return;
-  if(!ya){const D=cgDatos(c);if(D.sin){cgM(`<div class="cg-mt"><b>Faltan ${D.sin} por marcar</b><span>${cgCajas(D.cajasSin)} sin marcar</span></div>
+  if(!ya){const D=cgDatos(c);if(D.sin){cgM(`<div class="cg-mt"><b>Falta ${cgN2(D.cajasSin)} por marcar</b><span>${D.sin} producto${D.sin===1?'':'s'} sin marcar</span></div>
     <button class="pv-btn" onclick="cgMCerrar();cgMandar(true)">Mandar igual</button><button class="cg-lnk" onclick="cgMCerrar()">Seguir cargando</button>`);return;}}
   if(document.getElementById('cgM'))cgMCerrar();
   CG.callar=true;setTimeout(()=>{CG.callar=false;},400);
@@ -4387,7 +4393,7 @@ function cgRender(hoja){
   }
   hoja.innerHTML=`<div class="pv-asa"></div>
     <div class="pv-cab"><div class="pv-tit"><b>Hoja de carga</b><span>${sub}</span></div><div class="cg-tb">${botones}${X}</div></div>
-    ${D.tot?`<div class="cg-prog ${c.salio?'':fa.c}"><div class="cg-pt"><span>${D.marc} de ${D.tot}</span>${c.salio?'':`<span class="cg-pf">${fa.t}</span>`}</div><div class="cg-bar"><i style="width:${pct}%"></i></div></div>`:''}
+    ${D.tot?`<div class="cg-prog ${c.salio?'':fa.c}">${c.salio?'':`<div class="cg-pf">${fa.t}</div>`}<div class="cg-seg" style="gap:${D.filas.length<=24?3:D.filas.length<=40?2:1}px">${D.filas.map(r=>`<i class="s-${r.o.s}"></i>`).join('')}</div></div>`:''}
     ${av}${docs}${pista}
     <div class="pv-lista cg-lista">${cuerpo}</div>
     <div class="pv-pie">${notas.length?`<div class="cs-av">${notas.map(esc).join('<br>')}</div>`:''}${anul.length?`<div class="cs-av">Anulada${anul.length===1?'':'s'} en Monica: ${anul.map(d=>d.nro).join(', ')}</div>`:''}
@@ -4513,7 +4519,7 @@ function cgTarjetas(){
     const pct=D.tot?Math.round(D.marc/D.tot*100):0,alerta=D.bad||D.mov;
     return `<button class="cg-card" onclick="cgAbrir('${c.id}')"><span class="cg-cico">${ICO_CG}</span>
       <span class="cg-ctx"><b>${v?'Cargando · '+esc(v.rutero):'En carga'} · ${D.nros.length} nota${D.nros.length===1?'':'s'}</b><span>${esc(cli)}</span>
-      <span class="cg-cbar"><i style="width:${pct}%"></i></span></span>
+      <span class="cg-cseg">${D.filas.map(r=>`<i class="s-${r.o.s}"></i>`).join('')}</span></span>
       <span class="cg-cn ${cgFalta(D).c}">${cgFalta(D).corto}</span><span class="pe-aviso-ir">›</span></button>`;}).join('');
 }
 function cgChipViaje(v){
@@ -5690,7 +5696,7 @@ async function peVerRuta(nro,rutero){
   if(PE.vista===nro)peRenderVista();
 }
 function peVerCerrar(){
-  try{if(PE.vista==='carga'&&!CG.callar){const c=cgActual();if(c&&c!==CG.tmp&&!c.fin){const D=cgDatos(c);if(D.sin)toast(`Pendientes ${D.sin} por marcar · ${cgCajas(D.cajasSin)}`);}}}catch(e){}
+  try{if(PE.vista==='carga'&&!CG.callar){const c=cgActual();if(c&&c!==CG.tmp&&!c.fin){const D=cgDatos(c);if(D.sin)toast(`Falta ${cgN2(D.cajasSin)} por marcar`);}}}catch(e){}
   PE.rutaFila=null;PE.vista=null;const el=document.getElementById('peVista');if(!el)return;
   el.classList.remove('open');setTimeout(()=>{if(!PE.vista&&el.parentNode)el.remove();},220);
 }
@@ -6729,7 +6735,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-08.6';
+const VERSION='2026-12-08.7';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

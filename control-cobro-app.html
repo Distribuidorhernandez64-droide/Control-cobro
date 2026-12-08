@@ -643,16 +643,23 @@
   .cg-q:active{transform:scale(.95)}
   .cg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .cg-n{font-size:15px;font-weight:800;line-height:1.35;word-break:break-word}
-  .cg-n mark{background:transparent;color:inherit;padding:1px 5px;margin:0 -5px;border-radius:7px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .25s}
+  .cg-n mark{--rc:var(--mint);background:linear-gradient(var(--rc),var(--rc)) no-repeat 0 56%/0 2px;color:inherit;padding:0 3px;margin:0 -3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:color .3s ease}
   .cg-sab{font-size:12px;font-weight:700;color:#7b8290}
   .cg-sub{font-size:12px;font-weight:800;color:var(--mut);line-height:1.3}
   .cg-ck{width:28px;height:28px;border-radius:50%;border:2px solid #dcd9d1;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s}
   .cg-ck i{font-style:normal;font-size:15px;font-weight:900;color:#fff;line-height:1}
-  .st-ok .cg-n mark{background:#c8eed7}.st-ok .cg-ck{background:var(--mint);border-color:var(--mint)}.st-ok .cg-q{border-color:#9ddcb8;color:var(--green)}.st-ok .cg-sub{color:var(--green)}
-  .st-pa .cg-n mark{background:#fce6bd}.st-pa .cg-ck{background:var(--amber);border-color:var(--amber)}.st-pa .cg-q{border-color:#f3cf8f;color:#a5650c}.st-pa .cg-sub{color:#a5650c}
-  .st-bad .cg-n mark{background:#f9d6cc}.st-bad .cg-ck{background:var(--bad);border-color:var(--bad)}.st-bad .cg-q{border-color:#eeb2a3;color:#b4462e}.st-bad .cg-sub{color:#b4462e}
-  .st-mov .cg-n mark{background:#d5e3fa}.st-mov .cg-ck{background:var(--blue);border-color:var(--blue)}.st-mov .cg-q{border-color:#a9c4f0;color:#2d5fae}.st-mov .cg-sub{color:#2d5fae}
-  .cg-f.nofue .cg-n mark{text-decoration:line-through;text-decoration-thickness:1.5px}
+  .cg-f .cg-tx,.cg-f .cg-q{transition:color .3s ease,border-color .3s ease,opacity .3s ease}
+  .st-ok .cg-n mark,.st-pa .cg-n mark{background-size:100% 2px;color:#8f96a1}
+  .st-pa .cg-n mark{--rc:var(--amber)}
+  .st-ok .cg-sab,.st-pa .cg-sab{color:#b3b8c0}
+  .st-ok .cg-ck{background:var(--mint);border-color:var(--mint)}.st-ok .cg-q{border-color:#ecebe6;color:#a3a9b2}.st-ok .cg-sub{color:#a3a9b2}
+  .st-pa .cg-ck{background:var(--amber);border-color:var(--amber)}.st-pa .cg-q{border-color:#f3cf8f;color:#a5650c}.st-pa .cg-sub{color:#a5650c}
+  .st-bad .cg-ck{background:var(--bad);border-color:var(--bad)}.st-bad .cg-q{border-color:#eeb2a3;color:#b4462e}.st-bad .cg-sub{color:#b4462e}
+  .st-mov .cg-ck{background:var(--blue);border-color:var(--blue)}.st-mov .cg-q{border-color:#a9c4f0;color:#2d5fae}.st-mov .cg-sub{color:#2d5fae}
+  .cg-f.nuevo.st-ok .cg-n mark,.cg-f.nuevo.st-pa .cg-n mark{animation:cgRaya .34s cubic-bezier(.3,.7,.3,1) both}
+  .cg-f.nuevo .cg-ck{animation:checkpop .24s}
+  @keyframes cgRaya{from{background-size:0 2px}to{background-size:100% 2px}}
+  @media (prefers-reduced-motion:reduce){.cg-f.nuevo .cg-n mark,.cg-f.nuevo .cg-ck{animation:none}}
   .cg-f.cero{opacity:.45}
   .cg-ir{background:var(--green)}
   .cg-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:4px 0 12px;padding:12px 12px 12px 14px;border-radius:16px;border:1.5px solid #cfe9da;background:#f3faf6;font-family:inherit;color:var(--ink);cursor:pointer}
@@ -1268,7 +1275,7 @@ const PALETA=['#2fae74','#3a7bd5','#d4583e','#9b59b6','#e8902a','#1ab5a5','#c240
 function colorRutero(r){const i=ruteros.indexOf(r);return PALETA[i%PALETA.length];}
 let viajes=[];
 let cargas=[];   // 8/12/2026: hojas de carga del día (ver HOJA DE CARGA)
-const CG={id:null,tmp:null,hist:{},tg:null,guardando:false,otra:false,sinc:false,visto:null,d:null,filas:[],mi:null,mq:0,ag:null,mandar:null};
+const CG={recien:new Set(),id:null,tmp:null,hist:{},tg:null,guardando:false,otra:false,sinc:false,visto:null,d:null,filas:[],mi:null,mq:0,ag:null,mandar:null};
 let selRutero=null, idv=1, idp=1;
 let viajeAbierto=null; // id del viaje cerrado que se está viendo expandido
 let vistaDetalle=false; // false = lista de vendedores; true = adentro de un vendedor
@@ -4191,6 +4198,7 @@ function cgPoner(c,cambios,sinHist){
     logAudit('CARGA',`Empezó${v?' · '+v.rutero:''}: notas ${cgNros(c).join(', ')}`);
   }
   c.m=c.m||{};
+  CG.recien=new Set(cambios.map(([k])=>k));
   cambios.forEach(([k,,nx])=>{c.m[k]=nx;});
   if(!sinHist){const h=CG.hist[c.id]||(CG.hist[c.id]={u:[],r:[]});h.u.push(cambios);if(h.u.length>80)h.u.shift();h.r=[];}
   if(PE.vista==='carga')peRenderVista();
@@ -4339,7 +4347,7 @@ function cgRender(hoja){
     const o=r.o,st=o.s,cero=o.mk&&o.carro<=0.0001;
     const sab=r.lista.length?`<span class="cg-sab">${r.lista.map(([s,qq])=>esc(s)+' '+vcQ(qq)).join(' · ')}</span>`:'';
     const st2=cgSubTxt(r,ver);
-    cuerpo+=`<div class="cg-f st-${st}${gap?' gap':''}${cero?' nofue':''}${o.need<=0.0001&&!o.mk?' cero':''}" onclick="cgTap(${i})">
+    cuerpo+=`<div class="cg-f st-${st}${gap?' gap':''}${CG.recien.has(r.k)?' nuevo':''}${o.need<=0.0001&&!o.mk?' cero':''}" onclick="cgTap(${i})">
       <button class="cg-q" onclick="event.stopPropagation();cgNum(${i})" aria-label="Cantidad">${cgQ(o.need)}</button>
       <span class="cg-tx"><span class="cg-n"><mark>${esc(r.nombre)}</mark></span>${sab}${st2?`<span class="cg-sub">${st2}</span>`:''}</span>
       <span class="cg-ck">${st==='ok'?ICO_CG_OK:st==='pa'?'<i>–</i>':st==='bad'?'<i>!</i>':st==='mov'?`<i>${o.meta>o.carro?'↑':'↓'}</i>`:''}</span></div>`;
@@ -4358,7 +4366,7 @@ function cgRender(hoja){
     <div class="pv-lista cg-lista">${cuerpo}</div>
     <div class="pv-pie">${notas.length?`<div class="cs-av">${notas.map(esc).join('<br>')}</div>`:''}${anul.length?`<div class="cs-av">Anulada${anul.length===1?'':'s'} en Monica: ${anul.map(d=>d.nro).join(', ')}</div>`:''}
       ${prin}<div class="cs-btns"><button class="pv-btn quitar" id="csTxt" onclick="peConsCopiar()">Copiar texto</button><button class="pv-btn quitar" onclick="peConsPdf()">PDF</button></div></div>`;
-  hoja.dataset.cg=c.id;
+  hoja.dataset.cg=c.id;CG.recien.clear();
   if(misma&&sy){const l2=hoja.querySelector('.pv-lista');if(l2)l2.scrollTop=sy;}
 }
 // Notas para Copiar texto / PDF desde la hoja de carga
@@ -6693,7 +6701,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-08.2';
+const VERSION='2026-12-08.3';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

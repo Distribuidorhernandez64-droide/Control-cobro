@@ -716,6 +716,12 @@
   .cg-avf{display:flex;flex-direction:column;gap:1px;padding:8px 0;border-bottom:1px dashed #ebe9e3}
   .cg-avf b{font-size:14px;font-weight:900}
   .cg-avf span{font-size:12.5px;font-weight:700;color:#b4462e}
+  .pe-card.carga{background:#eaf7f0;border-color:#a9dcc0;cursor:default}
+  .pe-card.carga .pe-cnom{color:#17583f}
+  .pe-card.carga .pe-ctot{color:var(--green)}
+  .pe-cand{position:absolute;top:-6px;right:-6px;width:21px;height:21px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+  .pe-encg{background:var(--green)!important;color:#fff!important;right:18px!important}
+  .pe-gcg{font-style:normal;color:var(--green);font-weight:800}
   .cg-avm{font-size:12.5px;font-weight:700;color:var(--mut);margin-top:8px;line-height:1.4}
   .pe-sheet .pe-buscar{height:44px;border-radius:12px;background:#f4f3ef;border:1px solid transparent;padding:0 6px 0 12px;transition:border-color .15s,background .15s}
   .pe-sheet .pe-buscar:focus-within{background:var(--card);border-color:#d9d6ce}
@@ -3075,6 +3081,8 @@ function peMananaF(){const d=new Date();d.setDate(d.getDate()+1);return d.toLoca
 // Nota que el maestro dejó para otro día: no sale en la lista de hoy y regresa sola ese día
 function peEsManana(f){return !!f.pospuesta_hasta&&String(f.pospuesta_hasta).slice(0,10)>peHoyF();}
 function pePendientes(){return PE.filas.filter(f=>f.estado==='pendiente'&&!f.anulada&&!pePedidoDe(f.nro)&&!peEsManana(f)&&!cgBloq(f.nro));}
+// Para la lista: también las que están en carga (se ven en verde con candado y no se escogen)
+function pePendientesTodas(){return PE.filas.filter(f=>f.estado==='pendiente'&&!f.anulada&&!pePedidoDe(f.nro)&&!peEsManana(f));}
 function pePospuestas(){return PE.filas.filter(f=>f.estado==='pendiente'&&!f.anulada&&!pePedidoDe(f.nro)&&peEsManana(f));}
 function peAsignadas(){return PE.filas.filter(f=>f.estado==='asignada'&&!f.anulada);}
 function peFresco(){return PE.edad!==null&&PE.edad!==undefined&&PE.edad<=PE_FRESCO;}
@@ -4011,6 +4019,7 @@ const cgYo=()=>(sesion&&sesion.nombre)||'';
 const cgQ=n=>csF2(csR2(Number(n)||0));
 const cgK=n=>String(n);
 const ICO_CG=`<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="17" rx="2.5" stroke="currentColor" stroke-width="2.1"/><path d="M9 4.2V3.5A1.5 1.5 0 0 1 10.5 2h3A1.5 1.5 0 0 1 15 3.5v.7" stroke="currentColor" stroke-width="2.1"/><path d="m8.6 13 2.4 2.4 4.6-4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICO_CG_CAND=`<svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#fff"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const ICO_CG_OK=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICO_CG_DESH=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M9 14 4 9l5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const ICO_CG_REH=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m15 14 5-5-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
@@ -5599,6 +5608,7 @@ function peLPMueve(e){if(_peLP&&Math.hypot(e.clientX-_peLP.x,e.clientY-_peLP.y)>
 function peLPFin(){if(_peLP){clearTimeout(_peLP.t);_peLP=null;}}
 function peTap(nro){
   if(_peLPfue){_peLPfue=false;return;}
+  const ccg=cgBloq(nro);if(ccg){cgAbrir(ccg.id);return;}   // en carga: no se escoge, se abre su hoja
   if(PE.filtro==='__m'){toast('Está para mañana · mantené presionada para regresarla a hoy');return;}
   peToggle(nro);
 }
@@ -5609,7 +5619,7 @@ function peMenuNota(nro){
     <div class="pm-cab"><b>${esc(f.cliente||'Sin nombre')}</b><span>Nota ${f.nro} · ${q(f.total)}</span>${f.regresada?`<span class="pm-reg">${ICO_REG} Regresó${f.regreso_rutero?' · la llevó '+esc(f.regreso_rutero):''}${f.regresada_en?' · '+hhmm(f.regresada_en):''}</span>`:''}</div>
     <div class="pm-ops">
       <button class="pm-op" onclick="cerrarModalRecibe();peVer(${f.nro})"><span class="pm-ic">${ICO_OJO}</span><span class="pm-tx"><b>Ver vista previa</b><span>Productos, precios y total</span></span><span class="pm-ir">›</span></button>
-      ${esMaestro()?`<button class="pm-op" onclick="${m?`peMover(${f.nro},false)`:`peConfirmarManana(${f.nro})`}"><span class="pm-ic luna">${ICO_LUNA}</span><span class="pm-tx"><b>${m?'Regresar a hoy':'Dejar para mañana'}</b><span>${m?'Vuelve a la lista de hoy':'Sale de hoy y regresa sola mañana'}</span></span><span class="pm-ir">›</span></button>`:''}
+      ${esMaestro()&&!cgBloq(f.nro)?`<button class="pm-op" onclick="${m?`peMover(${f.nro},false)`:`peConfirmarManana(${f.nro})`}"><span class="pm-ic luna">${ICO_LUNA}</span><span class="pm-tx"><b>${m?'Regresar a hoy':'Dejar para mañana'}</b><span>${m?'Vuelve a la lista de hoy':'Sale de hoy y regresa sola mañana'}</span></span><span class="pm-ir">›</span></button>`:''}
     </div>
     ${f.regresada?'<div class="pm-nota">No la recibieron. Mándela otra vez escogiéndola, déjela para mañana, o anúlela en Monica y se quita sola.</div>':''}
     <button class="btn sec pm-cancel" onclick="cerrarModalRecibe()">Cancelar</button>`;
@@ -6313,9 +6323,9 @@ function peLimpiar(){
   if(el){el.value='';el.focus();}
   peBuscar('');
 }
-function peFiltradas(){
+function peFiltradas(conCarga){
   const q=PE.buscar.trim().toLowerCase(), enM=PE.filtro==='__m';
-  return (enM?pePospuestas():pePendientes()).filter(f=>{
+  return (enM?pePospuestas():conCarga?pePendientesTodas():pePendientes()).filter(f=>{
     if(!enM&&PE.filtro!=='todos'&&f.vendedor!==PE.filtro)return false;
     if(!q)return true;
     return String(f.nro).includes(q)||String(f.codigo_cliente||'').toLowerCase()===q||String(f.cliente||'').toLowerCase().includes(q);
@@ -6371,12 +6381,11 @@ function peRenderLista(){
   peMapaBtn();
   if(PE.mapa){peRenderMapa();peRenderBarra();return;}
   if(cont.classList.contains('con-mapa')){peMapaQuitar();cont.classList.remove('con-mapa');cont.innerHTML='';}
-  const fs=peFiltradas(), vistas=peVistas(), enM=PE.filtro==='__m';
+  const fs=peFiltradas(true), vistas=peVistas(), enM=PE.filtro==='__m';
   const tcg=enM?'':cgTarjetas();
   let h=tcg;
-  if(tcg&&!enM&&!pePendientes().length){/* solo la carga */}
-  else if(!(enM?pePospuestas():pePendientes()).length){
-    h=`<div class="pe-vacio"><div class="pe-vacio-ico">${ICO_CHECK2}</div><b>Todo entregado</b><span>Cuando se facturen notas de los vendedores de ruta, aparecen aquí.</span></div>`;
+  if(!(enM?pePospuestas():pePendientesTodas()).length){
+    h+=tcg?'':`<div class="pe-vacio"><div class="pe-vacio-ico">${ICO_CHECK2}</div><b>Todo entregado</b><span>Cuando se facturen notas de los vendedores de ruta, aparecen aquí.</span></div>`;
   }else if(!fs.length){
     h=`<div class="pe-vacio"><b>Sin resultados</b><span>No hay notas que coincidan con “${esc(PE.buscar)}”.</span></div>`;
   }else{
@@ -6387,13 +6396,24 @@ function peRenderLista(){
     const ultCons=peHistUltimo();
     Object.keys(grupos).sort((a,b)=>masVieja(a)-masVieja(b)||a.localeCompare(b)).forEach(v=>{
       const lista=grupos[v].sort((a,b)=>(!!a.regresada-!!b.regresada)||cuando(a)-cuando(b)||a.nro-b.nro), col=peColorVend(v);
-      const largas=enM?0:lista.filter(f=>!f.regresada&&(peEsperaMin(f)||0)>=60).length;
-      const tot=lista.reduce((s,f)=>s+f.total,0), todas=lista.every(f=>PE.sel.has(f.nro));
+      const largas=enM?0:lista.filter(f=>!f.regresada&&!cgBloq(f.nro)&&(peEsperaMin(f)||0)>=60).length;
+      const libres=lista.filter(f=>!cgBloq(f.nro)),ncg=lista.length-libres.length;
+      const tot=libres.reduce((s,f)=>s+f.total,0), todas=libres.length&&libres.every(f=>PE.sel.has(f.nro));
       h+=`<div class="pe-grupo"><div class="pe-gh"><span class="pe-av" style="background:${col}">${esc((peNombreVend(v)[0]||'?').toUpperCase())}</span>
-        <div class="pe-gtx"><b>${esc(peNombreVend(v))}</b><span>${lista.length} nota${lista.length===1?'':'s'} · ${q(tot)}${largas?` · <i class="pe-gesp">${largas} en espera +1 h</i>`:''}</span></div>
-        <button class="pe-todas" onclick="peToggleGrupo('${esc(v).replace(/'/g,"\\'")}')">${todas?'Quitar':'Todas'}</button></div>`;
+        <div class="pe-gtx"><b>${esc(peNombreVend(v))}</b><span>${libres.length?`${libres.length} nota${libres.length===1?'':'s'} · ${q(tot)}`:''}${ncg?`${libres.length?' · ':''}<i class="pe-gcg">${ncg} en carga</i>`:''}${largas?` · <i class="pe-gesp">${largas} en espera +1 h</i>`:''}</span></div>
+        ${libres.length?`<button class="pe-todas" onclick="peToggleGrupo('${esc(v).replace(/'/g,"\\'")}')">${todas?'Quitar':'Todas'}</button>`:''}</div>`;
       h+=`<div class="pe-grid">`;
       lista.forEach(f=>{
+        const ccg=enM?null:cgBloq(f.nro);
+        if(ccg){   // en carga: verde, con candado, no se escoge (un toque abre la hoja de carga)
+          h+=`<button class="pe-card carga" data-nro="${f.nro}" onclick="peTap(${f.nro})" aria-label="En carga">
+          <span class="pe-cand">${ICO_CG_CAND}</span><span class="pe-nueva pe-cnueva pe-encg">en carga</span>
+          <span class="pe-cnom">${esc(f.cliente||'Sin nombre')}</span>
+          <span class="pe-csub">Nota ${f.nro}${f.hora?' · '+peHora(f.hora):''}</span>
+          ${(f.envases||[]).length?`<span class="pe-env">${ICO_CAJA_S}${esc(peEnvTexto(f.envases))}</span>`:''}
+          <span class="pe-cpie"><span class="pe-csub">${f.codigo_cliente?'Cód. '+esc(f.codigo_cliente):''}</span><span class="pe-ctot">${q(f.total)}</span></span></button>`;
+          return;
+        }
         const on=PE.sel.has(f.nro);
         const ayer=!enM&&f.pospuesta_hasta;
         const reg=!!f.regresada,enCons=!on&&ultCons.has(f.nro);
@@ -6673,7 +6693,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-08.1';
+const VERSION='2026-12-08.2';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

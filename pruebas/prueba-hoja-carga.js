@@ -111,7 +111,11 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   const t=await nuevoAparato('tienda','clave-tienda');
   await t.evaluate(()=>peAbrir());await t.waitForTimeout(600);
   ok('Otro aparato: tarjeta "En carga · 3 notas" en Por entregar', (await t.textContent('.cg-card')).includes('En carga · 3 notas'));
-  ok('Otro aparato: las notas de la carga no se pueden escoger', !(await t.isVisible('.pe-card:has-text("ANDREA")')));
+  ok('Otro aparato: las notas en carga se ven en su grupo, en verde con candado', await t.isVisible('.pe-card.carga:has-text("ANDREA") .pe-cand')&&(await t.$$('.pe-card.carga')).length===3);
+  ok('Grupo: dice "3 en carga"', (await t.textContent('.pe-grupo:has(.pe-card.carga) .pe-gtx')).includes('3 en carga'));
+  await t.click('.pe-card.carga:has-text("ANDREA")');await t.waitForTimeout(500);
+  ok('Tocar una nota en carga no la escoge: abre la hoja de carga', (await t.evaluate(()=>PE.sel.size))===0&&(await t.evaluate(()=>PE.vista))==='carga');
+  await t.evaluate(()=>peVerCerrar());await t.waitForTimeout(300);
   await t.screenshot({path:SHOTS+'/hc6-otro-por-entregar.png'});
   await t.click('.cg-card');await t.waitForTimeout(500);
   r=await fila(t,'coca cola 1/2lt 24ud');

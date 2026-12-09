@@ -1132,6 +1132,10 @@ const ROLES={
 };
 let sesion=null; // {nombre, rol}
 function esMaestro(){return !modoLectura && sesion && sesion.rol==='maestro';}
+// 09/12/2026: el usuario regular (tienda) también puede marcar "Dinero recibido"
+function puedeRecibir(){return !modoLectura && sesion && (sesion.rol==='maestro'||sesion.rol==='anotador');}
+// Color de quien recibió el dinero
+function colRecibe(n){return n==='Brenda'?'#8a5cd0':n==='Lesli'?'#3a7bd5':'#2fae74';}
 // De la sesión de Supabase saca quién es (por el nombre antes de la @)
 function sesionDe(user){
   const n=String((user&&user.email)||'').split('@')[0].toLowerCase();
@@ -1996,7 +2000,7 @@ function setEnvasesSilent(vid,val){const v=viajes.find(x=>x.id===vid);if(v){v.en
 // avisar y "Dinero recibido" se trababa pidiendo el check.
 function toggleEnvOk(vid){const v=viajes.find(x=>x.id===vid);if(v){v.envOk=!v.envOk;tocar(v);renderZona();guardarAhora(v.envOk?'envases revisados':'envases sin revisar');}}
 async function recibirTodo(vid){
-  if(!esMaestro()){toast('Sólo el maestro puede recibir dinero',true);return;}
+  if(!puedeRecibir()){toast('Este usuario no puede recibir dinero',true);return;}
   const v=viajes.find(x=>x.id===vid);
   if(!v){toast('No encontré esa ruta. Tocá 🔄 y probá de nuevo',true);return;}
   if(v.pedidos.length===0){toast('Sin pedidos',true);return;}
@@ -2012,7 +2016,7 @@ async function recibirTodo(vid){
 function recibirSeguir(vid){
   const v=viajes.find(x=>x.id===vid);if(!v){cerrarModalRecibe();return;}
   if((v.envases||'').trim()&&!v.envOk){preguntarEnvOk(vid);return;}
-  // Preguntar quién recibió el dinero (Lesli o César)
+  // Preguntar quién recibió el dinero (Brenda por defecto, Lesli o César)
   mostrarQuienRecibio(vid);
 }
 // Productos que en Monica quitaron o agregaron después de que salió la ruta, nota por nota (y notas anuladas)
@@ -2071,8 +2075,9 @@ function mostrarQuienRecibio(vid){
     <div style="font-size:17px;font-weight:900;margin-bottom:4px">Recibió el dinero:</div>
     <div style="font-size:13px;color:var(--mut);margin-bottom:16px">Efectivo del viaje: <b>${q(efectivoViaje(v))}</b></div>
     <div style="display:flex;flex-direction:column;gap:10px">
-      <button class="btn" style="background:#3a7bd5;padding:16px" onclick="confirmarRecibido(${vid},'Lesli')">Lesli</button>
-      <button class="btn" style="background:#2fae74;padding:16px" onclick="confirmarRecibido(${vid},'César')">César</button>
+      <button class="btn" style="background:#8a5cd0;padding:18px;font-size:16px" onclick="confirmarRecibido(${vid},'Brenda')">Brenda</button>
+      <button class="btn sec" style="padding:13px;color:#3a7bd5" onclick="confirmarRecibido(${vid},'Lesli')">Lesli</button>
+      <button class="btn sec" style="padding:13px;color:#2fae74" onclick="confirmarRecibido(${vid},'César')">César</button>
       <button class="btn sec" style="padding:13px" onclick="cerrarModalRecibe()">Cancelar</button>
     </div>`;
   m.classList.add('open');
@@ -2502,7 +2507,7 @@ function renderZona(){
     const efv=efectivoViaje(v);
     // CERRADO y no expandido -> tarjeta gris, una línea
     if(v.cerrado&&viajeAbierto!==v.id){
-      const horas=v.horaSalida?`<div class="vsub" style="margin-top:1px"><span class="nw">${hCorta(v.horaSalida)} → ${hCorta(v.horaRecibido)}</span> · <span class="nw">${duracion(v.horaSalida,v.horaRecibido)}</span>${v.recibidoPor?' · <b style="color:'+(v.recibidoPor==='Lesli'?'#3a7bd5':'#2fae74')+'">'+v.recibidoPor+'</b>':''}</div>`:'';
+      const horas=v.horaSalida?`<div class="vsub" style="margin-top:1px"><span class="nw">${hCorta(v.horaSalida)} → ${hCorta(v.horaRecibido)}</span> · <span class="nw">${duracion(v.horaSalida,v.horaRecibido)}</span>${v.recibidoPor?' · <b style="color:'+colRecibe(v.recibidoPor)+'">'+v.recibidoPor+'</b>':''}</div>`:'';
       const marca=v.modificado?'<span class="vstat" style="background:#fdeede;color:var(--bad);margin-right:6px">⚠ modificado</span>':'';
       html+=`<div class="vcard${peModViaje(v)?' pe-vmod':peAvisosDe([v]).abiertas?' pe-vab':''}"><div class="vcol" onclick="verViaje(${v.id})">
         <div class="vl">Viaje ${i+1}<div class="vsub">${v.pedidos.length} pedido${v.pedidos.length===1?'':'s'}${(v.envases||'').trim()?' · envase ✓':''}${credChip([v])}</div>${horas}${peModLinea(v)}</div>
@@ -2578,7 +2583,7 @@ function renderZona(){
         ${rmBoton(v)}
       </div>
       <div class="vfoot"><div class="vtot">Efectivo del viaje: <b>${q(efv)}</b></div>
-        ${esMaestro()?`<button class="btn ok" id="rec-${v.id}" onclick="recibirTodo(${v.id})">Dinero recibido ✓</button>`:`<button class="btn ok" style="opacity:.45;cursor:not-allowed" disabled>Dinero recibido ✓</button>`}</div>`;
+        ${puedeRecibir()?`<button class="btn ok" id="rec-${v.id}" onclick="recibirTodo(${v.id})">Dinero recibido ✓</button>`:`<button class="btn ok" style="opacity:.45;cursor:not-allowed" disabled>Dinero recibido ✓</button>`}</div>`;
     }
     if(v.pedidos.length===0 && !v.cerrado && (!v.entradaLista || esMaestro())){
       html+=`<div style="padding:0 16px 16px"><button class="btn-quitar" onclick="borrarViaje(${v.id})">
@@ -2792,7 +2797,7 @@ function abrirAuditoria(){
           if(pp.length)ajuste=`<span style="color:#c9821f">${pp.join('<br>')}</span>`;
         }
         const rec=v.recibidoPor
-          ? `<br><span style="font-size:10.5px;color:${v.recibidoPor==='Lesli'?'#3a7bd5':'#2fae74'};font-weight:800">Recibió: ${v.recibidoPor}</span>`
+          ? `<br><span style="font-size:10.5px;color:${colRecibe(v.recibidoPor)};font-weight:800">Recibió: ${v.recibidoPor}</span>`
           : (v.cerrado?`<br><span style="font-size:10.5px;color:#c9821f;font-weight:700">Recibió: sin registrar</span>`:'');
         h+=`<div class="rrow"><span style="flex:1.4;display:flex;align-items:center;gap:8px"><span class="rava" style="background:${col}">${ini}</span><span style="line-height:1.25"><b style="font-size:13.5px">${p.nombre}</b><br><span style="font-size:10.5px;color:#9aa1ad">Entregó: ${r}</span>${rec}</span></span><span style="flex:1;text-align:right;font-size:13px">${q(p.total)}</span><span style="flex:1;text-align:right;font-size:13px;font-weight:700">${recStr}</span><span style="flex:1.3;text-align:right;font-size:11.5px;line-height:1.3">${ajuste}</span></div>`;
       });
@@ -2815,7 +2820,7 @@ function abrirAuditoria(){
   if(encKeys.length){
     let enc='';
     encKeys.forEach(k=>{
-      const col=k==='Lesli'?'#3a7bd5':'#2fae74';
+      const col=colRecibe(k);
       const ini=k.charAt(0).toUpperCase();
       enc+=`<div style="display:flex;align-items:center;gap:11px;background:#f7f8fa;border-radius:12px;padding:12px;margin-bottom:8px"><span class="rava" style="background:${col}">${ini}</span><div style="flex:1"><div style="font-weight:800;font-size:14px">${k}</div><div style="font-size:11.5px;color:var(--mut)">Recibió el efectivo</div></div><span style="font-weight:900;color:${col};font-size:16px">${q(porEncargado[k])}</span></div>`;
     });
@@ -6735,7 +6740,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-08.7';
+const VERSION='2026-12-09.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

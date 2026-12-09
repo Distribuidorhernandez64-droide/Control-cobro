@@ -2076,14 +2076,15 @@ function mostrarQuienRecibio(vid){
     <div style="font-size:13px;color:var(--mut);margin-bottom:16px">Efectivo del viaje: <b>${q(efectivoViaje(v))}</b></div>
     <div style="display:flex;flex-direction:column;gap:10px">
       <button class="btn" style="background:#8a5cd0;padding:18px;font-size:16px" onclick="confirmarRecibido(${vid},'Brenda')">Brenda</button>
-      <button class="btn sec" style="padding:13px;color:#3a7bd5" onclick="confirmarRecibido(${vid},'Lesli')">Lesli</button>
-      <button class="btn sec" style="padding:13px;color:#2fae74" onclick="confirmarRecibido(${vid},'César')">César</button>
+      ${esMaestro()?`<button class="btn sec" style="padding:13px;color:#3a7bd5" onclick="confirmarRecibido(${vid},'Lesli')">Lesli</button>
+      <button class="btn sec" style="padding:13px;color:#2fae74" onclick="confirmarRecibido(${vid},'César')">César</button>`:''}
       <button class="btn sec" style="padding:13px" onclick="cerrarModalRecibe()">Cancelar</button>
     </div>`;
   m.classList.add('open');
 }
 function cerrarModalRecibe(){document.getElementById('modalRecibe').classList.remove('open');const c=document.getElementById('modalRecibeBody');if(c)c.classList.remove('rm-card','rdm-card');}
 async function confirmarRecibido(vid,quien){
+  if(!esMaestro())quien='Brenda';   // 09/12/2026: el usuario regular solo recibe como Brenda
   const v0=viajes.find(x=>x.id===vid);
   if(!v0){cerrarModalRecibe();toast('No encontré esa ruta. Tocá 🔄 y probá de nuevo',true);return;}
   const u=v0.uid;               // tras sincronizar el objeto puede cambiar: se sigue por uid
@@ -6740,7 +6741,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-09.1';
+const VERSION='2026-12-09.2';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

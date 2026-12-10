@@ -99,5 +99,6 @@ async function conectar(page,db,opc={}){
 async function entrar(page,usuario,clave){
   await page.fill('#loginUser',usuario||'cesar');await page.fill('#loginPin',clave||'clave-buena');
   await page.click('#loginForm button[type=submit]');await page.waitForTimeout(2500);
+  await page.evaluate(()=>{try{cerrarModalRecibe();}catch(e){}});   // aviso de huella/rostro u otros al entrar
 }
 module.exports={nueva,conectar,entrar};

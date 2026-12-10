@@ -1485,7 +1485,11 @@ async function guardarAhora(motivo){
 // Carga el estado del día desde la nube
 async function cargarNube(){
   try{
-    const{data}=await sb.from('dias').select('estado').eq('fecha',HOY).maybeSingle();
+    const{data,error}=await sb.from('dias').select('estado').eq('fecha',HOY).maybeSingle();
+    if(error)throw error;
+    // 10/12/2026: si hoy todavía no tiene nada guardado, se empieza en blanco. Antes se quedaba lo que había
+    // en pantalla (por ejemplo el día anterior que se estaba viendo) y podía guardarse como si fuera de hoy.
+    if(!data||!data.estado){ruteros=[];viajes=[];auditoria=[];idv=1;idp=1;cargas=[];return true;}
     if(data&&data.estado){
       const e=data.estado;
       ruteros=e.ruteros||[];viajes=e.viajes||[];auditoria=e.auditoria||[];idv=e.idv||1;idp=e.idp||1;
@@ -1494,7 +1498,8 @@ async function cargarNube(){
       viajes=viajes.filter(v=>v && ((v.pedidos&&v.pedidos.length>0)||v.entradaLista||v.cerrado));
       viajes.forEach(v=>{if(v&&!v.uid)v.uid=uid();});
     }
-  }catch(e){console.log('cargar err',e);}
+    return true;
+  }catch(e){console.log('cargar err',e);return false;}
 }
 
 
@@ -3095,10 +3100,12 @@ async function verDia(fecha){
   }catch(err){toast('No se pudo cargar ese día',true);console.log(err);}
 }
 async function volverHoy(){
+  // Se sigue en solo lectura hasta tener los datos de HOY: así nada del día que se estaba viendo se guarda en hoy
+  _cargando=true;toast('Cargando hoy…');
+  const ok=await cargarNube();
+  if(!ok){_cargando=false;toast('⚠ No se pudo cargar hoy. Revisá internet y probá de nuevo',true);return;}
   modoLectura=false;_fechaVista=null;
   document.getElementById('bannerHist').style.display='none';
-  _cargando=true;
-  await cargarNube();
   selRutero=ruteros[0]||null;viajeAbierto=null;vistaDetalle=false;
   _cargando=false;
   renderRuteros();renderZona();peCargar();
@@ -6782,7 +6789,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-10.1';
+const VERSION='2026-12-10.2';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});
@@ -6798,6 +6805,18 @@ function hayAlgoAMedias(){
     ||viajes.some(v=>v&&!v.entradaLista&&!v.cerrado&&(v.pedidos||[]).length>0);
 }
 function recargarApp(){location.replace(location.pathname+'?v='+Date.now());}
+// 10/12/2026: la app guarda en el día en que se abrió (HOY). Si quedó abierta de un día para otro, al verla
+// otra vez se guarda lo pendiente en SU día y se recarga en el día nuevo (si no, todo seguía yendo a ayer).
+let _cambioDia=false;
+async function revisarCambioDia(){
+  if(_cambioDia||new Date().toLocaleDateString('en-CA')===HOY)return;
+  if(escribiendoAhora()||_fabAbierto||['modalRecibe','overlay'].some(id=>{const e=document.getElementById(id);return e&&e.classList.contains('open');}))return;
+  _cambioDia=true;
+  let ok=true;
+  if(!modoLectura){try{ok=await guardarAhora('cambio de día');}catch(e){ok=false;}}
+  if(ok){recargarApp();return;}
+  _cambioDia=false;toast('⚠ Cambió el día pero no se pudo guardar. Revisá internet',true);
+}
 async function revisarVersion(puedeRecargar){
   const nv=await versionPublicada();
   if(!nv||nv===VERSION)return;
@@ -6839,6 +6858,8 @@ async function iniciar(){
   const ve=document.getElementById('verApp');if(ve)ve.textContent='v'+VERSION;
   setTimeout(()=>revisarVersion(true),4000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')revisarVersion(true);});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')revisarCambioDia();});
+  setInterval(()=>{if(document.visibilityState==='visible')revisarCambioDia();},60000);
   setInterval(()=>revisarVersion(false),180000);
 }
 

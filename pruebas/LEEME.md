@@ -143,3 +143,12 @@ azul "Subir/Bajar"; dos aparatos marcan a la vez y no se pisan; "Mandar a rutero
 "Carga N/M"); al enviar la ruta solo avisa; después "Carga no cuadra" hasta que Monica se corrige; cancelar con dos
 confirmaciones; cada toque NO deja respaldo. Nube simulada (`nube-simulada.js`), sin Postgres.
 La carga vive en `dias.estado.cargas` (se junta por marca de tiempo, como los recuentos).
+
+## Volver a hoy y cambio de día (10/12/2026, v2026-12-10.2)
+
+Bug: viendo un día anterior, "Volver a hoy" dejaba en pantalla los viajes de ese día cuando hoy todavía no tenía
+nada guardado (cargarNube no limpiaba), y quitaba el "solo lectura": lo de ayer podía guardarse como de hoy.
+Ahora: cargarNube empieza en blanco si hoy no tiene fila y devuelve false si falla; volverHoy sigue en solo
+lectura hasta tener hoy (si falla, avisa y no mezcla). Además, si la app quedó abierta de un día para otro,
+al verla otra vez guarda lo pendiente en su día y se recarga en el día nuevo (revisarCambioDia).
+Prueba: `prueba-volver-hoy.js` (usa page.clock para pasar la medianoche).

@@ -1134,6 +1134,10 @@ let sesion=null; // {nombre, rol}
 function esMaestro(){return !modoLectura && sesion && sesion.rol==='maestro';}
 // 09/12/2026: el usuario regular (tienda) también puede marcar "Dinero recibido"
 function puedeRecibir(){return !modoLectura && sesion && (sesion.rol==='maestro'||sesion.rol==='anotador');}
+// 10/12/2026: en un día anterior (solo lectura) el maestro puede recibir una ruta que quedó en la calle.
+// Solo eso: marca ese viaje como recibido en el registro de ESE día; no toca nada más.
+let _fechaVista=null;
+function puedeRecibirViejo(){return modoLectura && !!_fechaVista && sesion && sesion.rol==='maestro';}
 // Color de quien recibió el dinero
 function colRecibe(n){return n==='Brenda'?'#8a5cd0':n==='Lesli'?'#3a7bd5':'#2fae74';}
 // De la sesión de Supabase saca quién es (por el nombre antes de la @)
@@ -2000,7 +2004,7 @@ function setEnvasesSilent(vid,val){const v=viajes.find(x=>x.id===vid);if(v){v.en
 // avisar y "Dinero recibido" se trababa pidiendo el check.
 function toggleEnvOk(vid){const v=viajes.find(x=>x.id===vid);if(v){v.envOk=!v.envOk;tocar(v);renderZona();guardarAhora(v.envOk?'envases revisados':'envases sin revisar');}}
 async function recibirTodo(vid){
-  if(!puedeRecibir()){toast('Este usuario no puede recibir dinero',true);return;}
+  if(!puedeRecibir()&&!puedeRecibirViejo()){toast('Este usuario no puede recibir dinero',true);return;}
   const v=viajes.find(x=>x.id===vid);
   if(!v){toast('No encontré esa ruta. Tocá 🔄 y probá de nuevo',true);return;}
   if(v.pedidos.length===0){toast('Sin pedidos',true);return;}
@@ -2075,7 +2079,10 @@ function mostrarQuienRecibio(vid){
     <div style="font-size:17px;font-weight:900;margin-bottom:4px">Recibió el dinero:</div>
     <div style="font-size:13px;color:var(--mut);margin-bottom:16px">Efectivo del viaje: <b>${q(efectivoViaje(v))}</b></div>
     <div style="display:flex;flex-direction:column;gap:10px">
-      ${esMaestro()?`<button class="btn" style="background:#3a7bd5;padding:16px" onclick="confirmarRecibido(${vid},'Lesli')">Lesli</button>
+      ${puedeRecibirViejo()?`<button class="btn" style="background:#8a5cd0;padding:16px" onclick="confirmarRecibido(${vid},'Brenda')">Brenda</button>
+      <button class="btn" style="background:#3a7bd5;padding:16px" onclick="confirmarRecibido(${vid},'Lesli')">Lesli</button>
+      <button class="btn" style="background:#2fae74;padding:16px" onclick="confirmarRecibido(${vid},'César')">César</button>`
+      :esMaestro()?`<button class="btn" style="background:#3a7bd5;padding:16px" onclick="confirmarRecibido(${vid},'Lesli')">Lesli</button>
       <button class="btn" style="background:#2fae74;padding:16px" onclick="confirmarRecibido(${vid},'César')">César</button>`
       :`<button class="btn" style="background:#8a5cd0;padding:18px;font-size:16px" onclick="confirmarRecibido(${vid},'Brenda')">Brenda</button>`}
       <button class="btn sec" style="padding:13px" onclick="cerrarModalRecibe()">Cancelar</button>
@@ -2085,6 +2092,7 @@ function mostrarQuienRecibio(vid){
 function cerrarModalRecibe(){document.getElementById('modalRecibe').classList.remove('open');const c=document.getElementById('modalRecibeBody');if(c)c.classList.remove('rm-card','rdm-card');}
 async function confirmarRecibido(vid,quien){
   // 09/12/2026: el usuario regular solo recibe como Brenda; el maestro solo como Lesli o César
+  if(puedeRecibirViejo()){if(!['Brenda','Lesli','César'].includes(quien))return;return recibirDiaVisto(vid,quien);}
   if(!esMaestro())quien='Brenda';
   else if(quien!=='Lesli'&&quien!=='César')return;
   const v0=viajes.find(x=>x.id===vid);
@@ -2110,6 +2118,37 @@ async function confirmarRecibido(vid,quien){
   if(v){v.cerrado=false;v.horaRecibido=hrAntes;v.recibidoPor=null;}
   renderZona();
   toast('⚠ NO se guardó ('+(_errGuardar||'no quedó recibido')+'). Volvé a tocar Recibido',true);
+}
+async function recibirDiaVisto(vid,quien){
+  const fecha=_fechaVista;
+  const v0=viajes.find(x=>x.id===vid);
+  if(!v0||!v0.uid||!fecha){cerrarModalRecibe();toast('No encontré esa ruta',true);return;}
+  cerrarModalRecibe();toast('Guardando…');
+  try{
+    const{data,error}=await sb.from('dias').select('estado').eq('fecha',fecha).maybeSingle();
+    if(error||!data||!data.estado)throw (error||new Error('sin datos de ese día'));
+    const e=data.estado;
+    const nv=(e.viajes||[]).find(x=>x&&x.uid===v0.uid);
+    if(!nv)throw new Error('la ruta no está en ese día');
+    if(nv.cerrado){toast('Esa ruta ya estaba recibida ('+(nv.recibidoPor||'sin registrar')+')',true);verDia(fecha);return;}
+    const hora=new Date().toISOString();
+    (nv.pedidos||[]).forEach(p=>{if(p.snapEf===undefined)p.snapEf=efectivoDe(p);});
+    if(v0.envOk)nv.envOk=true;
+    nv.cerrado=true;nv.horaRecibido=hora;nv.recibidoPor=quien;tocar(nv);
+    const nviaje=(e.viajes||[]).filter(x=>x&&x.rutero===nv.rutero).indexOf(nv)+1;
+    e.auditoria=Array.isArray(e.auditoria)?e.auditoria:[];
+    e.auditoria.unshift({hora,accion:'DINERO RECIBIDO (otro día)',detalle:'Viaje '+nviaje+' de '+nv.rutero+' · '+q(efectivoViaje(nv))+' · recibió '+quien+' · registrado el '+new Date().toLocaleDateString('es-GT'),quien:sesion?sesion.nombre:'?'});
+    const estado=JSON.parse(JSON.stringify(e));
+    const marca=new Date().toISOString();
+    const r=await sb.from('dias').upsert({fecha,estado,actualizado_en:marca},{onConflict:'fecha'});
+    if(r.error)throw r.error;
+    // (sin respaldo: la tabla de respaldos se guarda con la fecha de hoy y confundiría la recuperación)
+    await verDia(fecha);
+    toast('Recibido por '+quien+' y guardado ✓');
+  }catch(err){
+    console.log('recibir otro día:',err&&err.message||err);
+    toast('⚠ NO se guardó. Probá de nuevo',true);
+  }
 }
 function logAudit(accion,detalle){auditoria.unshift({hora:new Date().toISOString(),accion,detalle,quien:sesion?sesion.nombre:'?'});}
 
@@ -2586,7 +2625,7 @@ function renderZona(){
         ${rmBoton(v)}
       </div>
       <div class="vfoot"><div class="vtot">Efectivo del viaje: <b>${q(efv)}</b></div>
-        ${puedeRecibir()?`<button class="btn ok" id="rec-${v.id}" onclick="recibirTodo(${v.id})">Dinero recibido ✓</button>`:`<button class="btn ok" style="opacity:.45;cursor:not-allowed" disabled>Dinero recibido ✓</button>`}</div>`;
+        ${(puedeRecibir()||puedeRecibirViejo())?`<button class="btn ok" id="rec-${v.id}" onclick="recibirTodo(${v.id})">Dinero recibido ✓</button>`:`<button class="btn ok" style="opacity:.45;cursor:not-allowed" disabled>Dinero recibido ✓</button>`}</div>`;
     }
     if(v.pedidos.length===0 && !v.cerrado && (!v.entradaLista || esMaestro())){
       html+=`<div style="padding:0 16px 16px"><button class="btn-quitar" onclick="borrarViaje(${v.id})">
@@ -3042,7 +3081,7 @@ async function verDia(fecha){
   try{
     const{data}=await sb.from('dias').select('estado').eq('fecha',fecha).maybeSingle();
     if(!data||!data.estado){toast('No hay datos de ese día',true);return;}
-    modoLectura=true;
+    modoLectura=true;_fechaVista=fecha;
     const e=data.estado;
     _cargando=true;
     ruteros=e.ruteros||[];viajes=e.viajes||[];auditoria=e.auditoria||[];idv=e.idv||1;idp=e.idp||1;
@@ -3056,7 +3095,7 @@ async function verDia(fecha){
   }catch(err){toast('No se pudo cargar ese día',true);console.log(err);}
 }
 async function volverHoy(){
-  modoLectura=false;
+  modoLectura=false;_fechaVista=null;
   document.getElementById('bannerHist').style.display='none';
   _cargando=true;
   await cargarNube();
@@ -6743,7 +6782,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-09.3';
+const VERSION='2026-12-10.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

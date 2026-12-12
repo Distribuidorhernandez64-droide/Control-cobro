@@ -651,7 +651,9 @@
   .cg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .cg-n{font-size:15px;font-weight:800;line-height:1.35;word-break:break-word}
   .cg-n mark{--rc:var(--mint);background:linear-gradient(var(--rc),var(--rc)) no-repeat 0 55%/0 1.25px;color:inherit;padding:0 3px;margin:0 -3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:color .3s ease}
-  .cg-sab{font-size:12px;font-weight:700;color:#7b8290}
+  .cg-sab{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+  .cg-sab i{display:inline-flex;align-items:baseline;gap:6px;font-style:normal;font-size:13px;font-weight:800;color:#5b34a6;background:#efe8fb;border-radius:8px;padding:3px 9px;line-height:1.3;word-break:break-word}
+  .cg-sab i b{font-weight:900;color:#3f2380;font-variant-numeric:tabular-nums}
   .cg-sub{font-size:12px;font-weight:800;color:var(--mut);line-height:1.3}
   .cg-tk{align-self:stretch;width:78px;margin:-9px 0 -9px -14px;padding:0;border:none;background:transparent;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;flex-shrink:0;-webkit-tap-highlight-color:transparent}
   .cg-tk:active .cg-ck{transform:scale(.9)}
@@ -661,7 +663,7 @@
   .cg-f .cg-tx,.cg-f .cg-q{transition:color .3s ease,border-color .3s ease,opacity .3s ease}
   .st-ok .cg-n mark,.st-pa .cg-n mark{background-size:100% 1.25px;color:#8f96a1}
   .st-pa .cg-n mark{--rc:var(--amber)}
-  .st-ok .cg-sab,.st-pa .cg-sab{color:#b3b8c0}
+  .st-ok .cg-sab i,.st-pa .cg-sab i,.st-ok .cg-sab i b,.st-pa .cg-sab i b{color:#a3a9b2;background:#f2f1ee}
   .st-ok .cg-ck{background:var(--mint);border-color:var(--mint)}.st-ok .cg-q{border-color:#ecebe6;color:#a3a9b2}.st-ok .cg-sub{color:#a3a9b2}
   .st-pa .cg-ck{background:var(--amber);border-color:var(--amber)}.st-pa .cg-q{border-color:#f3cf8f;color:#a5650c}.st-pa .cg-sub{color:#a5650c}
   .st-bad .cg-ck{background:var(--bad);border-color:var(--bad)}.st-bad .cg-q{border-color:#eeb2a3;color:#b4462e}.st-bad .cg-sub{color:#b4462e}
@@ -4431,7 +4433,7 @@ function cgRender(hoja){
     if(r.sec!==sec){sec=r.sec;cuerpo+=`<div class="cs-sec">Bonificaciones</div>`;g=null;}
     const gap=!r.sec&&g!==null&&r.grupo!==g;g=r.grupo;
     const o=r.o,st=o.s,cero=o.mk&&o.carro<=0.0001;
-    const sab=r.lista.length?`<span class="cg-sab">${r.lista.map(([s,qq])=>esc(s)+' '+vcQ(qq)).join(' · ')}</span>`:'';
+    const sab=r.lista.length?`<span class="cg-sab">${r.lista.map(([s,qq])=>`<i>${esc(s)}<b>${vcQ(qq)}</b></i>`).join('')}</span>`:'';
     const st2=cgSubTxt(r,ver);
     cuerpo+=`<div class="cg-f st-${st}${gap?' gap':''}${CG.recien.has(r.k)?' nuevo':''}${o.need<=0.0001&&!o.mk?' cero':''}">
       <button class="cg-q" onclick="event.stopPropagation();cgNum(${i})" aria-label="Cantidad"><span class="cg-qn">${cgQ(o.need)}</span></button>
@@ -6789,7 +6791,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-10.2';
+const VERSION='2026-12-12.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

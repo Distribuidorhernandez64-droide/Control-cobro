@@ -46,62 +46,25 @@ const D3=[L('900','---bonificacion pepsi 1/2lt',1,0),L('333','----pepsi 1/2lt 24
   await p.click('#csTxt');await p.waitForTimeout(400);
   const txt=await p.evaluate(()=>navigator.clipboard.readText());
   ok('Copiar texto lleva "Ruta: Milton · Viaje 1"', txt.startsWith('*CONSOLIDADO DE CARGA*\nRuta: Milton · Viaje 1\n'),txt.slice(0,80));
-  // Recuento sin cambios
-  await p.click('.vc-tabs button:nth-child(2)');await p.waitForTimeout(300);
-  ok('Recuento: "sin cambios desde entonces"', (await p.textContent('.rc-info')).includes('Recuento 1 de las')&&(await p.textContent('.rc-info')).includes('sin cambios'));
-  const tot1=await p.$$eval('.rc-tot>div',a=>a.map(x=>x.textContent.replace(/\s+/g,' ').trim()));
-  // coca 3×72=216 − desc 4 · jugo 50 · pepsi 85 (huevo NO va en el recuento) = 351 − 4 = 347 · venta = 235.25 + 157 = 392.25
-  ok('Completo: total 351.00, descuento −4.00, neto 347.00, venta total Q392.25', JSON.stringify(tot1)===JSON.stringify(['Total de estos productos · 3351.00','Descuentos−4.00','Neto347.00','Venta total de la ruta · 2 notasQ392.25']),tot1);
-  ok('Descuento por caja como Monica: "2 cajas × Q2.00 c/u"', (await p.textContent('.rc-lista')).includes('Descuento: 2 cajas × Q2.00 c/u'));
-  ok('El Recuento no lleva huevos', !(await p.textContent('.rc-lista')).includes('huevo'));
-  await p.screenshot({path:SHOTS+'/rv3-recuento1.png'});
+  ok('Sin pestaña Recuento (sin hoja de carga no hay pestañas)', !(await p.isVisible('.vc-tabs'))&&!(await p.textContent('#peVista')).includes('Recuento'));
   await p.evaluate(()=>peVerCerrar());await p.waitForTimeout(300);
   // Cambian en Monica: 22801 baja 1 coca y cambia el sabor del jugo; y se agrega la 22803 al viaje
   const n1=db.tablas.pendientes_entrega.find(f=>f.nro===22801);
   n1.detalle=[L('05','----coca cola 1lt 12ud',1,72,'',2),L('023','---jugo de la granja 500ml 12ud',1,50,'manzana'),L('748','Nachos diana 12ud',1,10.25),L('h1','---huevo 30ud',1,35)];n1.total=tot(n1.detalle);
   await p.evaluate(async()=>{await peCargar();PE.sel=new Set([22803]);await peAsignar('Milton');abrirVendedor('Milton');});
   await p.waitForTimeout(500);await p.evaluate(()=>peCargar());await p.waitForTimeout(900);
-  ok('Cambió después del Recuento 1: puntito rojo en Consolidado', await p.isVisible('.vc-b.aviso'));
+  ok('Cambió después del consolidado: puntito rojo en Consolidado', await p.isVisible('.vc-b.aviso'));
   const tst=await p.textContent('#toast');
-  ok('Aviso: "Viaje 1 · Milton: cambió después del Recuento 1 …"', /Viaje 1 · Milton: cambió después del Recuento 1/.test(tst),tst);
+  ok('Aviso: "Viaje 1 · Milton: cambió después del consolidado"', /Viaje 1 · Milton: cambió después del consolidado/.test(tst),tst);
   await p.screenshot({path:SHOTS+'/rv4-puntito.png'});
   await p.click('.vhead-open .vc-b');await p.waitForTimeout(900);
-  ok('En Consolidado: "Cambió después del Recuento 1 · Ver recuento"', (await p.textContent('.vc-cam')).includes('Cambió después del Recuento 1'));
-  ok('No se guardó otro recuento solo por abrir', (await p.evaluate(()=>viajes.find(x=>x.rutero==='Milton').rcs.length))===1);
+  const cam=await p.textContent('.vc-cam');
+  ok('Recuadro: "Cambió después del consolidado" con +0.50 pepsi, +1 bonificación, −1 coca y sabor del jugo', cam.includes('Cambió después del consolidado')&&cam.includes('+0.50 pepsi 1/2lt 24ud')&&cam.includes('+1 bonificacion pepsi 1/2lt')&&cam.includes('−1 coca cola 1lt 12ud')&&cam.includes('Sabor: jugo de la granja 500ml 12ud'),cam);
+  ok('El consolidado ya muestra lo de ahora (coca 2)', (await p.$$eval('#peVista .cs-l',a=>a.map(x=>x.querySelector('.cs-q').textContent+' '+x.querySelector('.cs-n').textContent))).includes('2.00 coca cola 1lt 12ud'));
   await p.screenshot({path:SHOTS+'/rv5-consolidado-cambio.png'});
-  await p.click('.vc-cam');await p.waitForTimeout(300);
-  const lista=await p.textContent('.rc-lista');
-  const secs=await p.$$eval('.rc-card:first-child .rc-sec',a=>a.map(x=>x.textContent));
-  ok('Cambios: Agregar / Bajar / Mismo total cambió el sabor', JSON.stringify(secs)===JSON.stringify(['Agregar al carro','Bajar del carro','Mismo total, cambió el sabor']),secs);
-  const fl=a=>a.filter(x=>!x.closest('.rc-prev')).map(x=>[...x.children].map(c=>c.textContent.trim()).join(' '));
-  const qs=await p.$$eval('.rc-card:first-child .cs-l',fl);
-  ok('Agregar +0.50 pepsi y +1 bonificación · Bajar −1 coca · sabor jugo', JSON.stringify(qs)===JSON.stringify(['+0.50 pepsi 1/2lt 24ud','+1 bonificacion pepsi 1/2lt','−1 coca cola 1lt 12ud','= jugo de la granja 500ml 12ud']),qs);
-  ok('Sabores del jugo: durazno −1 y manzana +1', lista.includes('durazno')&&lista.includes('Cantidad = −1.00')&&lista.includes('manzana'));
-  ok('Notas nuevas: 22803 · Modificadas: 22801', /Nuevas \(1\)22803/.test(lista.replace(/\s+/g,''))||lista.includes('Nuevas (1)'),lista.slice(0,200));
-  ok('Chip "Recuento 2 · hay cambios"', (await p.textContent('.rc-chip.borr')).includes('Recuento 2'));
-  await p.screenshot({path:SHOTS+'/rv6-recuento2-cambios.png',fullPage:false});
-  await p.evaluate(()=>{const l=document.querySelector('.rc-lista');l.scrollTop=l.scrollHeight;});await p.waitForTimeout(200);
-  await p.screenshot({path:SHOTS+'/rv7-recuento2-completo.png'});
-  // PDF de cambios: guarda el Recuento 2
-  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('.rc-card:first-child .rc-bts .osc')]);
-  const pdf=path.join(SHOTS,'rv-cambios.pdf');await dl.saveAs(pdf);
-  ok('PDF: "Rec. 2 cambios Milton viaje 1 …"', /^Rec\. 2 cambios Milton viaje 1 \d+ [a-z]{3}\.pdf$/.test(dl.suggestedFilename()),dl.suggestedFilename());
-  let ptxt='';try{ptxt=execSync(`pdftotext -layout "${pdf}" -`,{encoding:'utf8'});}catch(e){}
-  ok('PDF de cambios: AGREGAR AL CARRO / BAJAR DEL CARRO y Ruta', /AGREGAR AL CARRO/.test(ptxt)&&/BAJAR DEL CARRO/.test(ptxt)&&/Ruta: Milton · Viaje 1/.test(ptxt),ptxt.slice(0,300));
-  await p.waitForTimeout(500);
-  ok('Se guardó el Recuento 2 y se quitó el puntito', (await p.evaluate(()=>viajes.find(x=>x.rutero==='Milton').rcs.length))===2&&!(await p.isVisible('.vc-b.aviso')));
-  ok('La pestaña ya no lleva puntito y dice sin cambios', !(await p.isVisible('.vc-tabs i'))&&(await p.textContent('.rc-info')).includes('sin cambios'));
-  const [dl2]=await Promise.all([p.waitForEvent('download'),p.click('.rc-card:last-child .rc-bts .osc')]);
-  const pdf2=path.join(SHOTS,'rv-completo.pdf');await dl2.saveAs(pdf2);
-  let p2='';try{p2=execSync(`pdftotext -layout "${pdf2}" -`,{encoding:'utf8'});}catch(e){}
-  // ahora: coca 2×72=144 desc 2 · jugo 50 · pepsi 1.5×85=127.5 · bonif 0 → 321.50 − 2 = 319.50; venta: 22801 (72−2+50+10.25+35=165.25)+157+85=407.25? 22803 = 0+42.5
-  ok('PDF completo: Recuento 2, neto y venta total', /Recuento 2/.test(p2)&&/321\.50/.test(p2)&&/319\.50/.test(p2)&&/Q364\.75/.test(p2),p2.slice(0,600));
-  ok('No hubo más recuentos al sacar otro PDF sin cambios', (await p.evaluate(()=>viajes.find(x=>x.rutero==='Milton').rcs.length))===2);
-  // Ver el Recuento 1 guardado
-  await p.click('.rc-chip:first-child');await p.waitForTimeout(200);
-  ok('Tocar "Recuento 1" lo muestra como estaba', (await p.textContent('.rc-info')).startsWith('Recuento 1 de las')&&(await p.$$eval('.rc-card',a=>a.length))===1);
-  const txt2=await (async()=>{await p.click('.rc-card .rc-bts button:first-child');await p.waitForTimeout(300);return p.evaluate(()=>navigator.clipboard.readText());})();
-  ok('Texto del Recuento 1 completo', txt2.startsWith('*RECUENTO 1*\nRuta: Milton · Viaje 1')&&txt2.includes('Venta total de la ruta (2 notas): Q392.25'),txt2);
+  await p.click('.vc-cam button');await p.waitForTimeout(800);
+  ok('"Entendido": se quita el recuadro y el puntito', !(await p.isVisible('.vc-cam'))&&!(await p.isVisible('.vc-b.aviso')));
+  ok('Queda guardado cómo está ahora (2 copias en la nube)', ((((db.tablas.dias[0]||{}).estado||{}).viajes||[]).find(x=>x.rutero==='Milton').rcs||[]).length===2);
   await p.evaluate(()=>peVerCerrar());await p.waitForTimeout(300);
   // Enviar la ruta y cambiar en Monica después de salir
   await p.evaluate(async()=>{const v=viajes.find(x=>x.rutero==='Milton');await terminarPedidos(v.id,true);});await p.waitForTimeout(1500);
@@ -112,11 +75,9 @@ const D3=[L('900','---bonificacion pepsi 1/2lt',1,0),L('333','----pepsi 1/2lt 24
   db.tablas.pendientes_entrega.forEach(f=>{if(!f.enviada_en&&f.estado==='enviada')f.enviada_en=new Date().toISOString();});
   await p.evaluate(()=>peCargar());await p.waitForTimeout(1200);
   ok('Después de salir, cambio en Monica → puntito otra vez', await p.isVisible('.vc-b.aviso'));
-  await p.click('.vhead-open .vc-b');await p.waitForTimeout(900);await p.click('.vc-tabs button:nth-child(2)');await p.waitForTimeout(300);
-  const qs3=await p.$$eval('.rc-card:first-child .cs-l',fl);
-  ok('Recuento 3: Bajar −1 coca (la quitaron de EBEN EZER)', JSON.stringify(qs3)===JSON.stringify(['−1 coca cola 1lt 12ud']),qs3);
-  ok('Pasos de antes a la vista (Recuento 1 → 2)', (await p.textContent('.rc-lista')).includes('Antes · Recuento 1 → 2'));
-  await p.screenshot({path:SHOTS+'/rv8-en-ruta-recuento3.png'});
+  await p.click('.vhead-open .vc-b');await p.waitForTimeout(900);
+  ok('Recuadro: −1 coca (la quitaron de EBEN EZER)', (await p.textContent('.vc-cam')).includes('−1 coca cola 1lt 12ud'));
+  await p.screenshot({path:SHOTS+'/rv8-en-ruta.png'});
   await p.evaluate(()=>peVerCerrar());
   // Dos aparatos: los recuentos de las dos copias se juntan y no pisan el cobro
   const mezcla=await p.evaluate(()=>{

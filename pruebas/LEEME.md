@@ -164,3 +164,12 @@ suman lo de Monica, lo que falta sale como "sin sabor"; al resaltar todas, el pr
 cuando el producto queda marcado. Cantidad del sabor separada con puntitos. Funciones: cgGestos, cgResaltar,
 cgCirculo, cgSabores, cgSabListo, cgConf. Pruebas: `prueba-hoja-resaltar.js` (toques reales por CDP) y
 `prueba-hoja-carga.js` (adaptada: `deslizar` y el círculo).
+
+## Sin pestaña Recuento en el viaje (13/12/2026, v2026-12-13.4)
+
+César la quitó ("no me sirve"). La hoja del viaje queda con Consolidado (y Carga si hay hoja de carga; sin carga no
+hay pestañas). Se quitó todo lo de la pantalla y PDFs del Recuento (vcRenderRec, vcSacar, vcPdf*, vcTxt*, CSS .rc-*).
+Se dejó la foto guardada en el viaje (v.rcs, vcGuardar, vcUnirRcs) porque de ahí sale el aviso: si después del
+consolidado cambian las cajas, puntito rojo en el botón, aviso y un recuadro "Cambió después del consolidado (hora)"
+con la lista; "Entendido" guarda cómo está ahora y quita el aviso. `prueba-recuento-viaje.js` pasó a
+`prueba-consolidado-viaje.js`.

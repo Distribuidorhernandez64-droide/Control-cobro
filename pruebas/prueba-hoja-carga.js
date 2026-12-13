@@ -37,7 +37,15 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   const filas=pg=>pg.$$eval('#peVista .cg-f',a=>a.map(x=>({q:x.querySelector('.cg-q').textContent,n:x.querySelector('.cg-n').textContent,s:(x.className.match(/st-(\w+)/)||[])[1],sub:(x.querySelector('.cg-sub')||{}).textContent||''})));
   const fila=async(pg,nombre)=>(await filas(pg)).find(f=>f.n===nombre);
   const idx=async(pg,nombre)=>{const i=(await filas(pg)).findIndex(f=>f.n===nombre);if(i<0)throw new Error('No está la fila '+nombre);return i;};
-  const tocar=async(pg,nombre)=>{await pg.locator('#peVista .cg-f').nth(await idx(pg,nombre)).locator('.cg-tk').click();await pg.waitForTimeout(250);};
+  // 13/12/2026: se marca deslizando a la derecha (desde el número) y se quita con el círculo
+  const deslizar=async(pg,nombre,frac=0.9)=>{const row=pg.locator('#peVista .cg-f').nth(await idx(pg,nombre));await row.scrollIntoViewIfNeeded();
+    const rb=await row.boundingBox(),nb=await row.locator('.cg-n mark').boundingBox(),w=Math.max(nb.width,rb.width*.5);
+    const x0=rb.x+12,y=rb.y+Math.min(rb.height/2,30);await pg.mouse.move(x0,y);await pg.mouse.down();
+    for(let k=1;k<=8;k++)await pg.mouse.move(x0+w*frac*k/8,y);await pg.mouse.up();await pg.waitForTimeout(350);};
+  const cerrarConf=async pg=>{if(await pg.isVisible('#cgConf.open')){await pg.click('#cgConf');await pg.waitForTimeout(200);}};
+  const tocar=async(pg,nombre)=>{const f=await fila(pg,nombre);
+    if(['no','bad','mov'].includes(f.s)){await deslizar(pg,nombre);await cerrarConf(pg);}
+    else{await pg.locator('#peVista .cg-f').nth(await idx(pg,nombre)).locator('.cg-tk').click();await pg.waitForTimeout(250);}};
   const numero=async(pg,nombre)=>{await pg.locator('#peVista .cg-f').nth(await idx(pg,nombre)).locator('.cg-q').click();await pg.waitForTimeout(300);};
   const enNube=()=>((db.tablas.dias[0]||{}).estado||{}).cargas||[];
   const esperarGuardado=async pg=>{await pg.waitForTimeout(900);await pg.waitForFunction(()=>!CG.guardando&&!CG.tg||true);await pg.waitForTimeout(900);};
@@ -56,15 +64,28 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   await p.screenshot({path:SHOTS+'/hc2-hoja-nueva.png'});
   // 2) Un toque = cargado; otro toque = se quita; deshacer / rehacer
   await p.locator('#peVista .cg-f').nth(0).locator('.cg-tx').click();await p.waitForTimeout(250);
-  ok('Tocar el nombre no marca (solo la zona del círculo)', (await fila(p,'coca cola 1lt 12ud')).s==='no');
+  ok('Tocar el nombre no marca', (await fila(p,'coca cola 1lt 12ud')).s==='no');
+  await p.locator('#peVista .cg-f').nth(0).locator('.cg-tk').click();await p.waitForTimeout(250);
+  ok('Tocar el círculo tampoco marca (solo quita)', (await fila(p,'coca cola 1lt 12ud')).s==='no'&&(await p.textContent('#toast')).includes('deslizá a la derecha'));
   const caja=await p.locator('#peVista .cg-f').nth(0).locator('.cg-tk').boundingBox();
-  ok('La zona para marcar tiene margen (≥ 70 px de ancho y todo el alto)', caja.width>=70&&caja.height>=50,caja);
-  await tocar(p,'coca cola 1lt 12ud');
+  ok('La zona del círculo tiene margen (≥ 70 px de ancho y todo el alto)', caja.width>=70&&caja.height>=50,caja);
+  await deslizar(p,'coca cola 1lt 12ud',0.25);
+  ok('Deslizar poquito no marca', (await fila(p,'coca cola 1lt 12ud')).s==='no'&&!(await p.isVisible('#cgConf.open')));
+  await deslizar(p,'coca cola 1lt 12ud');
+  ok('Deslizar desde el número: sale el cuadro grande "2.00 · coca cola 1lt 12ud"', await p.isVisible('#cgConf.open')&&(await p.textContent('#cgConf b'))==='2.00'&&(await p.textContent('#cgConf span'))==='coca cola 1lt 12ud');
+  await p.screenshot({path:SHOTS+'/hc2b-cuadro.png'});
+  await p.waitForTimeout(1500);
+  ok('El cuadro se queda hasta tocar', await p.isVisible('#cgConf.open'));
+  await cerrarConf(p);
+  ok('Al tocar se cierra', !(await p.isVisible('#cgConf.open')));
   let r=await fila(p,'coca cola 1lt 12ud');
-  ok('Un toque: se resalta "Cargado · César"', r.s==='ok'&&/^Cargado · César/.test(r.sub),r);
+  ok('Queda resaltado "Cargado · César"', r.s==='ok'&&/^Cargado · César/.test(r.sub),r);
+  ok('No se abrió el cuadro de cantidad por empezar en el número', !(await p.isVisible('#cgM.open')));
+  await deslizar(p,'coca cola 1lt 12ud');
+  ok('Deslizar otra vez no lo quita', (await fila(p,'coca cola 1lt 12ud')).s==='ok');
   ok('Al primer toque empieza la carga y las 3 notas quedan apartadas', (await p.evaluate(()=>cargas.length))===1&&(await p.evaluate(()=>pePendientes().map(f=>f.nro).sort().join(',')))==='23910,23911');
   await tocar(p,'coca cola 1lt 12ud');r=await fila(p,'coca cola 1lt 12ud');
-  ok('Otro toque: se quita la marca', r.s==='no',r);
+  ok('El círculo: se quita la marca', r.s==='no',r);
   await p.click('#peVista .cg-ib[aria-label="Deshacer"]');await p.waitForTimeout(250);r=await fila(p,'coca cola 1lt 12ud');
   ok('Deshacer: vuelve a estar cargado', r.s==='ok',r);
   await p.click('#peVista .cg-ib[aria-label="Rehacer"]');await p.waitForTimeout(250);r=await fila(p,'coca cola 1lt 12ud');

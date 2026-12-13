@@ -152,3 +152,15 @@ Ahora: cargarNube empieza en blanco si hoy no tiene fila y devuelve false si fal
 lectura hasta tener hoy (si falla, avisa y no mezcla). Además, si la app quedó abierta de un día para otro,
 al verla otra vez guarda lo pendiente en su día y se recarga en el día nuevo (revisarCambioDia).
 Prueba: `prueba-volver-hoy.js` (usa page.clock para pasar la medianoche).
+
+## Hoja de carga: resaltar con el dedo (13/12/2026, v2026-12-13.1)
+
+Pedido por César (cargaba de más por tocar sin leer). Se marca **deslizando a la derecha** en cualquier parte de la
+fila (número o nombre): resaltador durazno (#F6D3BC) detrás del nombre, el cuadrito de la cantidad se pinta, letras
+oscuras (#6E3418). Un toque ya no marca. El **círculo solo quita** la marca. Al marcar sale un **cuadro grande**
+(cantidad + producto) que se queda hasta tocar en cualquier parte. Sabores: cada etiqueta se resalta aparte (solo
+ayuda visual, guardada en el teléfono: localStorage `cc_cg_sab`); la cantidad del producto no cambia; si los sabores no
+suman lo de Monica, lo que falta sale como "sin sabor"; al resaltar todas, el producto se marca. "Falta" baja solo
+cuando el producto queda marcado. Cantidad del sabor separada con puntitos. Funciones: cgGestos, cgResaltar,
+cgCirculo, cgSabores, cgSabListo, cgConf. Pruebas: `prueba-hoja-resaltar.js` (toques reales por CDP) y
+`prueba-hoja-carga.js` (adaptada: `deslizar` y el círculo).

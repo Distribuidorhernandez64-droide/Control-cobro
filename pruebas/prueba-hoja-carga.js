@@ -72,10 +72,7 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   await deslizar(p,'coca cola 1lt 12ud',0.25);
   ok('Deslizar poquito no marca', (await fila(p,'coca cola 1lt 12ud')).s==='no'&&!(await p.isVisible('#cgConf.open')));
   await deslizar(p,'coca cola 1lt 12ud');
-  ok('Deslizar desde el número: sale el cuadro grande "2.00 · coca cola 1lt 12ud"', await p.isVisible('#cgConf.open')&&(await p.textContent('#cgConf b'))==='2.00'&&(await p.textContent('#cgConf span'))==='coca cola 1lt 12ud');
-  await p.screenshot({path:SHOTS+'/hc2b-cuadro.png'});
-  await p.waitForTimeout(1200);
-  ok('El cuadro se cierra solo (menos de 1.2 s)', !(await p.isVisible('#cgConf.open')));
+  ok('Deslizar desde el número: no sale ningún cuadro', !(await p.isVisible('#cgConf.open')));
   let r=await fila(p,'coca cola 1lt 12ud');
   ok('Queda resaltado "Cargado · César"', r.s==='ok'&&/^Cargado · César/.test(r.sub),r);
   ok('No se abrió el cuadro de cantidad por empezar en el número', !(await p.isVisible('#cgM.open')));

@@ -4340,7 +4340,8 @@ function cgSabSet(id,k){const t=cgSabTodo();return new Set(((t[id]||{})[k])||[])
 function cgSabPoner(id,k,lista){const t=cgSabTodo();t[id]=t[id]||{};if(lista&&lista.length)t[id][k]=lista;else delete t[id][k];
   const vivas=new Set(cargas.map(c=>c&&c.id));Object.keys(t).forEach(x=>{if(!vivas.has(x)&&x!==(CG.tmp&&CG.tmp.id))delete t[x];});
   try{localStorage.setItem(CG_SAB_K,JSON.stringify(t));}catch(e){}}
-function cgRecienArr(){return CG.arrFin&&Date.now()-CG.arrFin<400;}
+// Justo después de deslizar una fila, el toque que suelta el dedo no debe abrir nada en ESA fila
+function cgRecienArr(i){return CG.arrFin&&CG.arrFila===i&&Date.now()-CG.arrFin<400;}
 function cgConf(q,nombre){
   let el=document.getElementById('cgConf');
   if(!el){el=document.createElement('div');el.id='cgConf';el.className='cg-conf';
@@ -4360,12 +4361,11 @@ function cgResaltar(i){
   else if(o.s==='bad'||o.s==='mov')q=o.meta;
   else{toast('Ya está marcado. Para quitarlo, tocá el círculo');return;}
   try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}
-  cgMarcar(r.k,q,r.nombre,o.mk?o.mk.nota:'');
-  cgConf(q,r.nombre);
+  cgMarcar(r.k,q,r.nombre,o.mk?o.mk.nota:'');   // 13/12/2026: sin cuadro grande (César prefiere sin él)
 }
 // El círculo solo quita (y limpia los sabores resaltados)
 function cgCirculo(i){
-  if(cgRecienArr())return;
+  if(cgRecienArr(i))return;
   const c=cgActual(),r=CG.filas[i];if(!c||!r)return;
   if(cgSoloVer(c)){cgNum(i);return;}
   const sm=cgSabSet(c.id,r.k);
@@ -4412,7 +4412,7 @@ function cgGestos(hoja){
   const fin=(e,cancel)=>{
     if(!g||(e&&e.pointerId!==g.id))return;
     const era=g.on,dx=e?e.clientX-g.x:0,ok=!cancel&&era&&dx>g.w*.4,i=g.i,chip=g.chip,j=chip?+chip.dataset.j:-1;
-    if(era){CG.arrFin=Date.now();}
+    if(era){CG.arrFin=Date.now();CG.arrFila=i;}
     if(ok){if(chip)chip.style.setProperty('--p','100%');else if(g.mark)g.mark.style.backgroundSize='100% 100%';}
     const gg=g;g=null;CG.arr=false;
     setTimeout(()=>{gg.f.classList.remove('arr');
@@ -4552,7 +4552,7 @@ function cgRender(hoja){
     const sab=sl.length?`<span class="cg-sab">${sl.map((x,j)=>`<i class="${x.ss?'ss':''}${!todo&&sm.has(x.key)?' hl':''}" data-j="${j}"><span>${esc(x.t)}</span><em></em><b>${vcQ(x.q)}</b></i>`).join('')}</span>`:'';
     const st2=cgSubTxt(r,ver);
     cuerpo+=`<div data-i="${i}" class="cg-f st-${st}${gap?' gap':''}${CG.recien.has(r.k)?' nuevo':''}${o.need<=0.0001&&!o.mk?' cero':''}">
-      <button class="cg-q" onclick="event.stopPropagation();if(!cgRecienArr())cgNum(${i})" aria-label="Cantidad"><span class="cg-qn">${cgQ(o.need)}</span></button>
+      <button class="cg-q" onclick="event.stopPropagation();if(!cgRecienArr(${i}))cgNum(${i})" aria-label="Cantidad"><span class="cg-qn">${cgQ(o.need)}</span></button>
       <span class="cg-tx"><span class="cg-n"><mark>${esc(r.nombre)}</mark></span>${sab}${st2?`<span class="cg-sub">${st2}</span>`:''}</span>
       <button class="cg-tk" onclick="cgCirculo(${i})" aria-label="Quitar marca"><span class="cg-ck">${st==='ok'?ICO_CG_OK:st==='pa'?'<i>–</i>':st==='bad'?'<i>!</i>':st==='mov'?`<i>${o.meta>o.carro?'↑':'↓'}</i>`:''}</span></button></div>`;
   });
@@ -6908,7 +6908,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-13.2';
+const VERSION='2026-12-13.3';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

@@ -54,15 +54,13 @@ const nota=(nro,cliente,det)=>({nro,fecha:hoy,hora:'08:00',cliente,codigo_client
   await p.screenshot({path:SHOTS+'/hr2-sabores.png'});
   const c2=await fila(PEP).locator('.cg-sab i').nth(2).boundingBox();
   await dedo(c2.x+6,c2.y+c2.height/2,c2.x+c2.width+10);
-  ok('El último sabor: el producto se marca y sale el cuadro "2.00 pepsi 1 1/4lt 12ud"', await est(PEP)==='ok'&&await p.isVisible('#cgConf.open')&&(await p.textContent('#cgConf b'))==='2.00');
+  ok('El último sabor: el producto se marca (sin cuadro)', await est(PEP)==='ok'&&!(await p.isVisible('#cgConf.open')));
   await p.screenshot({path:SHOTS+'/hr3-cuadro.png'});
-  await p.waitForTimeout(1100);
-  ok('El cuadro se cierra solo', !(await p.isVisible('#cgConf.open')));
   ok('Falta de arriba bajó 2', parseFloat(f0.replace(/[^\d.]/g,''))-parseFloat((await falta()).replace(/[^\d.]/g,''))===2,[f0,await falta()]);
   // Fila completa con el dedo, empezando en el nombre
   const n1=await fila('coca cola 1lt 12ud').locator('.cg-n mark').boundingBox();
   await dedo(n1.x+4,n1.y+n1.height/2,n1.x+n1.width+40);
-  ok('Dedo sobre el nombre de coca 1lt: se marca y sale el cuadro', await est('coca cola 1lt 12ud')==='ok'&&await p.isVisible('#cgConf.open'));
+  ok('Dedo sobre el nombre de coca 1lt: se marca', await est('coca cola 1lt 12ud')==='ok');
   await p.touchscreen.tap(200,700);await p.waitForTimeout(250);
   // Empezando en el número
   const q1=await fila('coca retornable 1x8').locator('.cg-q').boundingBox();

@@ -158,7 +158,7 @@ Prueba: `prueba-volver-hoy.js` (usa page.clock para pasar la medianoche).
 Pedido por César (cargaba de más por tocar sin leer). Se marca **deslizando a la derecha** en cualquier parte de la
 fila (número o nombre): resaltador durazno (#F6D3BC) detrás del nombre, el cuadrito de la cantidad se pinta, letras
 oscuras (#6E3418). Un toque ya no marca. El **círculo solo quita** la marca. Al marcar sale un **cuadro grande**
-(cantidad + producto) que se cierra solo en 0.9 s (13/12, v2026-12-13.2; antes era hasta tocar). Sabores: cada etiqueta se resalta aparte (solo
+(cantidad + producto); César lo quitó el 13/12 (v2026-12-13.3): ya no sale ningún cuadro. Sabores: cada etiqueta se resalta aparte (solo
 ayuda visual, guardada en el teléfono: localStorage `cc_cg_sab`); la cantidad del producto no cambia; si los sabores no
 suman lo de Monica, lo que falta sale como "sin sabor"; al resaltar todas, el producto se marca. "Falta" baja solo
 cuando el producto queda marcado. Cantidad del sabor separada con puntitos. Funciones: cgGestos, cgResaltar,

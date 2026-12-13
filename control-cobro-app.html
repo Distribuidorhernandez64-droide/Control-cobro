@@ -681,7 +681,7 @@
   @keyframes cgResalta{from{background-size:0 100%}to{background-size:100% 100%}}
   .cg-conf{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.84);opacity:0;transition:opacity .12s;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .cg-conf.open{opacity:1}
-  .cg-cbox{min-width:240px;max-width:82vw;text-align:center;background:#fff;border:1px solid #ece9e2;border-radius:22px;padding:24px 26px 16px;box-shadow:0 10px 30px rgba(20,25,35,.12)}
+  .cg-cbox{min-width:240px;max-width:82vw;text-align:center;background:#fff;border:1px solid #ece9e2;border-radius:22px;padding:24px 26px 22px;box-shadow:0 10px 30px rgba(20,25,35,.12)}
   .cg-cbox b{display:block;font-size:60px;font-weight:900;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-1px}
   .cg-cbox span{display:block;margin-top:8px;font-size:18px;font-weight:800;color:var(--ink);line-height:1.3;word-break:break-word}
   .cg-cbox em{display:block;margin-top:14px;font-style:normal;font-size:12px;font-weight:700;color:var(--mut)}
@@ -4344,10 +4344,14 @@ function cgRecienArr(){return CG.arrFin&&Date.now()-CG.arrFin<400;}
 function cgConf(q,nombre){
   let el=document.getElementById('cgConf');
   if(!el){el=document.createElement('div');el.id='cgConf';el.className='cg-conf';
-    el.addEventListener('click',()=>{el.classList.remove('open');setTimeout(()=>{if(!el.classList.contains('open'))el.style.display='none';},130);});document.body.appendChild(el);}
-  el.innerHTML=`<div class="cg-cbox"><b>${cgQ(q)}</b><span>${esc(nombre)}</span><em>Tocá para seguir</em></div>`;
+    el.addEventListener('click',()=>cgConfCerrar());document.body.appendChild(el);}
+  // 13/12/2026: se cierra solo (0.9 s); un toque lo cierra antes
+  el.innerHTML=`<div class="cg-cbox"><b>${cgQ(q)}</b><span>${esc(nombre)}</span></div>`;
   el.style.display='flex';requestAnimationFrame(()=>el.classList.add('open'));
+  clearTimeout(CG.tConf);CG.tConf=setTimeout(cgConfCerrar,900);
 }
+function cgConfCerrar(){const el=document.getElementById('cgConf');if(!el)return;clearTimeout(CG.tConf);el.classList.remove('open');
+  setTimeout(()=>{if(!el.classList.contains('open'))el.style.display='none';},130);}
 // Marcar desde el deslizamiento (lo mismo que antes hacía el toque en el círculo)
 function cgResaltar(i){
   const c=cgActual(),r=CG.filas[i];if(!c||!r||cgSoloVer(c))return;
@@ -6904,7 +6908,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-13.1';
+const VERSION='2026-12-13.2';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

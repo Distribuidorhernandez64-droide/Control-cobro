@@ -1114,7 +1114,8 @@ let sesion=null; // {nombre, rol}
 function esMaestro(){return !modoLectura && sesion && sesion.rol==='maestro';}
 // 09/12/2026: el usuario regular (tienda) también puede marcar "Dinero recibido"
 // 12/12/2026: el usuario regular (tienda) ya NO puede recibir dinero; solo el maestro
-function puedeRecibir(){return !modoLectura && sesion && sesion.rol==='maestro';}
+// 16/12/2026: el usuario regular (tienda) vuelve a poder recibir dinero, solo como Brenda
+function puedeRecibir(){return !modoLectura && sesion && (sesion.rol==='maestro'||sesion.rol==='anotador');}
 // 10/12/2026: en un día anterior (solo lectura) el maestro puede recibir una ruta que quedó en la calle.
 // Solo eso: marca ese viaje como recibido en el registro de ESE día; no toca nada más.
 let _fechaVista=null;
@@ -2079,7 +2080,7 @@ function cerrarModalRecibe(){document.getElementById('modalRecibe').classList.re
 async function confirmarRecibido(vid,quien){
   // 09/12/2026: el usuario regular solo recibe como Brenda; el maestro solo como Lesli o César
   if(puedeRecibirViejo()){if(!['Brenda','Lesli','César'].includes(quien))return;return recibirDiaVisto(vid,quien);}
-  if(!esMaestro()){cerrarModalRecibe();toast('Sólo el maestro puede recibir dinero',true);return;}
+  if(!esMaestro())quien='Brenda';   // el usuario regular solo recibe como Brenda
   else if(quien!=='Lesli'&&quien!=='César')return;
   const v0=viajes.find(x=>x.id===vid);
   if(!v0){cerrarModalRecibe();toast('No encontré esa ruta. Tocá 🔄 y probá de nuevo',true);return;}
@@ -6660,7 +6661,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-13.4';
+const VERSION='2026-12-16.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

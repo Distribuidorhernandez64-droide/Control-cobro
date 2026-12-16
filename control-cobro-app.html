@@ -941,6 +941,46 @@
   .rp-ai{width:50px;height:50px;border-radius:16px;background:var(--ac,#f1f0ec);display:flex;align-items:center;justify-content:center;margin-bottom:auto}
   .rp-app b{display:block;margin-top:16px;font-size:15.5px;font-weight:900;letter-spacing:-.2px;line-height:1.2}
   .rp-app small{display:block;margin-top:3px;font-size:12px;font-weight:700;color:var(--mut);line-height:1.3}
+  /* Recuentos ⚙️ (16/12/2026) */
+  .toast{z-index:600}   /* que se vea también encima de los reportes */
+  body:has(#rqPdfB) .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  .hic-n{display:none;position:absolute;top:0;right:-1px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:900;font-style:normal;line-height:16px;text-align:center;box-sizing:border-box}
+  .hic-n.ver{display:block}
+  .rp-app{position:relative}.rp-app .hic-n{top:14px;right:14px;min-width:22px;height:22px;border-radius:11px;font-size:12.5px;line-height:22px}
+  #rqPanel .rq-ct{min-width:0}#rqPanel .al-cab h2{overflow-wrap:anywhere}
+  .rq-t{display:flex;align-items:center;gap:8px;margin-top:10px;padding:14px 8px 14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);cursor:pointer}
+  .rq-t.cam{border-color:#f3d2cc}.rq-t.lee,.rq-hi.lee{opacity:.5}
+  .rq-tx{flex:1;min-width:0}.rq-tx b{display:block;font-size:16px;font-weight:900;letter-spacing:-.2px}
+  .rq-tx span{display:block;font-size:12.5px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+  .rq-tx em{display:inline-block;margin-top:7px;padding:3px 10px;border-radius:9px;background:#fbe9e4;color:var(--bad);font-style:normal;font-size:12px;font-weight:900}
+  .rq-x{min-width:44px;height:44px;border:none;border-radius:13px;background:none;color:var(--mut);font-family:inherit;font-size:22px;font-weight:700;cursor:pointer;flex-shrink:0}
+  .rq-x.arm{background:var(--bad);color:#fff;font-size:13px;font-weight:900;padding:0 12px}
+  .rq-nuevo{width:100%;margin-top:12px;height:54px;border-radius:18px;border:1.5px dashed #d5d2c9;background:none;font-family:inherit;font-size:15px;font-weight:900;color:var(--ink);cursor:pointer}
+  .rq-vac{padding:20px 8px;text-align:center;font-size:13.5px;font-weight:700;color:var(--mut)}
+  .rq-chips{display:flex;gap:7px;overflow-x:auto;padding:8px 14px;margin:0 -14px;scrollbar-width:none}.rq-chips::-webkit-scrollbar{display:none}
+  .rq-chips .kx-chip{flex-shrink:0;height:36px}.rq-chips small{font-size:11.5px;font-weight:700;opacity:.65;margin-left:3px}.rq-chips .nv:not(.on){border-style:dashed;border-color:var(--bad);color:var(--bad)}
+  .rq-av{margin:4px 0 8px;font-size:13px;font-weight:800;color:var(--bad)}
+  .rq-tabs{margin:4px 0 10px}
+  .rq-h{margin:16px 2px 6px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;color:#5b6472}.rq-h.mas{color:var(--green)}.rq-h.menos{color:var(--bad)}
+  .rq-fs{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+  .rq-fs hr{border:none;border-top:2px solid #cfcbc0;margin:2px 0}
+  .rq-f{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f3f1ec;font-variant-numeric:tabular-nums}.rq-f:last-child{border-bottom:none}
+  .rq-f>b{width:50px;text-align:right;font-size:15px;font-weight:900;flex-shrink:0}.mas .rq-f>b{color:var(--green)}.menos .rq-f>b{color:var(--bad)}
+  .rq-f>span{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.rq-f>em{font-style:normal;font-size:13px;font-weight:800;line-height:1.55}
+  .rq-f small{display:block;font-size:12.5px;font-weight:700;color:#6f7683}.rq-f small i{font-style:normal;font-weight:900;margin-left:4px}.rq-f small.ds{color:var(--warn)}
+  .rq-sub{padding:10px 0 4px;font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
+  .rq-n{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px;font-size:13px;font-weight:700;line-height:1.5}
+  .rq-n p{margin:8px 0}.rq-n b{display:block;font-size:12px;font-weight:900;color:#5b6472}.rq-n i{display:block;font-style:normal;color:var(--mut);font-size:12px}
+  .rq-ant{margin-top:18px;padding-top:12px;border-top:1.5px dashed #d5d2c9}.rq-antt{font-size:13px;font-weight:900}
+  .rq-tot{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px;font-variant-numeric:tabular-nums}
+  .rq-tot div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px;font-weight:800}.rq-tot b{font-weight:900;white-space:nowrap}.rq-tot .s{color:#6f7683}
+  .rq-tot .v{border-top:1px solid var(--line);margin-top:4px;padding-top:10px;font-size:15px;font-weight:900}
+  .rq-borra{display:block;margin:22px auto 4px;height:40px;padding:0 18px;border:none;border-radius:12px;background:none;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--mut);cursor:pointer}.rq-borra.arm{background:var(--bad);color:#fff}
+  .rq-pie{flex-shrink:0;padding:8px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.rq-pie .pv-btn{margin-top:0}.rq-pie .pv-btn:disabled{opacity:.6}
+  .rq-pie .rp-est{margin:0 0 6px;min-height:0}.rq-pie .rp-est:empty{display:none}
+  .rq-hi{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+  .rq-hi span{flex:1;min-width:0}.rq-hi b{display:block;font-size:14.5px;font-weight:900}.rq-hi small{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+  .rq-hi em{font-style:normal;font-size:12px;font-weight:800;color:#5b6472;text-align:right;line-height:1.4;font-variant-numeric:tabular-nums}
   .rp-sec{padding-top:6px}.rp-sec .rp-card{margin-top:4px}
   /* ===== Márgenes (30/11/2026) ===== */
   .mg-q{position:relative;margin:12px 0 12px}
@@ -1072,7 +1112,7 @@
   <div class="htop"><h1 class="hcab"><span class="htit">Control de Cobro<span id="syncDot" class="dot ok" title="guardado"></span></span><span class="hicos">
     <button id="btnActualizar" class="hic" onclick="actualizarYa()" title="Actualizar" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="#1c2433" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button>
     <span class="hic solo-maestro" title="Ver otro día"><svg viewBox="0 0 24 24" fill="none" stroke="#1c2433" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="fechaHist" max="" onchange="verDia(this.value)" aria-label="Ver otro día"></span>
-    <button class="hic solo-maestro" onclick="rpAbrir()" aria-label="Reportes" title="Reportes"><svg viewBox="0 0 24 24" fill="none" stroke="#1c2433" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <button id="btnRep" class="hic solo-maestro" onclick="rpAbrir()" aria-label="Reportes" title="Reportes"><svg viewBox="0 0 24 24" fill="none" stroke="#1c2433" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><i class="hic-n" id="rqBadge"></i></button>
     <button id="btnAL" class="al-chip" onclick="alAbrir()" aria-label="Cambios"><i></i>Cambios<b id="alN"></b></button></span></h1><div style="display:flex;gap:7px;align-items:center">
     <button id="btnPE" class="pebell" onclick="peAbrir()" aria-label="Por entregar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15 6 8.5Z" stroke="#1c2433" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0" stroke="#1c2433" stroke-width="2" stroke-linecap="round"/></svg><span class="pebd" id="peBadge"></span></button>
     <button class="rep solo-maestro" style="display:flex;align-items:center;gap:6px" onclick="abrirAuditoria()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6 18V10M12 18V5M18 18v-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>Reporte</button>
@@ -5304,13 +5344,14 @@ function _rbkTope(){
   const ab=id=>{const e=document.getElementById(id);return e&&e.classList.contains('open')?e:null;};
   const kx=ab('kxPanel');if(kx){const o=document.getElementById('kxOv');if(o&&o.classList.contains('open'))return null;return {el:kx,ir:kxCerrar};}
   const mg=ab('mgPanel');if(mg)return {el:mg,ir:()=>{if(mgEnFicha())mgVolver();else mgCerrar();},solo:mgEnFicha()};
+  const rq=ab('rqPanel');if(rq)return {el:rq,ir:rqAtras,solo:RQ.vista!=='lista'};
   const rp=ab('rpPanel');if(rp&&rpEnSub())return {el:rp,ir:()=>rpIr(null),solo:true};
   return null;
 }
 document.addEventListener('touchstart',e=>{
   _rbk=null;if(e.touches.length!==1)return;
   const t=_rbkTope();if(!t)return;
-  if(e.target.closest('input,textarea,select,.kx-sw.abierto,.kx-tabs,.mg-op'))return;
+  if(e.target.closest('input,textarea,select,.kx-sw.abierto,.kx-tabs,.mg-op,.rq-chips'))return;
   _rbk=Object.assign(t,{x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,on:false,muerto:false});
 },{passive:true});
 document.addEventListener('touchmove',e=>{
@@ -5352,6 +5393,7 @@ function rpAbrir(){
         <button class="rp-app rp-mg" style="--ac:#d3efdf" onclick="mgAbrir()"><span class="rp-ai">${ICO_MG}</span><b>Márgenes</b><small>Costo, venta y margen</small></button>
         <button class="rp-app rp-ven" style="--ac:#dde9fb" onclick="rpIr('ventas')"><span class="rp-ai">${ICO_RP_VEN}</span><b>Ventas del día</b><small>Todos · notas y tickets</small></button>
         <button class="rp-app rp-map" style="--ac:#e9e2fb" onclick="rpIr('mapa')"><span class="rp-ai">${ICO_RP_MAP}</span><b>Por vendedor</b><small>Mapeo · fechas · PDF</small></button>
+        <button class="rp-app rp-rq" style="--ac:#fce4e8" onclick="rqAbrir()"><i class="hic-n" id="rqTileN"></i><span class="rp-ai">${ICO_RQ}</span><b>Recuentos</b><small>Carga · cambios · PDF</small></button>
       </div>
       <div class="rp-sec" id="rpSec" hidden><button class="mg-back" onclick="rpIr(null)">‹ Reportes</button>
       <div class="rp-card" data-k="ventas"><div class="rp-t">Ventas del día</div><div class="rp-s">Todos los vendedores · notas y tickets</div>
@@ -5365,6 +5407,7 @@ function rpAbrir(){
       </div>
       <div class="rp-est" id="rpEst"></div>
     </div>`;
+  rqMarca();
   rpCargarVendedores();
 }
 function rpEnSub(){const s=document.getElementById('rpSec');return !!(s&&!s.hidden);}
@@ -5505,6 +5548,406 @@ function monRepPdf(r){
   doc.setLineWidth(.7); doc.line(68, y - 9, 597, y - 9);
   T("Total documentos", 46, y + 0.5, {s:7}); T(String(r.documentos), 135, y + 0.5, {s:7.2}); T("Total", 229, y + 0.5, {s:7}); T(Q(r.total), 320, y + 0.5, {s:7.4, r:1});
   return doc;
+}
+
+// ===== Recuentos de carga ⚙️ (16/12/2026) — solo el maestro =====
+// Los MISMOS recuentos de Facturación rápida (un cuadro por vendedor + fecha "desde"): lo que se guarda aquí sale en
+// la PC y al revés. La PC lee Monica y contesta (monica_recuentos_cobros.py); aquí se arma la pantalla y el PDF.
+// Pedidos: reportes_pedidos con tipo mg_ficha (solo César lo puede pedir y leer) y datos {rc: acción, …}.
+// Alarma: la PC revisa los cuadros abiertos cada 30 s y deja el resultado en puente (id 'recuentos').
+const RCM=(()=>{
+const CONS_EXCLUIR=CS_EXCLUIR,CONS_ORDEN=CS_ORDEN,consJuntar=csJuntar,consN=csN,r2=csR2,fmt2=csF2;
+const PRES_TOK='(?:\\d+(?:\\.\\d+)?|½|\\d+×½) (?:fardos?|docenas?|medios fardos|medias docenas|fdo|doc|ud)';
+const PRES_RE=new RegExp('^'+PRES_TOK+'(?: \\+ '+PRES_TOK+')*$');
+const quitarPres=s=>String(s||'').split(/\s+·\s+/).map(x=>x.trim()).filter(x=>x&&!PRES_RE.test(x.toLowerCase())).join(' · ');
+const consNombre=s=>csNombre(quitarPres(s));
+const MON={rcEmpresa:'DISTRIBUIDORA HERNANDEZ'};
+// --- Copiado tal cual de Facturacion Monica.html (rcArmar, rcDiff, PDF). Si cambia allá, cambiarlo aquí. ---
+const RC_EXCLUIR = [/huevo/];   // además de CONS_EXCLUIR, en los Recuentos no van los huevos (7/11/2026)
+const rcEsCaja = l => String(l.descripcion||"").trimStart().startsWith("-") && ![...CONS_EXCLUIR, ...RC_EXCLUIR].some(rx=>rx.test(consN(l.descripcion)));
+const rcAlfa = (a,b)=> a.k.localeCompare(b.k, "es");
+const rcOrden = (a,b)=> a.rank - b.rank || rcAlfa(a,b);
+const rcBon = x => /bonificacion/.test(x.k);
+function rcRango(x){ const i = CONS_ORDEN.findIndex(([,f])=>f(x.k)); x.rank = i < 0 ? 99 : i; x.grupo = i < 0 ? 3 : CONS_ORDEN[i][0]; return x; }
+const rcQ = q => Number.isInteger(r2(q)) ? String(r2(q)) : fmt2(r2(q));   // 4 · 0.50
+function rcArmar(docs){
+  const m = new Map();
+  for (const n of docs) for (const l of n.lineas){
+    if (!rcEsCaja(l)) continue;
+    let x = m.get(l.codigo); if (!x){ x = rcRango({codigo:l.codigo, nombre:consNombre(l.descripcion), k:consN(l.descripcion), cantidad:0, monto:0, desc:0, coms:new Map(), lista:[], dsc:new Map()}); m.set(l.codigo, x); }
+    const q = +l.cantidad||0, ds = +l.descuento||0, c = consNombre(l.comentario||"");   // sin guiones al inicio
+    x.cantidad += q; x.monto += q * (+l.precio||0); x.desc += ds;
+    if (c){ x.coms.set(c, (x.coms.get(c)||0) + q); x.lista.push([c, q]); }   // lista: cada comentario tal cual, uno por renglón (como Monica)
+    if (ds > 0.004 && q){ const u = r2(ds / q), d = x.dsc.get(u) || {q:0, total:0}; d.q += q; d.total += ds; x.dsc.set(u, d); }   // descuento por caja
+  }
+  const todos = [...m.values()].filter(x=>r2(x.cantidad));
+  todos.forEach(x=>{ x.cantidad = r2(x.cantidad); x.monto = r2(x.monto); x.desc = r2(x.desc); x.coms.forEach((q,c)=>x.coms.set(c, r2(q))); x.dsc.forEach(d=>{ d.q = r2(d.q); d.total = r2(d.total); }); });
+  return {principal: consJuntar(todos.filter(x=>!rcBon(x)).sort(rcOrden)), bonif: todos.filter(rcBon).sort(rcAlfa),
+          monto: r2(todos.reduce((s,x)=>s+x.monto, 0)), desc: r2(todos.reduce((s,x)=>s+x.desc, 0)), productos: todos.length};
+}
+// Texto del descuento: "4 cajas × Q2.00 c/u"
+const rcDescTxt = x => [...x.dsc].map(([u,d])=>`${rcQ(d.q)} ${d.q===1?"caja":"cajas"} × Q${fmt2(u)} c/u`).join("  +  ");
+// Diferencia entre dos recuentos por producto (total) y, debajo, por comentario
+function rcDiff(antDocs, actDocs){
+  const A = new Map(), B = new Map(); const a = rcArmar(antDocs), b = rcArmar(actDocs);
+  [...a.principal, ...a.bonif].forEach(x=>A.set(x.codigo, x)); [...b.principal, ...b.bonif].forEach(x=>B.set(x.codigo, x));
+  const mas = [], menos = [], sabor = [];
+  for (const cod of new Set([...A.keys(), ...B.keys()])){
+    const x = A.get(cod), y = B.get(cod), base = y || x, dt = r2((y ? y.cantidad : 0) - (x ? x.cantidad : 0)), coms = new Map();
+    for (const c of new Set([...(x ? x.coms.keys() : []), ...(y ? y.coms.keys() : [])])){ const dq = r2((y && y.coms.get(c) || 0) - (x && x.coms.get(c) || 0)); if (dq) coms.set(c, dq); }
+    if (!dt && !coms.size) continue;
+    const it = {codigo:cod, nombre:base.nombre, k:base.k, rank:base.rank, grupo:base.grupo, cantidad:Math.abs(dt), coms};
+    (dt > 0 ? mas : dt < 0 ? menos : sabor).push(it);
+  }
+  const forma = t => ({principal: consJuntar(t.filter(x=>!rcBon(x)).sort(rcOrden)), bonif: t.filter(rcBon).sort(rcAlfa), vacio: !t.length});
+  const firma = n => JSON.stringify(n.lineas.filter(rcEsCaja).map(l=>[l.codigo, r2(+l.cantidad), consNombre(l.comentario||"")]).sort());
+  const cajas = n => n.lineas.filter(rcEsCaja).length;
+  const pa = new Map(antDocs.map(n=>[String(n.nro), n])), pb = new Map(actDocs.map(n=>[String(n.nro), n]));
+  return {mas: forma(mas), menos: forma(menos), sabor: forma(sabor),
+    nuevas: actDocs.filter(n=>!pa.has(String(n.nro))).map(n=>({...n, cajas: cajas(n)})),
+    modif: actDocs.filter(n=>pa.has(String(n.nro)) && firma(pa.get(String(n.nro))) !== firma(n)),
+    fuera: antDocs.filter(n=>!pb.has(String(n.nro)))};
+}
+const rcFecha = s => s ? `${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}` : "";
+const rcHora = f => String(f||"").slice(11,16);
+const rcFechas = r => r.hasta && r.hasta !== r.desde ? `${rcFecha(r.desde)} al ${rcFecha(r.hasta)}` : rcFecha(r.desde);
+const RC_MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+// Nombre corto: "Rec. 3 edwin estrellita 25 al 26 oct.pdf" · "Rec. 3 cambios edwin estrellita 26 oct.pdf"
+const rcArchivo = (r, tipo) => { const dm = s=>`${+s.slice(8,10)} ${RC_MES[+s.slice(5,7)-1]}`;
+  const fe = r.hasta === r.desde ? dm(r.desde) : r.desde.slice(0,7) === r.hasta.slice(0,7) ? `${+r.desde.slice(8,10)} al ${dm(r.hasta)}` : `${dm(r.desde)} al ${dm(r.hasta)}`;
+  const nom = String(r.vendedor||"vendedor").replace(/[\\/:*?"<>|()]/g, " ").replace(/\s+/g, " ").trim();
+  return `Rec. ${r.n} ${tipo === "cambios" ? "cambios " : ""}${nom} ${fe}.pdf`; };
+function rcUnaHoja(hacer){ let doc = hacer(11.1);
+  for (const lh of [10.6, 10.2, 9.8, 9.6]){ if (doc.getNumberOfPages() === 1) break; const d2 = hacer(lh); if (d2.getNumberOfPages() < doc.getNumberOfPages()) doc = d2; }
+  return doc; }
+function rcPdfBase(titulo, a, sub, LH){
+  const cm = v => v * 72 / 2.54;
+  const doc = new jspdf.jsPDF({unit:"pt", format:"letter"}); const W = 612, H = 792, L = cm(4.5), R = W - cm(5.5), TOP = cm(1), BOT = H - cm(6.5);
+  const P = {doc, L, R, TOP, BOT, W, y: 0, LH: LH || 11.1, QX: L + 32, NX: L + 40, MX: R};
+  P.T = (s, x, y, o={}) => { doc.setFont("helvetica", o.b ? "bold" : o.i ? "italic" : "normal"); doc.setFontSize(o.s || 9.5); const c = o.c || [22,22,22]; doc.setTextColor(c[0],c[1],c[2]); doc.text(String(s), x, y, o.r ? {align:"right"} : undefined); };
+  P.corta = (s, w, size) => { doc.setFont("helvetica","normal"); doc.setFontSize(size || 9.5); let t = String(s); while (t.length > 3 && doc.getTextWidth(t) > w) t = t.slice(0,-1); return t === String(s) ? t : t.trimEnd() + "…"; };
+  P.gris = [110,110,110];
+  const ruta = `Ruta: ${a.vendedor}`, cuando = `${rcFecha(a.fecha.slice(0,10))}  ${rcHora(a.fecha)}`;
+  P.cab = primera => { P.y = TOP + 10;
+    P.T(MON.rcEmpresa || "DISTRIBUIDORA HERNANDEZ", L, P.y, {b:1, s:8.6, c:[70,70,70]}); P.T(cuando, R, P.y, {s:8.5, c:P.gris, r:1});
+    P.y += primera ? 16 : 13;
+    P.T(primera ? titulo : titulo + "  (continuación)", L, P.y, {b:1, s: primera ? 13 : 10}); P.T(ruta, R, P.y, {b:1, s: primera ? 10.5 : 9, r:1});
+    if (primera && sub) for (const [iz, de] of (Array.isArray(sub) ? sub : [[sub, ""]])){ P.y += 11.5; P.T(iz, L, P.y, {s:8, c:P.gris}); if (de) P.T(de, R, P.y, {b:1, s:8.4, c:[40,40,40], r:1}); }
+    P.y += 7; doc.setDrawColor(40); doc.setLineWidth(.9); doc.line(L, P.y, R, P.y); P.y += 12; if (P.colHead) P.colHead(); };
+  P.nueva = h => { if (P.y + h > BOT){ doc.addPage(); P.cab(false); } };
+  P.sep = () => { doc.setDrawColor(150); doc.setLineWidth(.4); doc.line(L, P.y - 8.2, R, P.y - 8.2); P.y += 2.5; };
+  P.titulo = (t, sub) => { P.nueva(P.LH * 2 + 10); P.y += sub ? 3 : 6; P.T(t, L, P.y, {b:1, s: sub ? 7.6 : 8.6, c: sub ? P.gris : [22,22,22]}); P.y += 3.5;
+    doc.setDrawColor(sub ? 205 : 60); doc.setLineWidth(sub ? .4 : .7); doc.line(L, P.y, R, P.y); P.y += 9.5; };
+  P.sublinea = (txt, der, c) => { doc.setFont("helvetica","normal"); doc.setFontSize(8.6); const dw = der ? doc.getTextWidth(der) + 10 : 0;
+    P.T(P.corta(txt, R - P.NX - 12 - dw, 8.6), P.NX + 12, P.y - 1, {s:8.6, c: c || [85,85,85]}); if (der) P.T(der, R, P.y - 1, {s:8.6, c: c || [85,85,85], r:1}); P.y += P.LH - 1.2; };
+  P.pie = pref => { const np = doc.getNumberOfPages();
+    if (np > 1) for (let i=1;i<=np;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(7.4); doc.setTextColor(120); doc.text(`${pref}  ·  Página ${i} de ${np}`, W/2, BOT + 16, {align:"center"}); } };
+  return P;
+}
+const rcVentaTotal = docs => r2(docs.reduce((s,n)=>s + (+n.total||0), 0));   // total de las notas (como el Total General de Monica)
+function rcPdfCompleto(a){ return rcUnaHoja(lh=>rcPdfCompleto1(a, lh)); }
+function rcPdfCompleto1(a, lhBase){
+  const t = rcArmar(a.docs);
+  // los totales también arriba: así salen aunque solo se imprima la primera hoja
+  const P = rcPdfBase(`Recuento ${a.n}`, a, [[`Notas del ${rcFechas(a)}  ·  ${a.docs.length} ${a.docs.length===1?"nota":"notas"}`, `Venta total de la ruta: Q${fmt2(rcVentaTotal(a.docs))}`],
+    ["", `Estos productos: Q${fmt2(t.monto)}` + (t.desc ? `  -  desc. ${fmt2(t.desc)}  =  Q${fmt2(r2(t.monto - t.desc))}` : "")]], lhBase);
+  const {doc, L, R, QX, NX, MX, LH} = P;
+  P.colHead = () => { P.T("CANT.", QX, P.y, {b:1, s:6.8, c:P.gris, r:1}); P.T("PRODUCTO", NX, P.y, {b:1, s:6.8, c:P.gris}); P.T("MONTO", MX, P.y, {b:1, s:6.8, c:P.gris, r:1});
+    P.y += 4; doc.setDrawColor(200); doc.setLineWidth(.4); doc.line(L, P.y, R, P.y); P.y += 10; };
+  P.cab(true);
+  if (!t.productos){ P.T("No hay productos con guiones en estas notas.", L, P.y, {i:1, s:9.5, c:P.gris}); P.pie(`Recuento ${a.n} · ${a.vendedor}`); return doc; }
+  const fila = x => { P.nueva(LH * (1 + x.lista.length + (x.desc ? 1 : 0)));
+    P.T(rcQ(x.cantidad), QX, P.y, {b:1, s:9.5, r:1}); P.T(P.corta(x.nombre, MX - 60 - NX), NX, P.y); P.T(fmt2(x.monto), MX, P.y, {s:9, r:1}); P.y += LH;
+    x.lista.forEach(([c,q])=>P.sublinea(`${c}   Cantidad = ${fmt2(q)}`));
+    if (x.desc) P.sublinea(`Descuento: ${rcDescTxt(x)}`, "-" + fmt2(x.desc), [150,90,20]); };
+  let g = null;
+  for (const x of t.principal){ if (g !== null && x.grupo !== g) P.sep(); g = x.grupo; fila(x); }
+  if (t.bonif.length){ P.titulo("BONIFICACIONES", true); t.bonif.forEach(fila); }
+  P.nueva(LH * (t.desc ? 6 : 4) + 8); P.y += 2; doc.setDrawColor(40); doc.setLineWidth(.8); doc.line(L, P.y - 8, R, P.y - 8); P.y += 3;
+  P.T(`Total de estos productos  ·  ${t.productos}`, NX, P.y, {b:1, s:9.5}); P.T(fmt2(t.monto), MX, P.y, {b:1, s:9.5, r:1});
+  if (t.desc){ P.y += LH; P.T("Descuentos", NX, P.y, {s:9, c:[80,80,80]}); P.T("-" + fmt2(t.desc), MX, P.y, {s:9, c:[80,80,80], r:1});
+    P.y += LH + 1; P.T("Neto", NX, P.y, {b:1, s:10}); P.T(fmt2(r2(t.monto - t.desc)), MX, P.y, {b:1, s:10, r:1}); }
+  P.y += LH + 4; doc.setDrawColor(200); doc.setLineWidth(.4); doc.line(NX, P.y - 9, R, P.y - 9);
+  P.T(`Venta total de la ruta  ·  ${a.docs.length} ${a.docs.length===1?"nota":"notas"}`, NX, P.y, {b:1, s:10}); P.T("Q" + fmt2(rcVentaTotal(a.docs)), MX, P.y, {b:1, s:10, r:1});
+  P.pie(`Recuento ${a.n} · ${a.vendedor}`);
+  return doc;
+}
+// Pasos anteriores: [{de, a, dp}] del más reciente al primero (antes = recuentos guardados antes del "anterior", del primero en adelante)
+function rcPasos(antes, an){ const ch = [...(antes || []), an], out = [];
+  for (let i = ch.length - 1; i > 0; i--) out.push({de: ch[i-1], a: ch[i], dp: rcDiff(ch[i-1].docs, ch[i].docs)});
+  return out; }
+function rcPdfCambios(a, an, antes){ return rcUnaHoja(lh=>rcPdfCambios1(a, an, antes, lh)); }
+function rcPdfCambios1(a, an, antes, lhBase){
+  const df = rcDiff(an.docs, a.docs);
+  const P = rcPdfBase(`Cambios  ·  Recuento ${a.n}`, a, `Contra el Recuento ${an.n} de las ${rcHora(an.fecha)}  ·  notas del ${rcFechas(a)}`, lhBase);
+  const {doc, L, R, QX, NX, LH} = P;
+  P.cab(true);
+  const sg = q => (q > 0 ? "+" : "-") + fmt2(Math.abs(q));
+  const bloque = (f, signo) => { let g = null;
+    const fila = x => { P.nueva(LH * (1 + x.coms.size)); P.T(signo === "" ? "=" : signo + rcQ(x.cantidad), QX, P.y, {b:1, s:10, r:1}); P.T(P.corta(x.nombre, R - NX), NX, P.y, {s:9.5}); P.y += LH;
+      x.coms.forEach((q,c)=>P.sublinea(`${c}   Cantidad = ${sg(q)}`)); };
+    for (const x of f.principal){ if (g !== null && x.grupo !== g) P.sep(); g = x.grupo; fila(x); }
+    if (f.bonif.length){ P.titulo("Bonificaciones", true); f.bonif.forEach(fila); } };
+  if (df.mas.vacio && df.menos.vacio && df.sabor.vacio){ P.T("No hay cambios en los productos con guiones.", L, P.y, {i:1, s:9.5, c:P.gris}); P.y += LH; }
+  const pasos = rcPasos(antes, an); const nv = pasos.length ? "NUEVO  ·  " : "";
+  if (!df.mas.vacio){ P.titulo(nv + "AGREGAR AL CARRO"); bloque(df.mas, "+"); }
+  if (!df.menos.vacio){ P.y += 4; P.titulo(nv + "BAJAR DEL CARRO"); bloque(df.menos, "-"); }
+  if (!df.sabor.vacio){ P.y += 4; P.titulo(nv + "MISMO TOTAL, CAMBIÓ EL SABOR"); bloque(df.sabor, ""); }
+  // el cambio del recuento anterior, para tener a la vista lo de antes y lo nuevo
+  for (const {de, a: hasta, dp} of pasos){
+    P.nueva(LH * 4); P.y += 10; doc.setDrawColor(40); doc.setLineWidth(.4); doc.setLineDashPattern([3, 2], 0); doc.line(L, P.y - 9, R, P.y - 9); doc.setLineDashPattern([], 0);
+    P.T(`ANTES  ·  Recuento ${de.n} a ${hasta.n} (${rcHora(hasta.fecha)})`, L, P.y + 2, {b:1, s:8.6, c:[60,60,60]}); P.y += 12;
+    if (dp.mas.vacio && dp.menos.vacio && dp.sabor.vacio){ P.y += 8; P.T("Sin cambios en los productos con guiones.", L, P.y, {i:1, s:9, c:P.gris}); P.y += LH; }
+    if (!dp.mas.vacio){ P.titulo("Se agregó", true); bloque(dp.mas, "+"); }
+    if (!dp.menos.vacio){ P.titulo("Se bajó", true); bloque(dp.menos, "-"); }
+    if (!dp.sabor.vacio){ P.titulo("Mismo total, cambió el sabor", true); bloque(dp.sabor, ""); } }
+  const notas = (tit, ns, extra, nota) => { if (!ns.length) return;
+    const txt = ns.map(n=>`${n.nro} ${consNombre(n.cliente)}${extra && !n.cajas ? " (sin cajas)" : ""}`).join("  ·  ") + (nota ? "  —  " + nota : "");
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.4); const lin = doc.splitTextToSize(txt, R - L - 4);
+    P.nueva(12 + lin.length * 10); P.T(`${tit} (${ns.length})`, L, P.y, {b:1, s:8, c:[60,60,60]}); P.y += 10.5;
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.4); doc.setTextColor(40); doc.text(lin, L, P.y); P.y += lin.length * 10 + 4; };
+  if (df.nuevas.length || df.modif.length || df.fuera.length){ P.y += 4; P.titulo(`NOTAS  ·  Recuento ${an.n} a ${a.n}`, true);
+    notas("Nuevas", df.nuevas, true); notas("Modificadas", df.modif); notas("Ya no están", df.fuera, false, "anuladas o pasadas a otro vendedor o fecha"); }
+  P.pie(`Cambios Recuento ${a.n} · ${a.vendedor}`);
+  return doc;
+}
+// --- fin de lo copiado ---
+return {MON,rcQ,rcArmar,rcDescTxt,rcDiff,rcFecha,rcHora,rcFechas,rcArchivo,rcVentaTotal,rcPasos,rcPdfCompleto,rcPdfCambios,consNombre};
+})();
+const RQ={abierto:false,vista:'lista',tabs:null,est:{},at:'',rc:null,tab:'cambios',hist:null,ocupado:false,pide:0,ven:''};
+try{RQ.vistos=JSON.parse(localStorage.getItem('rqVistos')||'{}');}catch(e){RQ.vistos={};}
+const ICO_RQ=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1c2433" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16"/><path d="M8.5 12.5l2 2 4-4M8.5 17.5h7"/></svg>`;
+const rqK=t=>t.vendedor_id+'|'+t.desde;
+// ---- Pedirle algo a la PC ----
+async function rqPedir(datos){
+  const ins=await sb.from('reportes_pedidos').insert({pedido_por:sesion?sesion.nombre:'?',tipo:'mg_ficha',datos}).select('id').single();
+  if(ins.error||!ins.data)throw new Error('Sin conexión. Revisá internet');
+  const id=ins.data.id,fin=Date.now()+45000;
+  while(Date.now()<fin){
+    await new Promise(r=>setTimeout(r,1200));
+    const r=await sb.from('reportes_pedidos').select('estado,resultado,error').eq('id',id).maybeSingle();
+    if(!r.data)continue;
+    const viejo=(r.data.estado==='listo'&&!(r.data.resultado&&r.data.resultado.rc))||(r.data.estado==='error'&&/Falta el código del producto/.test(r.data.error||''));
+    if(viejo)throw new Error('Falta reiniciar Facturación rápida en la PC');
+    if(r.data.estado==='listo'){if(r.data.resultado.empresa)RCM.MON.rcEmpresa=r.data.resultado.empresa;return r.data.resultado;}
+    if(r.data.estado==='error')throw new Error(r.data.error||'La PC no pudo leer el recuento');
+  }
+  // El celular se rinde: si la PC todavía no lo tomó, que ya no lo haga después
+  try{await sb.from('reportes_pedidos').update({estado:'error',error:'El celular dejó de esperar'}).eq('id',id).eq('estado','pedido');}catch(e){}
+  throw new Error('La PC no respondió. Revisá que esté encendida con Facturación abierta');
+}
+// ---- Alarma ----
+function rqPonerEstado(tabs,at){
+  if(at&&RQ.at&&at<RQ.at)return;
+  RQ.at=at||RQ.at;RQ.tabs=tabs||[];RQ.est={};const nuevos=[],vis={};
+  for(const t of RQ.tabs){const k=rqK(t);RQ.est[k]=t;
+    if(t.cambio){if(RQ.vistos[k]!==t.hash&&!(RQ.abierto&&RQ.vista==='rec'&&RQ.rc&&!RQ.rc.historico&&rqK(RQ.rc.meta)===k))nuevos.push(t.vendedor);vis[k]=t.hash;}else if(t.error&&RQ.vistos[k])vis[k]=RQ.vistos[k];}
+  RQ.vistos=vis;try{localStorage.setItem('rqVistos',JSON.stringify(vis));}catch(e){}
+  rqMarca();
+  if(nuevos.length){toast('Recuentos: cambios de '+nuevos.join(', '));clearTimeout(_toastT);_toastT=setTimeout(()=>document.getElementById('toast').className='toast',5000);}
+  if(!RQ.abierto)return;
+  if(RQ.vista==='lista')rqRender(true);
+  else if(RQ.vista==='rec'&&RQ.rc&&!RQ.rc.historico&&!RQ.ocupado){
+    const rc=RQ.rc,e=RQ.est[rqK(rc.meta)];if(!e||!e.hash||e.hash===rc.hash)return;
+    if(rc.i==='b'||rc.i===rc.regs.length-1)rqVer(rc.meta.vendedor_id,rc.meta.desde,rc.meta.hasta,true);
+    else if(rc.cambio!==e.cambio){rc.cambio=e.cambio;rqRender(true);}
+  }
+}
+async function rqCargar(){
+  try{if(!esMaestro())return;}catch(e){return;}
+  try{const r=await sb.from('puente').select('info').eq('id','recuentos').maybeSingle();
+    if(r.data&&r.data.info&&Array.isArray(r.data.info.tableros))rqPonerEstado(r.data.info.tableros,r.data.info.at);}catch(e){}
+}
+const rqCon=()=>(RQ.tabs||[]).filter(t=>t.cambio||t.error).length;
+function rqMarca(){
+  const n=rqCon();
+  [['rqBadge',document.getElementById('rqBadge')],['rqTileN',document.getElementById('rqTileN')]].forEach(([,b])=>{if(b){b.textContent=n?String(n):'';b.classList.toggle('ver',!!n);}});
+  const g=document.getElementById('btnRep');if(g)g.setAttribute('aria-label',n?'Reportes · '+n+' recuentos con cambios':'Reportes');
+}
+// ---- Pantalla ----
+function rqAbrir(){
+  if(!esMaestro())return;
+  let p=document.getElementById('rqPanel');if(!p){p=document.createElement('div');p.id='rqPanel';}
+  document.body.appendChild(p);p.className='al-ov open';document.body.classList.add('pe-bloqueo');
+  RQ.abierto=true;RQ.vista='lista';RQ.rc=null;RQ.pide++;rqRender();rqRefrescar();
+}
+function rqCerrar(){RQ.abierto=false;RQ.pide++;RQ.rc=null;const p=document.getElementById('rqPanel');if(p){p.className='al-ov';p.innerHTML='';}
+  const rp=document.getElementById('rpPanel');if(!(rp&&rp.classList.contains('open'))&&!(PE&&PE.abierto))document.body.classList.remove('pe-bloqueo');}
+function rqAtras(){if(RQ.vista==='lista'){rqCerrar();return;}
+  const h=RQ.vista==='rec'&&RQ.rc&&RQ.rc.historico&&RQ.hist;
+  RQ.pide++;RQ.rc=null;RQ.vista=h?'hist':'lista';rqRender();}
+function rqEst(t,mal){const e=document.getElementById('rqEst');if(e){e.textContent=t||'';e.classList.toggle('mal',!!mal);}}
+// Lista al día: le pregunta a la PC cómo están los cuadros ahora
+async function rqRefrescar(){
+  const n=RQ.pide;if(!RQ.tabs)rqEst('Leyendo Monica…');
+  try{const r=await rqPedir({rc:'tableros'});rqPonerEstado(r.tableros,r.at);if(n===RQ.pide)rqEst('');}
+  catch(e){if(n===RQ.pide&&RQ.vista==='lista')rqEst(e.message,true);}
+}
+function rqCab(tit,sub,extra){return `<div class="al-cab"><div class="rq-ct"><h2>${esc(tit)}</h2><div class="al-sub">${sub}</div></div><div class="pe-tbtns">${extra||''}
+  <button class="pe-cerrar" onclick="${RQ.vista==='lista'?'rqCerrar':'rqAtras'}()" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#1c2433" stroke-width="2.4" stroke-linecap="round"/></svg></button></div></div>`;}
+function rqRender(queda){
+  const p=document.getElementById('rqPanel');if(!p||!RQ.abierto)return;
+  const l=p.querySelector('.al-lista'),top=queda&&l?l.scrollTop:0,est=document.getElementById('rqEst'),et=queda&&est?[est.textContent,est.classList.contains('mal')]:null;
+  p.innerHTML=RQ.vista==='nuevo'?rqHNuevo():RQ.vista==='hist'?rqHHist():RQ.vista==='rec'&&RQ.rc?rqHRec():rqHLista();
+  const l2=p.querySelector('.al-lista');if(l2)l2.scrollTop=top;if(et)rqEst(et[0],et[1]);
+  const on=p.querySelector('.rq-chips .on');if(on)on.parentNode.scrollLeft=on.offsetLeft-60;
+}
+const rqNotas=n=>n+(n===1?' nota':' notas');
+function rqHLista(){
+  const ts=RQ.tabs||[];
+  return rqCab('Recuentos de carga','Los mismos de Facturación rápida',`<button class="pe-cerrar" onclick="rqHist()" aria-label="Historial de recuentos">${ICO_HIST}</button>`)+
+  `<div class="al-lista">${ts.map(t=>`<div class="rq-t${t.cambio?' cam':''}" data-k="${esc(rqK(t))}" role="button" tabindex="0" onclick="rqVer(${+t.vendedor_id},'${esc(t.desde)}','${esc(t.hasta)}')">
+      <div class="rq-tx"><b>${esc(t.vendedor)}</b><span>${RCM.rcFechas(t)} · ${rqNotas(t.notas)}</span><span>Recuento ${t.n} · ${RCM.rcHora(t.fecha)}</span>${t.error?'<em>No se pudo revisar</em>':t.cambio?'<em>Hay cambios</em>':''}</div>
+      <button class="rq-x" onclick="event.stopPropagation();rqCerrarCuadro(this,${+t.vendedor_id},'${esc(t.desde)}','${esc(t.hasta)}')" aria-label="Cerrar este recuento">×</button></div>`).join('')}
+    ${RQ.tabs&&!ts.length?'<div class="rq-vac">No hay recuentos abiertos.</div>':''}
+    <button class="rq-nuevo" onclick="rqNuevo()">+ Nuevo recuento</button>
+    <div class="rp-est" id="rqEst"></div></div>`;
+}
+function rqHNuevo(){
+  const h=rpHoy(),vs=RP.vens||[];
+  return rqCab('Nuevo recuento','Un vendedor · rango de fechas')+`<div class="al-lista"><div class="rp-card">
+    <label class="rp-l">Vendedor<select id="rqVen"><option value="">${vs.length?'Escoger…':'Cargando vendedores…'}</option>${vs.map(v=>`<option value="${v.id}">${esc(v.nombre)}</option>`).join('')}</select></label>
+    <div class="rp-2"><label class="rp-l">Desde<input type="date" id="rqDe" value="${h}"></label><label class="rp-l">Hasta<input type="date" id="rqA" value="${h}"></label></div>
+    <button class="pv-btn" id="rqBtn" onclick="rqVerNuevo()">Ver recuento</button></div><div class="rp-est" id="rqEst"></div></div>`;
+}
+async function rqNuevo(){
+  RQ.vista='nuevo';RQ.rc=null;RQ.pide++;rqRender();
+  if(RP.vens&&RP.vens.length)return;
+  await rpCargarVendedores();const s=document.getElementById('rqVen');
+  if(s){if(RP.vens&&RP.vens.length)s.innerHTML='<option value="">Escoger…</option>'+RP.vens.map(v=>`<option value="${v.id}">${esc(v.nombre)}</option>`).join('');else rqEst('La PC no respondió. Revisá que esté encendida con Facturación abierta',true);}
+}
+function rqVerNuevo(){
+  const v=document.getElementById('rqVen').value,de=document.getElementById('rqDe').value,a=document.getElementById('rqA').value;
+  if(!v){rqEst('Escogé el vendedor',true);return;}if(!de||!a){rqEst('Escogé las fechas',true);return;}
+  rqVer(+v,de<=a?de:a,de<=a?a:de);
+}
+// Lee Monica y lo compara con el último recuento guardado (no guarda nada)
+async function rqVer(vid,desde,hasta,callado){
+  if(RQ.ocupado)return;
+  const n=callado?RQ.pide:++RQ.pide,bt=document.getElementById('rqBtn');
+  if(!callado){rqEst('Leyendo Monica…');if(bt)bt.disabled=true;document.querySelectorAll('#rqPanel .rq-t').forEach(x=>x.classList.toggle('lee',x.dataset.k===vid+'|'+desde));}
+  try{
+    const r=await rqPedir({rc:'vista',vendedor:vid,desde,hasta});
+    if(n!==RQ.pide||!RQ.abierto||RQ.ocupado)return;
+    if(r.cambio&&!(r.docs||[]).length){const t=`${r.vendedor.nombre} no tiene notas de entrega en esas fechas`;if(callado)toast(t,true);else rqEst(t,true);return;}
+    const antes=RQ.rc,tab=RQ.tab;
+    RQ.rc={regs:r.registros,docs:r.docs,i:r.cambio?'b':r.registros.length-1,hash:r.hash,cambio:r.cambio,at:r.at,
+      meta:{vendedor_id:r.vendedor.id,vendedor:r.vendedor.nombre,desde:r.desde,hasta:r.hasta}};
+    RQ.vista='rec';RQ.tab=callado&&antes?tab:'cambios';rqRender(!!callado);
+  }catch(e){if(n!==RQ.pide||callado)return;rqEst(e.message,true);}
+  finally{if(bt)bt.disabled=false;document.querySelectorAll('#rqPanel .rq-t.lee').forEach(x=>x.classList.remove('lee'));}
+}
+// El recuento que se está viendo, el anterior y los de antes
+function rqAct(){const rc=RQ.rc,R=rc.regs,b=rc.i==='b',u=R[R.length-1];
+  return {b,a:b?Object.assign({n:u?u.n+1:1,fecha:rc.at,docs:rc.docs},rc.meta):R[rc.i],an:b?u||null:rc.i>0?R[rc.i-1]:null,antes:R.slice(0,Math.max(0,(b?R.length:rc.i)-1))};}
+function rqIr(i){const rc=RQ.rc;if(!rc)return;
+  if(i==='b'&&!rc.docs){rqVer(rc.meta.vendedor_id,rc.meta.desde,rc.meta.hasta);return;}
+  rc.i=i;rqRender();}
+function rqTab(t){RQ.tab=t;rqRender();}
+function rqFilas(f,cls,signo){
+  const sg=x=>(x>0?'+':'−')+csF2(Math.abs(x)),fila=x=>`<div class="rq-f"><b>${signo===''?'=':signo+RCM.rcQ(x.cantidad)}</b><span>${esc(x.nombre)}${[...x.coms].map(([c,v])=>`<small>${esc(c)} <i>${sg(v)}</i></small>`).join('')}</span></div>`;
+  let g=null;
+  return `<div class="rq-fs ${cls}">`+f.principal.map(x=>{const s=g!==null&&g!==x.grupo;g=x.grupo;return (s?'<hr>':'')+fila(x);}).join('')+(f.bonif.length?'<div class="rq-sub">Bonificaciones</div>'+f.bonif.map(fila).join(''):'')+'</div>';
+}
+function rqHCambios(a,an,antes){
+  const df=RCM.rcDiff(an.docs,a.docs),ps=RCM.rcPasos(antes,an),nv=ps.length?'Nuevo · ':'';let c='';
+  const lst=(ns,ex)=>ns.map(n=>`${n.nro} ${esc(RCM.consNombre(n.cliente))}${ex&&!n.cajas?' (sin cajas)':''}`).join('  ·  ');
+  if(df.mas.vacio&&df.menos.vacio&&df.sabor.vacio)c+='<div class="rq-vac">No hay cambios en los productos con guiones.</div>';
+  if(!df.mas.vacio)c+=`<div class="rq-h mas">${nv}Agregar al carro</div>`+rqFilas(df.mas,'mas','+');
+  if(!df.menos.vacio)c+=`<div class="rq-h menos">${nv}Bajar del carro</div>`+rqFilas(df.menos,'menos','−');
+  if(!df.sabor.vacio)c+=`<div class="rq-h">${nv}Mismo total, cambió el sabor</div>`+rqFilas(df.sabor,'','');
+  if(df.nuevas.length||df.modif.length||df.fuera.length)c+='<div class="rq-h">Notas</div><div class="rq-n">'
+    +(df.nuevas.length?`<p><b>Nuevas (${df.nuevas.length})</b>${lst(df.nuevas,true)}</p>`:'')+(df.modif.length?`<p><b>Modificadas (${df.modif.length})</b>${lst(df.modif)}</p>`:'')
+    +(df.fuera.length?`<p><b>Ya no están (${df.fuera.length})</b>${lst(df.fuera)}<i>Anuladas o pasadas a otro vendedor o fecha</i></p>`:'')+'</div>';
+  for(const {de,a:h,dp} of ps)c+=`<div class="rq-ant"><div class="rq-antt">Antes · Recuento ${de.n} → ${h.n} (${RCM.rcHora(h.fecha)})</div>`
+    +(dp.mas.vacio&&dp.menos.vacio&&dp.sabor.vacio?'<div class="rq-sub">Sin cambios en productos con guiones</div>':'')
+    +(dp.mas.vacio?'':'<div class="rq-sub">Se agregó</div>'+rqFilas(dp.mas,'mas','+'))+(dp.menos.vacio?'':'<div class="rq-sub">Se bajó</div>'+rqFilas(dp.menos,'menos','−'))
+    +(dp.sabor.vacio?'':'<div class="rq-sub">Mismo total, cambió el sabor</div>'+rqFilas(dp.sabor,'',''))+'</div>';
+  return c;
+}
+function rqHCompleto(a){
+  const t=RCM.rcArmar(a.docs);let g=null;
+  const fila=x=>`<div class="rq-f"><b>${RCM.rcQ(x.cantidad)}</b><span>${esc(x.nombre)}${x.lista.map(([c,v])=>`<small>${esc(c)} <i>${csF2(v)}</i></small>`).join('')}${x.desc?`<small class="ds">Descuento: ${esc(RCM.rcDescTxt(x))} <i>−${csF2(x.desc)}</i></small>`:''}</span><em>${csF2(x.monto)}</em></div>`;
+  return (t.productos?'<div class="rq-fs">'+t.principal.map(x=>{const s=g!==null&&g!==x.grupo;g=x.grupo;return (s?'<hr>':'')+fila(x);}).join('')+(t.bonif.length?'<div class="rq-sub">Bonificaciones</div>'+t.bonif.map(fila).join(''):'')+'</div>':'<div class="rq-vac">No hay productos con guiones en estas notas.</div>')
+   +`<div class="rq-tot"><div><span>Total de estos productos · ${t.productos}</span><b>${csF2(t.monto)}</b></div>${t.desc?`<div class="s"><span>Descuentos</span><b>−${csF2(t.desc)}</b></div><div><span>Neto</span><b>${csF2(csR2(t.monto-t.desc))}</b></div>`:''}
+     <div class="v"><span>Venta total de la ruta · ${rqNotas(a.docs.length)}</span><b>Q${csF2(RCM.rcVentaTotal(a.docs))}</b></div></div>`;
+}
+function rqHRec(){
+  const rc=RQ.rc,{b,a,an,antes}=rqAct(),u=rc.regs[rc.regs.length-1],tab=an?RQ.tab:'completo';
+  const chips=rc.regs.map((r,i)=>`<button class="kx-chip${rc.i===i?' on':''}" onclick="rqIr(${i})">Recuento ${r.n} <small>${RCM.rcHora(r.fecha)}</small></button>`).join('')
+    +(rc.regs.length&&(b||(rc.cambio&&!rc.historico))?`<button class="kx-chip nv${b?' on':''}" onclick="rqIr('b')">Recuento ${u.n+1} <small>${b?'sin guardar':'hay cambios'}</small></button>`:'');
+  return rqCab(a.vendedor,`${RCM.rcFechas(a)} · ${rqNotas(a.docs.length)}${rc.historico&&a.cerrado?' · cerrado':''}`)+
+  `<div class="al-lista rq-rec">${rc.regs.length?`<div class="rq-chips">${chips}</div>`:''}
+    ${b&&an?`<div class="rq-av">Hay cambios desde el Recuento ${an.n} (${RCM.rcHora(an.fecha)})</div>`:''}
+    ${an?`<div class="vc-tabs rq-tabs"><button class="${tab==='cambios'?'on':''}" onclick="rqTab('cambios')">Cambios</button><button class="${tab==='completo'?'on':''}" onclick="rqTab('completo')">Completo</button></div>`:''}
+    <div id="rqCuerpo">${tab==='cambios'?rqHCambios(a,an,antes):rqHCompleto(a)}</div>
+    ${!b&&!rc.historico&&rc.i===rc.regs.length-1?`<button class="rq-borra" onclick="rqBorrar(this)">Borrar Recuento ${a.n}</button>`:''}</div>
+  <div class="rq-pie"><div class="rp-est" id="rqEst"></div><button class="pv-btn" id="rqPdfB" onclick="rqPdf('${tab}')">${b?`PDF y guardar Recuento ${a.n}`:'PDF'}</button></div>`;
+}
+// ---- Cerrar y borrar (dos toques) ----
+function rqArma(b,txt){if(b.classList.contains('arm')){b.classList.remove('arm');return true;}
+  const v=b.textContent;b.classList.add('arm');b.textContent=txt;setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=v;}},3000);return false;}
+async function rqCerrarCuadro(b,vendedor,desde,hasta){
+  if(RQ.ocupado||!rqArma(b,'¿Cerrar?'))return;RQ.ocupado=true;b.disabled=true;
+  try{const r=await rqPedir({rc:'cerrar',vendedor,desde,hasta});
+    RQ.ocupado=false;rqPonerEstado((RQ.tabs||[]).filter(t=>rqK(t)!==vendedor+'|'+desde),r.at);toast('Recuento cerrado. Queda en el Historial');}
+  catch(e){RQ.ocupado=false;rqRender(true);rqEst(e.message,true);}
+}
+async function rqBorrar(b){
+  const rc=RQ.rc;if(!rc||RQ.ocupado||!rqArma(b,'¿Borrar?'))return;RQ.ocupado=true;b.disabled=true;rqEst('Borrando…');
+  const m=rc.meta,solo=rc.regs.length===1;
+  try{const r=await rqPedir({rc:'borrar',id:rc.regs[rc.i].id});RQ.ocupado=false;toast('Recuento borrado');
+    if(solo){RQ.rc=null;RQ.vista='lista';rqPonerEstado((RQ.tabs||[]).filter(t=>rqK(t)!==rqK(m)),r.at);}
+    else{RQ.at=r.at;rqVer(m.vendedor_id,m.desde,m.hasta);}}
+  catch(e){RQ.ocupado=false;b.disabled=false;rqEst(e.message,true);}
+}
+// ---- Historial ----
+async function rqHist(){
+  RQ.vista='hist';RQ.rc=null;const n=++RQ.pide;RQ.hist=null;rqRender();
+  try{const r=await rqPedir({rc:'historial'});if(n!==RQ.pide)return;RQ.hist=r.lista;rqRender();}catch(e){if(n===RQ.pide)rqEst(e.message,true);}
+}
+function rqHHist(){
+  const l=RQ.hist;
+  return rqCab('Historial de recuentos','Los últimos 60 días')+`<div class="al-lista">${(l||[]).map(h=>`<button class="rq-hi" onclick="rqVerViejo(this,'${esc(h.id)}')"><span><b>${esc(h.vendedor)}</b><small>Recuento ${h.n} · notas del ${RCM.rcFechas(h)} · ${rqNotas(h.notas)}</small></span><em>${RCM.rcFecha(h.fecha.slice(0,10)).slice(0,5)}<br>${RCM.rcHora(h.fecha)}</em></button>`).join('')}
+    <div class="rp-est" id="rqEst">${l?(l.length?'':'Todavía no hay recuentos'):'Cargando…'}</div></div>`;
+}
+async function rqVerViejo(b,id){
+  const n=++RQ.pide;b.classList.add('lee');rqEst('');
+  try{const r=await rqPedir({rc:'ver',id});if(n!==RQ.pide)return;
+    const i=r.registros.findIndex(x=>x.id===r.id),a=r.registros[i];
+    RQ.rc={regs:r.registros,docs:null,i,historico:true,meta:{vendedor_id:a.vendedor_id,vendedor:a.vendedor,desde:a.desde,hasta:a.hasta}};RQ.vista='rec';RQ.tab='cambios';rqRender();}
+  catch(e){if(n!==RQ.pide)return;b.classList.remove('lee');toast(e.message,true);}
+}
+// ---- PDF: si es la vista sin guardar, primero se guarda (la PC vuelve a leer Monica) y el PDF sale de lo guardado ----
+function rqEntregar(doc,n){
+  doc.setProperties({title:n.replace(/\.pdf$/,'')});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new File([doc.output('blob')],n,{type:'application/pdf'}));a.download=n;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},60000);
+}
+async function rqCopiaPc(a,an,antes){
+  const ds=[[RCM.rcArchivo(a,'completo'),RCM.rcPdfCompleto(a)]];if(an)ds.push([RCM.rcArchivo(a,'cambios'),RCM.rcPdfCambios(a,an,antes)]);
+  try{await Promise.all(ds.map(([nombre,d])=>{d.setProperties({title:nombre.replace(/\.pdf$/,'')});return rqPedir({rc:'pdf',nombre,b64:d.output('datauristring').split(',').pop()});}));}
+  catch(e){toast('El recuento quedó guardado, pero la copia del PDF no llegó a la PC',true);}
+}
+async function rqPdf(tipo){
+  if(RQ.ocupado||!RQ.rc)return;RQ.ocupado=true;
+  const bt=document.getElementById('rqPdfB'),tx=bt?bt.textContent:'';if(bt){bt.disabled=true;bt.textContent='Preparando…';}
+  try{
+    try{await csCargarPdf();}catch(e){throw new Error('No se pudo cargar el PDF. Revisá internet');}
+    if(RQ.rc.i==='b'){
+      rqEst('Guardando el recuento…');const m=RQ.rc.meta,p=RQ.pide,r=await rqPedir({rc:'guardar',vendedor:m.vendedor_id,desde:m.desde,hasta:m.hasta});
+      const u=r.registros[r.registros.length-1],rc={regs:r.registros,docs:null,i:r.registros.length-1,hash:r.hash,cambio:false,at:r.at,meta:{vendedor_id:u.vendedor_id,vendedor:u.vendedor,desde:u.desde,hasta:u.hasta}};
+      const fila={vendedor_id:u.vendedor_id,vendedor:u.vendedor,desde:u.desde,hasta:u.hasta,n:u.n,fecha:u.fecha,notas:u.docs.length,id:u.id,cambio:false,hash:r.hash};
+      rqPonerEstado([fila,...(RQ.tabs||[]).filter(t=>rqK(t)!==rqK(fila))],r.at);
+      toast(r.nuevo?`Recuento ${u.n} guardado`:`Sin cambios desde el Recuento ${u.n}`);
+      const R=rc.regs,an=R.length>1?R[R.length-2]:null,antes=R.slice(0,Math.max(0,R.length-2));
+      if(r.nuevo)rqCopiaPc(u,an,antes);
+      if(tipo==='cambios'&&!an)tipo='completo';
+      if(p===RQ.pide&&RQ.abierto){RQ.rc=rc;rqRender(true);rqEst('');}
+      rqEntregar(tipo==='cambios'?RCM.rcPdfCambios(u,an,antes):RCM.rcPdfCompleto(u),RCM.rcArchivo(u,tipo));
+    }else{const {a,an,antes}=rqAct();rqEntregar(tipo==='cambios'&&an?RCM.rcPdfCambios(a,an,antes):RCM.rcPdfCompleto(a),RCM.rcArchivo(a,tipo));}
+  }catch(e){rqEst(e.message||'No se pudo',true);}
+  finally{RQ.ocupado=false;if(bt&&bt.isConnected){bt.disabled=false;bt.textContent=tx;}}
 }
 
 function peRenderCampana(){
@@ -6661,7 +7104,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-16.1';
+const VERSION='2026-12-16.2';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});
@@ -6720,6 +7163,10 @@ async function iniciar(){
   alCargar();
   setInterval(()=>{if(document.visibilityState==='visible')alCargar();},30000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')alCargar();});
+  // Recuentos (solo maestro): alarma de cambios en los cuadros abiertos, cada 30 s con la app a la vista
+  rqCargar();
+  setInterval(()=>{if(document.visibilityState==='visible')rqCargar();},30000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rqCargar();});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')peCargar();});
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',ajustarBarraTeclado);

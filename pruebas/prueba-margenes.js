@@ -56,7 +56,7 @@ window.supabase={createClient:()=>({
   await p.waitForTimeout(800);await p.evaluate(()=>entrarListo({email:'cesar@cobros.local'},null));await p.waitForTimeout(600);
   await p.evaluate(()=>{try{localStorage.removeItem('kxCat');}catch(e){}});
   await p.evaluate(()=>rpAbrir());await p.waitForTimeout(300);
-  ok('Reportes en cuadritos: Kardex, Márgenes, Ventas del día y Mapeo por vendedor',await p.$$eval('#rpApps .rp-app b',x=>x.map(e=>e.textContent).join('|'))==='Kardex|Márgenes|Ventas del día|Por vendedor');
+  ok('Reportes en cuadritos: Kardex, Márgenes, Ventas del día, Mapeo por vendedor y Recuentos',await p.$$eval('#rpApps .rp-app b',x=>x.map(e=>e.textContent).join('|'))==='Kardex|Márgenes|Ventas del día|Por vendedor|Recuentos');
   ok('Los formularios de Ventas y Mapeo no se ven hasta tocar su cuadro',!(await p.isVisible('#rpBtnV'))&&!(await p.isVisible('#rpBtnM')));
   await p.screenshot({path:'/tmp/mg-0-reportes.png'});
   await p.click('.rp-ven');await p.waitForTimeout(200);

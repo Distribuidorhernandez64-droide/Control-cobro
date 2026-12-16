@@ -173,3 +173,16 @@ Se dejó la foto guardada en el viaje (v.rcs, vcGuardar, vcUnirRcs) porque de ah
 consolidado cambian las cajas, puntito rojo en el botón, aviso y un recuadro "Cambió después del consolidado (hora)"
 con la lista; "Entendido" guarda cómo está ahora y quita el aviso. `prueba-recuento-viaje.js` pasó a
 `prueba-consolidado-viaje.js`.
+
+## Recuentos en Reportes ⚙️ (16/12/2026, v2026-12-16.2)
+
+Los MISMOS recuentos de Facturación rápida (recuentos.json de la PC): cuadros por vendedor + fecha, + Nuevo recuento,
+Cambios / Completo, PDF (al sacarlo se guarda el recuento y la copia va a la carpeta Recuentos de la PC), cerrar,
+borrar el último, historial y alarma (número rojo en el ⚙️) cuando cambia Monica. Solo el maestro.
+- Pedidos: `reportes_pedidos` con tipo `mg_ficha` y `datos {rc: tableros|vista|guardar|ver|historial|cerrar|borrar|pdf}`.
+  Se usa ese tipo porque la base ya solo deja pedirlo y leerlo a César; no hizo falta SQL nuevo.
+- Alarma: la PC deja el estado en `puente` (id `recuentos`) cuando algo cambia; Cobros lo lee cada 30 s.
+- `RCM` = cuentas y PDF copiados tal cual de Facturacion Monica.html (rcArmar, rcDiff, rcPdf*). Los grupos y el orden
+  salen de CS_ORDEN / CS_JUNTOS / CS_EXCLUIR. Si cambia allá, cambiarlo aquí.
+- `prueba-recuentos.js` + `pc-recuentos.py`: corre el código real de la PC con un Monica de mentira.
+  `PC="/carpeta con los .py de la PC" node prueba-recuentos.js` (LENTA=1 prueba también la PC apagada).

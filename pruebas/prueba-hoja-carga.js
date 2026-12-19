@@ -14,7 +14,7 @@ const nota=(nro,cliente,det)=>({nro,fecha:hoy,hora:'08:00',cliente,codigo_client
   estado:'pendiente',anulada:false,regresada:false,pospuesta_hasta:null,monica_cambio:false});
 // Las 3 notas de la foto (el reparto entre notas es de prueba)
 const A=[L('1lt','----coca cola 1lt 12ud',1,72),L('12o','----coca-cola 12onz 24ud',1,90),L('mlt','----coca cola 1/2lt 24ud',1,85),L('3lt','----coca cola 3lt 1x4',1,80),
-  L('d6f','---deporade 625ml fresa 24ud',.5,110),L('pp1','---jugos pulpin 145ml melocoton 24ud',.5,60),L('te','---te frio del monte 450ml 24 ud',.5,100),L('az','azucar 1lb',2,5)];
+  L('d6f','---deporade 625ml fresa 24ud',.5,110),L('pp1','---jugos pulpin 145ml melocoton 24ud',.5,60),L('te','---te frio del monte 450ml 24 ud',.5,100),L('az','azucar 1lb',2,5),L('gal','galleta maria 1ud',3,2)];
 const B=[L('ret','----coca retornable 1x8',.5,60),L('12o','----coca-cola 12onz 24ud',1,90),L('pep','----pepsi 1/2lt 24ud',.5,85),L('3lt','----coca cola 3lt 1x4',1,80),
   L('d6u','---deporade 625ml uva 24ud',.5,110),L('rap','---raptor lata 473ml 24ud',1,140)];
 const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24ud',.5,85),L('25','----coca cola 2.5lt 6ud',1,95),L('d36','---deporade 360ml uva 24 ud',.5,90),
@@ -179,6 +179,13 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   await p.click('#csTxt');await p.waitForTimeout(300);
   const txt=await p.evaluate(()=>navigator.clipboard.readText());
   ok('Copiar texto sigue igual (consolidado)', txt.startsWith('*CONSOLIDADO DE CARGA*')&&txt.includes('1.50  coca cola 1/2lt 24ud'),txt.slice(0,120));
+  // 19/12/2026: al abrir la hoja sin haber pasado por el consolidado (o con "Solo cajas" apagado en otro), copiaba todo
+  for(const v of ['undefined','false']){
+    await p.evaluate(v=>{PE.consSolo=v==='false'?false:undefined;},v);
+    await p.evaluate(()=>navigator.clipboard.writeText(''));await p.click('#csTxt');await p.waitForTimeout(300);
+    const t2=await p.evaluate(()=>navigator.clipboard.readText());
+    ok(`Copiar texto desde la hoja = solo lo de la hoja (Solo cajas ${v})`, t2===txt&&!/galleta/.test(t2),t2);
+  }
   await p.evaluate(()=>peVerCerrar());await p.waitForTimeout(300);
   // Agregan una nota al viaje (desde el viaje): la carga la toma sola
   await p.evaluate(async()=>{const v=viajes.find(x=>x.rutero==='Milton');PE.sel=new Set([23911]);await peAsignar('Milton',v.id);});await p.waitForTimeout(800);

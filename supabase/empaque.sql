@@ -301,7 +301,7 @@ declare c jsonb; n jsonb; m jsonb; ahora timestamptz := clock_timestamp(); begin
   select coalesce(jsonb_agg(nro order by nro),'[]') into c from t;
   with t as (update empaque_notas set modif_tomada=ahora where modif_en is not null and modif_tomada is null and modif_en>now()-interval '2 minutes' returning nro,final,modif_por)
   select coalesce(jsonb_agg(jsonb_build_object('n',nro,'final',final,'por',modif_por) order by nro),'[]') into m from t;
-  return jsonb_build_object('ahora',ahora,'imprimir',c,'modificar',m,'notas',n); end $$;
+  return jsonb_build_object('ahora',ahora,'desde',ahora-interval '3 seconds','imprimir',c,'modificar',m,'notas',n); end $$;
 create or replace function public.emp_pc_modificada(p_nro bigint, p_error text default null) returns void language plpgsql security definer set search_path = public as $$
 begin perform emp_pc();
   update empaque_notas set modif_error=left(p_error,200),modif_hecha=case when p_error is null then clock_timestamp() end,upd=clock_timestamp() where nro=p_nro; end $$;

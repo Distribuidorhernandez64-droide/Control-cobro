@@ -145,7 +145,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-24.4';
+const VERSION='2026-12-24.5';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): aquí nunca llegan precios ni dinero.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -461,7 +461,9 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=
   dentro();});
 async function dentro(){D=nuevoD();S={v:'home',g:0,p:0,sel:[],bus:''};app.innerHTML='<div class="login"><h1>Empaque</h1><p>Cargando…</p></div>';await traer(true);if(D&&!D.yo&&sinRed)app.innerHTML='<div class="login"><h1>Empaque</h1><p>Sin conexión. Se intenta de nuevo solo.</p></div>';mandar();}
 let saliendo=false;async function salir(vencio){if(saliendo)return;saliendo=true;try{await sb.auth.signOut({scope:'local'});}catch(e){}if(!vencio){cola=[];guardaCola();}saliendo=false;login(vencio?'La sesión venció. Entrar de nuevo':'');}
-setInterval(()=>{if(!D||document.hidden||ocupado)return;if(cola.length)mandar();traer(!D.yo);},5000);
+// Plan gratis de Supabase: pregunta cada 15 s; cada 5 s solo si hay marcas por enviar o una nota modificándose o imprimiéndose
+let tic=0;const apuro=()=>cola.length||sinRed||cerradas().some(x=>{const p=paso(x);return !p.error&&(p.va||p.imp);});
+setInterval(()=>{if(!D||document.hidden||ocupado)return;tic++;if(cola.length)mandar();if(!D.yo||tic%3===0||apuro())traer(!D.yo);},5000);
 // Al volver a la app se lee todo de nuevo, para ver de una vez los pedidos nuevos
 let fuera=0;const volver=()=>{if(!D)return;const largo=Date.now()-fuera>15000;traer(largo).then(()=>{if(largo&&D&&!sinRed&&S.v==='home'&&!$('capa').innerHTML)toast('Actualizado');});version();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)fuera=Date.now();else volver();});addEventListener('pageshow',e=>{if(e.persisted)volver();});

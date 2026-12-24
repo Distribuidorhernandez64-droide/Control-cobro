@@ -3429,9 +3429,11 @@ function peAvisoPedido(v,p){
 
 // ---- Consolidado de carga de las notas escogidas ----
 // Mismas reglas que el Consolidado de Facturación rápida (monConsArmar): solo productos con guiones (se pueden ver
-// todos), nunca Laky/azúcar/Acticlor/cloro/Ilgua/detergente, grupo 1, grupo 2 y lo demás alfabético, cada nota de
+// todos), nunca Laky/azúcar/Acticlor/cloro/Ilgua/detergente/arroba de sal, grupo 1, grupo 2 y lo demás alfabético, cada nota de
 // sabor en su renglón y Bonificaciones aparte al final. Los productos vienen de Monica (los sube Facturación rápida).
-const CS_EXCLUIR=[/laky/,/azucar/,/acticlor/,/cloro/,/ilgua/,/detergente/];
+// 24/12/2026: tampoco la arroba de sal ("---sal x arroba (25lb)", SALARROBA). Las demás sales no llevan guiones.
+const CS_SAL=/^sal\b.*\barroba\b/;
+const CS_EXCLUIR=[/laky/,/azucar/,/acticlor/,/cloro/,/ilgua/,/detergente/,CS_SAL];
 // Productos que van JUNTOS (en la parte alfabética), en este orden, donde cae el primero de la lista que venga.
 // Igual que Facturación rápida (CONS_JUNTOS): 7/11/2026 Tiky jumbo con Orange jumbo; 16/11/2026 latas, La Granja, boopi/agua bolsa/iso max.
 const CS_JUNTOS=[
@@ -3956,7 +3958,7 @@ function cgDatos(c){
   principal.forEach(x=>meter(x,''));
   // Marcados que ya no están en Monica (los quitaron): siguen a la vista hasta que se arregle
   const ya=new Set([...principal,...bonif].map(x=>String(x.codigo||'')));
-  Object.entries(c.m||{}).forEach(([k,mk])=>{if(!ya.has(k)&&mk&&mk.q!=null)meter({codigo:k,nombre:mk.n||k,lista:[],grupo:9},'');});
+  Object.entries(c.m||{}).forEach(([k,mk])=>{if(!ya.has(k)&&mk&&mk.q!=null&&!CS_EXCLUIR.some(rx=>rx.test(csN(mk.n))))meter({codigo:k,nombre:mk.n||k,lista:[],grupo:9},'');});
   bonif.forEach(x=>meter(x,'bonif'));
   const vistas=filas.filter(r=>r.o.need>0.0001||r.o.mk);
   const marc=vistas.filter(r=>r.o.mk).length;
@@ -5559,7 +5561,7 @@ function monRepPdf(r){
 // Pedidos: reportes_pedidos con tipo mg_ficha (solo César lo puede pedir y leer) y datos {rc: acción, …}.
 // Alarma: la PC revisa los cuadros abiertos cada 30 s y deja el resultado en puente (id 'recuentos').
 const RCM=(()=>{
-const CONS_EXCLUIR=CS_EXCLUIR,CONS_ORDEN=CS_ORDEN,consJuntar=csJuntar,consN=csN,r2=csR2,fmt2=csF2;
+const CONS_EXCLUIR=CS_EXCLUIR.filter(rx=>rx!==CS_SAL),CONS_ORDEN=CS_ORDEN,consJuntar=csJuntar,consN=csN,r2=csR2,fmt2=csF2;
 const PRES_TOK='(?:\\d+(?:\\.\\d+)?|½|\\d+×½) (?:fardos?|docenas?|medios fardos|medias docenas|fdo|doc|ud)';
 const PRES_RE=new RegExp('^'+PRES_TOK+'(?: \\+ '+PRES_TOK+')*$');
 const quitarPres=s=>String(s||'').split(/\s+·\s+/).map(x=>x.trim()).filter(x=>x&&!PRES_RE.test(x.toLowerCase())).join(' · ');
@@ -7107,7 +7109,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-21.1';
+const VERSION='2026-12-24.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

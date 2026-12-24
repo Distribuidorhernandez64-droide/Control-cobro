@@ -14,7 +14,7 @@ const nota=(nro,cliente,det)=>({nro,fecha:hoy,hora:'08:00',cliente,codigo_client
   estado:'pendiente',anulada:false,regresada:false,pospuesta_hasta:null,monica_cambio:false});
 // Las 3 notas de la foto (el reparto entre notas es de prueba)
 const A=[L('1lt','----coca cola 1lt 12ud',1,72),L('12o','----coca-cola 12onz 24ud',1,90),L('mlt','----coca cola 1/2lt 24ud',1,85),L('3lt','----coca cola 3lt 1x4',1,80),
-  L('d6f','---deporade 625ml fresa 24ud',.5,110),L('pp1','---jugos pulpin 145ml melocoton 24ud',.5,60),L('te','---te frio del monte 450ml 24 ud',.5,100),L('az','azucar 1lb',2,5),L('gal','galleta maria 1ud',3,2)];
+  L('d6f','---deporade 625ml fresa 24ud',.5,110),L('pp1','---jugos pulpin 145ml melocoton 24ud',.5,60),L('te','---te frio del monte 450ml 24 ud',.5,100),L('az','azucar 1lb',2,5),L('SALARROBA','---sal x arroba (25lb)',2,29),L('gal','galleta maria 1ud',3,2)];
 const B=[L('ret','----coca retornable 1x8',.5,60),L('12o','----coca-cola 12onz 24ud',1,90),L('pep','----pepsi 1/2lt 24ud',.5,85),L('3lt','----coca cola 3lt 1x4',1,80),
   L('d6u','---deporade 625ml uva 24ud',.5,110),L('rap','---raptor lata 473ml 24ud',1,140)];
 const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24ud',.5,85),L('25','----coca cola 2.5lt 6ud',1,95),L('d36','---deporade 360ml uva 24 ud',.5,90),
@@ -60,6 +60,9 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   const f0=await filas(p);
   ok('Hoja de carga: los 14 productos de la foto en el orden del consolidado', JSON.stringify(f0.map(f=>f.q+' '+f.n))===JSON.stringify(['2.00 coca cola 1lt 12ud','0.50 coca retornable 1x8','2.00 coca-cola 12onz 24ud','1.50 coca cola 1/2lt 24ud','0.50 pepsi 1/2lt 24ud','1.00 coca cola 2.5lt 6ud','2.00 coca cola 3lt 1x4','0.50 deporade 360ml uva 24 ud','0.50 deporade 625ml fresa 24ud','0.50 deporade 625ml uva 24ud','1.00 jugos pulp 250ml melocoton 24ud','1.00 jugos pulpin 145ml melocoton 24ud','1.00 raptor lata 473ml 24ud','0.50 te frio del monte 450ml 24 ud']),f0.map(f=>f.q+' '+f.n));
   ok('Sin azúcar (no lleva guiones)', !f0.some(f=>/azucar/.test(f.n)));
+  ok('Sin arroba de sal (aunque lleva guiones)', !f0.some(f=>/\bsal\b/.test(f.n)));
+  const marcaVieja=await p.evaluate(()=>{const c=cgActual(),m=c.m;c.m={SALARROBA:{q:2,t:1,n:'sal x arroba (25lb)',br:{}}};const D=cgDatos(c);c.m=m;return {sal:D.filas.some(r=>r.k==='SALARROBA'),bad:D.bad,marc:D.marc};});
+  ok('Una arroba de sal marcada antes del cambio no sale como error', !marcaVieja.sal&&marcaVieja.bad===0&&marcaVieja.marc===0,marcaVieja);
   ok('Solo abrir no aparta las notas', (await p.evaluate(()=>cargas.length))===0&&(await p.evaluate(()=>pePendientes().length))===5);
   await p.screenshot({path:SHOTS+'/hc2-hoja-nueva.png'});
   // 2) Un toque = cargado; otro toque = se quita; deshacer / rehacer

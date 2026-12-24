@@ -1,6 +1,6 @@
 -- Empaque (24/12/2026): asignar, sacar, empacar y cerrar las notas de entrega.
 -- Solo agrega cosas nuevas (tablas empaque_*, funciones emp_*). No cambia datos de Cobros.
--- Usuarios (Authentication → Users): leslie@empaque.local, brenda@empaque.local, yesi@empaque.local.
+-- Usuarios: César los crea en la app (Personas): leslie, brenda, yesi y los que agregue → nombre@empaque.local.
 -- Todo usuario @empaque.local queda SIN acceso a las tablas de Cobros (dinero, precios, rutas…): solo usa las funciones emp_*.
 -- Se puede correr más de una vez.
 
@@ -17,6 +17,7 @@ insert into public.empaque_personas(correo,nombre,rol) values
   ('cesar@cobros.local','César','maestro'),
   ('facturacion@cobros.local','Facturación','pc')
 on conflict (correo) do nothing;
+alter table public.empaque_personas add column if not exists activo boolean not null default true;   -- quitada = no entra
 
 -- 2) Grupos de pedidos, marcas y notas
 create table if not exists public.empaque_grupos (
@@ -101,6 +102,7 @@ do $$ begin
     drop policy if exists sin_empaque on storage.objects;
     create policy sin_empaque on storage.objects as restrictive for all to authenticated using (not (select public.es_empaque())) with check (not (select public.es_empaque()));
   end if;
+exception when insufficient_privilege then raise warning 'No se pudo proteger storage.objects';
 end $$;
 
 -- 4) Ayudas
@@ -108,7 +110,7 @@ create or replace function public.emp_quien() returns public.empaque_personas
 language plpgsql stable security definer set search_path = public as $$
 declare p public.empaque_personas;
 begin
-  select * into p from empaque_personas where correo = lower(coalesce(auth.jwt()->>'email',''));
+  select * into p from empaque_personas where correo = lower(coalesce(auth.jwt()->>'email','')) and activo;
   if p.correo is null then raise exception 'Este usuario no es de Empaque'; end if;
   return p;
 end $$;
@@ -151,7 +153,8 @@ begin
   return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'acceso',emp_acceso(yo),'accesos',case when yo.rol='maestro' then (select coalesce(jsonb_agg(p.nombre),'[]') from empaque_codigo c join empaque_personas p using (correo)) end,
     'extras',case when p_desde is null or exists(select 1 from empaque_extras where upd>p_desde) then (select coalesce(jsonb_agg(nombre order by usos desc,upd desc),'[]') from (select * from empaque_extras where not oculto order by usos desc,upd desc limit 40) x) end,
     'edad',(select extract(epoch from now()-visto_en)::int from puente where id='facturacion'),'yo',jsonb_build_object('nombre',yo.nombre,'rol',yo.rol),
-    'personas',(select jsonb_agg(nombre order by case rol when 'encargada' then 1 else 0 end,nombre) from empaque_personas where rol in ('empaca','encargada')),
+    'personas',(select jsonb_agg(nombre order by case rol when 'encargada' then 1 else 0 end,nombre) from empaque_personas where rol in ('empaca','encargada') and activo),
+    'gente',case when yo.rol='maestro' then (select jsonb_agg(jsonb_build_object('n',p.nombre,'u',split_part(p.correo,'@',1),'jefa',p.rol='encargada','clave',exists(select 1 from auth.users u where u.email=p.correo),'codigo',exists(select 1 from empaque_codigo c where c.correo=p.correo)) order by p.rol='encargada' desc,p.nombre) from empaque_personas p where p.rol in ('empaca','encargada') and p.activo) end,
     'pedidos',(select coalesce(jsonb_agg(jsonb_build_object('n',p.nro,'f',p.fecha,'h',p.hora,'c',p.cliente,'v',p.vendedor,'an',p.anulada or p.monica_anulada or p.estado='descartada','sal',p.estado='enviada','o',emp_otros(case when p.monica_cambio and p.monica_detalle is not null then p.monica_detalle else p.detalle end),
         'l',emp_det(case when p.monica_cambio and p.monica_detalle is not null then p.monica_detalle else p.detalle end))),'[]')
       from pendientes_entrega p where p.fecha>=d and (p_desde is null or p.cambiado_en>p_desde)
@@ -169,7 +172,7 @@ declare yo empaque_personas := emp_quien(); v_id bigint; v_num int; mala bigint;
 begin
   if yo.rol not in ('encargada','maestro') then raise exception 'Solo la encargada asigna'; end if;
   if coalesce(array_length(p_notas,1),0)=0 then raise exception 'Escoja al menos un pedido'; end if;
-  if not exists(select 1 from empaque_personas where nombre=p_para and rol in ('empaca','encargada')) then raise exception 'Persona desconocida'; end if;
+  if not exists(select 1 from empaque_personas where nombre=p_para and activo and rol in ('empaca','encargada')) then raise exception 'Persona desconocida'; end if;
   perform pg_advisory_xact_lock(20261224);
   select n into mala from unnest(p_notas) n where exists(select 1 from empaque_notas e where e.nro=n) limit 1;
   if mala is not null then raise exception 'La nota % ya está asignada',mala; end if;
@@ -306,7 +309,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare yo empaque_personas := emp_quien(); q empaque_personas;
 begin
   if yo.rol<>'maestro' then raise exception 'Solo César da el acceso'; end if;
-  select * into q from empaque_personas where nombre=p_nombre and rol in ('encargada','empaca');
+  select * into q from empaque_personas where nombre=p_nombre and activo and rol in ('encargada','empaca');
   if q.correo is null then raise exception 'Persona desconocida'; end if;
   if p_codigo is null then delete from empaque_codigo where correo=q.correo;
   else
@@ -355,6 +358,57 @@ begin
   return r;
 end $$;
 
+-- 10c) Personas: César las agrega, les pone contraseña y las quita desde la app. Solo toca usuarios @empaque.local.
+create or replace function public.empaque_login(p_correo text, p_clave text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare v uuid;
+begin
+  if p_correo !~ '^[a-z0-9]{2,20}@empaque\.local$' then raise exception 'Usuario no válido'; end if;
+  if length(coalesce(p_clave,''))<6 or length(p_clave)>60 then raise exception 'La contraseña lleva 6 letras o números, o más'; end if;
+  select id into v from auth.users where email=p_correo;
+  if v is not null then
+    update auth.users set encrypted_password=crypt(p_clave,gen_salt('bf',10)),updated_at=now() where id=v;
+    delete from auth.sessions where user_id=v;   -- con la contraseña cambiada, los teléfonos vuelven a pedir entrar
+  else
+    v:=gen_random_uuid();
+    insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,
+        confirmation_token,recovery_token,email_change_token_new,email_change)
+      values('00000000-0000-0000-0000-000000000000',v,'authenticated','authenticated',p_correo,crypt(p_clave,gen_salt('bf',10)),now(),'{"provider":"email","providers":["email"]}','{}',now(),now(),'','','','');
+    insert into auth.identities(id,user_id,provider_id,identity_data,provider,last_sign_in_at,created_at,updated_at)
+      values(gen_random_uuid(),v,v::text,jsonb_build_object('sub',v::text,'email',p_correo,'email_verified',true),'email',now(),now(),now());
+  end if;
+end $$;
+revoke execute on function public.empaque_login(text,text) from public, anon, authenticated;
+create or replace function public.emp_persona(p_nombre text, p_clave text, p_nueva boolean default false) returns text
+language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); n text := regexp_replace(btrim(coalesce(p_nombre,'')),'\s+',' ','g'); q empaque_personas; c text;
+begin
+  if yo.rol<>'maestro' then raise exception 'Solo César agrega personas'; end if;
+  if p_nueva then
+    if n !~ '^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,20}$' then raise exception 'Escribir solo el nombre, de 2 a 20 letras'; end if;
+    c:=regexp_replace(translate(lower(n),'áéíóúüñ','aeiouun'),'[^a-z]','','g')||'@empaque.local';
+    if exists(select 1 from empaque_personas where (correo=c or lower(nombre)=lower(n)) and activo) then raise exception 'Ya hay una persona con ese nombre'; end if;
+    insert into empaque_personas(correo,nombre,rol) values(c,n,'empaca') on conflict (correo) do update set nombre=excluded.nombre,activo=true;
+  end if;
+  select * into q from empaque_personas where (case when p_nueva then correo=c else nombre=p_nombre end) and activo and rol in ('encargada','empaca');
+  if q.correo is null then raise exception 'Persona desconocida'; end if;
+  perform empaque_login(q.correo,p_clave);
+  insert into empaque_registro(quien,que,detalle) values(yo.nombre,case when p_nueva then 'agregó persona' else 'puso contraseña' end,to_jsonb(q.nombre));
+  return split_part(q.correo,'@',1);
+end $$;
+create or replace function public.emp_persona_quitar(p_nombre text) returns void
+language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); q empaque_personas;
+begin
+  if yo.rol<>'maestro' then raise exception 'Solo César quita personas'; end if;
+  select * into q from empaque_personas where nombre=p_nombre and activo and rol='empaca';
+  if q.correo is null then raise exception 'Esa persona no se puede quitar'; end if;
+  if exists(select 1 from empaque_grupos where estado='sacar' and asignado=q.nombre and fecha>=emp_hoy()-1) then raise exception '% tiene pedidos por sacar. Primero quitarle la asignación',q.nombre; end if;
+  update empaque_personas set activo=false where correo=q.correo; delete from empaque_codigo where correo=q.correo;
+  delete from auth.users where email=q.correo and email like '%@empaque.local';
+  insert into empaque_registro(quien,que,detalle) values(yo.nombre,'quitó persona',to_jsonb(q.nombre));
+end $$;
+
 -- 11) Para la PC (usuario facturacion)
 create or replace function public.emp_pc() returns void language plpgsql stable security definer set search_path = public as $$
 declare yo empaque_personas := emp_quien(); begin if yo.rol<>'pc' then raise exception 'Solo Facturación rápida'; end if; end $$;
@@ -399,8 +453,9 @@ begin
   revoke execute on function public.emp_det_nota(bigint) from authenticated;
 end $$;
 
--- 13) Revisión: debe salir  personas 5 · tablas_sin_candado 0 · anon_puede 0
-select (select count(*) from public.empaque_personas) as personas,
+-- 13) Revisión: debe salir  personas 5 · tablas_sin_candado 0 · anon_puede 0 · archivos ok
+select (select count(*) from public.empaque_personas where activo) as personas,
   (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relname not like 'empaque\_%'
      and not exists(select 1 from pg_policies p where p.schemaname='public' and p.tablename=c.relname and p.policyname='sin_empaque')) as tablas_sin_candado,
-  (select count(*) from information_schema.role_routine_grants where grantee='anon' and routine_schema='public' and routine_name like 'emp\_%') as anon_puede;
+  (select count(*) from information_schema.role_routine_grants where grantee='anon' and routine_schema='public' and (routine_name like 'emp\_%' or routine_name='empaque_login')) as anon_puede,
+  case when to_regclass('storage.objects') is null or exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='sin_empaque') then 'ok' else 'falta' end as archivos;

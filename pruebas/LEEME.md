@@ -189,8 +189,10 @@ borrar el último, historial y alarma (número rojo en el ⚙️) cuando cambia 
 
 ## Empaque (24/12/2026)
 
-`prueba-empaque.js` — tres teléfonos a la vez (Leslie, Jessie, Brenda) con `empaque/index.html` contra un Postgres local con todos los
+`prueba-empaque.js` — tres teléfonos a la vez (Leslie, Yesi, Brenda) con `empaque/index.html` contra un Postgres local con todos los
 `.sql` del repo: permisos (los usuarios @empaque.local no leen ni cambian nada de Cobros y no les llegan precios), asignar, consolidado,
 marcar sin internet, Monica que cambia mientras sacan, empacar, agregar producto, bolsas y cajas, notas por cerrar, alarma si Monica no
 coincide, imprimir una sola vez, anuladas, reabrir y quitar la asignación. Necesita `npm i pg` y `PGURL`; antes de los `.sql` hay que crear los roles
 anon/authenticated/service_role, el esquema `extensions` con pgcrypto, `auth.jwt()` (lee `request.jwt.claims`) y las tablas `dias` y `respaldos`.
+Con `GOTRUE=http://127.0.0.1:9999` prueba también que las personas creadas en la app entran con el servidor oficial de Supabase
+(github.com/supabase/auth, archivo auth-vX-x86.tar.gz: `auth migrate` en la misma base y `auth serve`).

@@ -21,10 +21,10 @@ const N={101:['CLTE GCO. juana',[L('chi','galleta chiky 12ud',1,9),L('can','gall
  103:['charuc',[L('chi','galleta chiky 12ud',1,9),L('tor','tortrix surtido 12un',2,21,'1 limon 1 barbacoa')]],
  104:['PEDRO',[L('can','galleta can can extra 12ud',2,10),L('azu','---azucar caña real 500g ud',12,4.5)]],
  105:['SOLO GASEOSA',[L('coc','----coca cola 1lt 12ud',3,72),L('hue','---huevos medianos',1,30)]],
- 106:['IRMA',[L('soy','salsa soya ina 5oz ud',3,5.5)]]};
+ 106:['IRMA',[L('soy','salsa soya ina 5oz ud',3,5.5)]],107:['ANULADO',[L('soy','salsa soya ina 5oz ud',1,5.5)]]};
 const monica=(n,f)=>{const d=N[n][1];f(d);return pool.query('update pendientes_entrega set detalle=$2 where nro=$1',[n,JSON.stringify(d)]);};
 (async()=>{
-  await pool.query("truncate empaque_codigo,empaque_grupos,empaque_marcas,empaque_notas,empaque_catalogo,puente restart identity cascade");await pool.query("alter table pendientes_entrega disable trigger all;delete from pendientes_entrega;alter table pendientes_entrega enable trigger all");
+  await pool.query("truncate empaque_codigo,empaque_registro,empaque_grupos,empaque_marcas,empaque_notas,empaque_catalogo,puente restart identity cascade");await pool.query("alter table pendientes_entrega disable trigger all;delete from pendientes_entrega;alter table pendientes_entrega enable trigger all");
   for(const n in N)await pool.query("insert into pendientes_entrega(nro,fecha,hora,cliente,vendedor,vendedor_id,total,detalle) values($1,emp_hoy(),'08:00',$2,'brenda (pueblo)',42,999.99,$3)",[n,N[n][0],JSON.stringify(N[n][1])]);
   await pool.query("insert into puente(id,latido) values('facturacion',1)");
   // ---- Permisos ----
@@ -33,7 +33,7 @@ const monica=(n,f)=>{const d=N[n][1];f(d);return pool.query('update pendientes_e
     ok(`Leslie no puede leer ${t}`,await niega('leslie@empaque.local',`select * from ${t}`));
   ok('Leslie no puede cambiar notas de Cobros',await (async()=>{try{await como('leslie@empaque.local',"update pendientes_entrega set total=1");}catch(e){}return +(await pool.query('select min(total) t from pendientes_entrega')).rows[0].t===999.99;})());
   ok('Leslie no puede agregar notas de Cobros',await (async()=>{try{await como('leslie@empaque.local',"insert into pendientes_entrega(nro,fecha) values(9,now())");return false;}catch(e){return true;}})());
-  ok('Cobros (César, tienda, PC) sigue leyendo igual',(await Promise.all(['cesar','tienda','facturacion'].map(u=>como(u+'@cobros.local','select nro from pendientes_entrega')))).every(r=>r.length===6));
+  ok('Cobros (César, tienda, PC) sigue leyendo igual',(await Promise.all(['cesar','tienda','facturacion'].map(u=>como(u+'@cobros.local','select nro from pendientes_entrega')))).every(r=>r.length===7));
   ok('PC de Cobros sigue escribiendo',(await como(PC,"update pendientes_entrega set hora='08:01' where nro=106 returning nro")).length===1);
   ok('tienda@cobros.local no entra a Empaque',await niega('tienda@cobros.local','select emp_leer(null)'));
   ok('Otro correo @empaque.local sin alta no entra',await niega('otro@empaque.local','select emp_leer(null)'));
@@ -63,7 +63,7 @@ const monica=(n,f)=>{const d=N[n][1];f(d);return pool.query('update pendientes_e
   const todoMarcar=async p=>{const n=await p.locator('.f').count();for(let i=0;i<n;i++){const c=await p.locator('.f').nth(i).getAttribute('class');if(!/ ok| pa/.test(c))await p.locator('.f').nth(i).locator('.c').click();await p.waitForTimeout(60);}};
   const le=await tel('leslie'),je=await tel('yesi'),bre=await tel('brenda');
   ok('Contraseña mala: avisa',le.malo==='Usuario o contraseña incorrectos',le.malo);
-  ok('Leslie ve 5 pedidos (el de solo gaseosa no)',(await le.locator('[data-a=sel]').count())===5);
+  ok('Leslie ve 6 pedidos (el de solo gaseosa no)',(await le.locator('[data-a=sel]').count())===6);
   ok('Yesi no ve "Sin asignar"',!(await je.locator('[data-a=sel]').count())&&(await je.textContent('#app')).includes('Sin pedidos por sacar'));
   await foto(le,'1-inicio');
   const asigna=async(ns,w)=>{for(const n of ns)await T(le,`[data-a=sel][data-v="${n}"]`).click();await T(le,'[data-a=asignar]').click();await T(le,`[data-a=dar][data-v=${w}]`).click();await le.waitForTimeout(400);};
@@ -81,54 +81,73 @@ const monica=(n,f)=>{const d=N[n][1];f(d);return pool.query('update pendientes_e
   await num(je,'laky','1.5');ok('Escribir 1.5 de 2',(await f(je,'laky').textContent()).includes('Sacado 1.5 de 2'));
   await foto(je,'2-sacar');await todoMarcar(je);
   await monica(103,d=>{d[1].q=3;});await sinc(je);
-  ok('Monica cambió mientras saca: en rojo',(await f(je,'tortrix').textContent()).includes('Monica cambió: ahora 3 · sacado 2')&&await T(je,'[data-a=listo]').isDisabled());
-  await f(je,'tortrix').locator('.c').click();await T(je,'[data-a=listo]').click();await je.waitForTimeout(400);
+  ok('Monica cambió mientras saca: en rojo',(await f(je,'tortrix').textContent()).includes('Monica cambió: ahora 3 · sacado 2'));
+  await f(je,'tortrix').locator('.c').click();
+  // No encontró 2 productos: puede terminar igual
+  await f(je,'salsa soya').locator('.c').click();await num(je,'sal x arroba','0');await T(je,'[data-a=listo]').click();ok('Terminar con productos sin marcar: avisa cuáles',(await je.textContent('.hoja')).includes('1 producto sin marcar')&&(await je.textContent('.hoja')).includes('salsa soya'),await je.textContent('.hoja').catch(()=>''));await foto(je,'2b-sin-marcar');
+  await T(je,'[data-a=listo2]').click();await je.waitForTimeout(400);
   // Empacar (Leslie)
-  await sinc(le);ok('Leslie lo ve listo',(await le.textContent('#app')).includes('listo para empacar'));
+  await sinc(le);ok('Leslie lo ve listo, con 2 sin encontrar',(await le.textContent('#app')).includes('listo para empacar')&&(await le.textContent('#app')).includes('2 productos sin encontrar'));
+  const tx=async()=>(await le.textContent('.co')).replace(/\s+/g,' ');
   await T(le,'[data-a=empacar]').click();await le.waitForTimeout(400);
   ok('No alcanza: laky 2 y en la mesa 1.5',(await f(le,'laky').textContent()).includes('No alcanza: en la mesa hay 1.5'));
   await num(le,'laky','0.5');await num(le,'chiky','0');await num(le,'azucar','8');await f(le,'can can').locator('.c').click();
   await T(le,'[data-a=mas]').click();await le.fill('#busp','chich');await T(le,'[data-a=agr]').click();await T(le,'[data-a=nok]').click();await le.waitForTimeout(150);
-  ok('Agregó chicharrón',(await f(le,'chicharron').textContent()).includes('Agregado'));
-  await foto(le,'3-empacar');await T(le,'[data-a=bul]').click();await le.fill('#b_bolsa','1');await le.fill('#b_caja','2');await le.fill('#b_color','negra');await le.fill('#b_G','1');await T(le,'[data-a=exm][data-v=sal]').click();await T(le,'[data-a=exm][data-v=papel]').click();await le.fill('#x_1','2');await foto(le,'4-bultos');await T(le,'[data-a=bok]').click();await le.waitForTimeout(400);
-  for(let i=0;i<2;i++){await T(le,'.pie [data-a=ped]').click();await todoMarcar(le);await T(le,'.pie [data-a=bul]').click();await le.fill('#b_caja','1');await T(le,'[data-a=bok]').click();await le.waitForTimeout(400);}
-  await sinc(je);ok('Yesi ve que Leslie empaca',(await je.textContent('#app')).includes('Leslie está empacando'));
-  await T(le,'[data-a=cerrar_g]').click();const c=await le.textContent('.hoja');ok('Mesa: deben quedar 1 chiky y 1 laky',c.includes('1 galleta chiky')&&c.includes('1 sopa laky'),c);
-  await T(le,'[data-a=vacia]').click();await le.waitForTimeout(600);
-  const co=n=>le.locator('.co',{hasText:'Nota de entrega '+n});const tx=async n=>(await co(n).textContent()).replace(/\s+/g,' ');
-  ok('Notas por cerrar: la lista exacta de Juana',/chiky 12ud ?Eliminar/.test(await tx(101))&&(await tx(101)).includes('2 → 0.5')&&(await tx(101)).includes('6 → 8')&&(await tx(101)).includes('Agregar 1')&&(await tx(101)).includes('Por modificar'),await tx(101));
-  ok('Las completas van directo a Imprimir',(await tx(102)).includes('Por imprimir')&&(await tx(103)).includes('Por imprimir'));await foto(le,'5-cerrar');
-  // La modifican mal en Monica
+  ok('Agregó chicharrón',(await f(le,'chicharron').textContent()).includes('Agregado'));await foto(le,'3-empacar');
+  // Notas extras: 2 + "det" → detergente
+  await T(le,'[data-a=bul]').click();await le.fill('#b_bolsa','1');await le.fill('#b_caja','2');await le.fill('#b_color','negra');await le.fill('#b_G','1');
+  await le.fill('#otq','2');await le.fill('#otra','det');const rec=await le.$$eval('#rec .n',a=>a.map(x=>x.textContent));ok('Al escribir "det" sale detergente',JSON.stringify(rec)==='["detergente"]',rec);await foto(le,'4-extras');await T(le,'#rec .n').click();
+  ok('Queda "2 detergente" y conserva bolsas y cajas',(await le.inputValue('#x_0'))==='2'&&(await le.textContent('.ex')).includes('detergente')&&(await le.inputValue('#b_caja'))==='2');
+  await le.fill('#otra','Granos basicos');await le.press('#otra','Enter');await le.locator('#rec [data-a=exz][data-v="papel"]').click();ok('La X borra papel de la lista',!(await le.textContent('#rec')).includes('papel'));
+  await T(le,'[data-a=bok]').click();await le.waitForTimeout(700);
+  ok('Queda guardado "granos basicos" para la próxima; papel no',(await pool.query("select nombre from empaque_extras where not oculto order by 1")).rows.map(x=>x.nombre).join()==='detergente,granos basicos,maíz,sal',(await pool.query("select nombre from empaque_extras where not oculto order by 1")).rows);
+  // Un solo pedido cerrado, los otros pendientes
+  ok('Pedido cerrado: sale el cuadro de cambios',/Se elimina ?galleta chiky/.test(await tx())&&/Cambia la cantidad/.test(await tx())&&(await tx()).includes('6 → 8')&&(await tx()).includes('2 → 0.5')&&/Se agrega ?chicharron/.test(await tx()),await tx());
+  ok('Los otros 2 siguen pendientes',(await le.textContent('.pie')).includes('2 pedidos pendientes'),await le.textContent('.pie'));
+  ok('Sin código de César no hay botón de modificar',!(await le.locator('[data-a=modi]').count())&&(await tx()).includes('por quien tiene el código'));
+  ok('Leslie no se puede dar acceso sola',await (async()=>{try{await rpc('leslie@empaque.local','emp_poner_codigo',{p_nombre:'Leslie',p_codigo:'1234'});return false;}catch(e){return /Solo César/.test(e.message);}})());
+  const ce=await tel('cesar');await T(ce,'[data-a=accesos]').click();await T(ce,'[data-a=cod][data-v=Leslie]').click();await ce.fill('#cod','4826');await T(ce,'[data-a=cod2]').click();await ce.waitForTimeout(500);ok('César da acceso a Leslie',(await ce.textContent('.hoja')).includes('LeslieCon código')&&(await ce.textContent('.hoja')).includes('BrendaSin acceso'),await ce.textContent('.hoja'));await foto(ce,'9-accesos');
+  ok('El código queda cifrado y no se repite entre personas',!(await pool.query('select hash from empaque_codigo')).rows[0].hash.includes('4826')&&await (async()=>{try{await rpc('cesar@cobros.local','emp_poner_codigo',{p_nombre:'Brenda',p_codigo:'4826'});return false;}catch(e){return /otra persona/.test(e.message);}})());
+  await sinc(le);await foto(le,'5-pedido');
+  const modi=async c=>{await T(le,'[data-a=modi]').click();await le.fill('#cod',c);await T(le,'[data-a=modi2]').click();await le.waitForTimeout(500);};
+  await modi('1111');ok('Código malo: avisa',(await le.textContent('#ce'))==='Código incorrecto');await foto(le,'8-codigo');await le.fill('#cod','4826');await T(le,'[data-a=modi2]').click();await le.waitForTimeout(500);ok('Código bueno: "Modificando en Monica…"',(await tx()).includes('Modificando en Monica'),await tx());
+  const q1=await rpc(PC,'emp_pc_cola'),q2=await rpc(PC,'emp_pc_cola');ok('La PC lo recibe una sola vez, con lo empacado',q1.modificar.length===1&&q1.modificar[0].final.find(x=>x.c==='azu').a===8&&q1.modificar[0].por==='Leslie'&&!q2.modificar.length,q1.modificar);
+  await rpc(PC,'emp_pc_modificada',{p_nro:101,p_error:'Monica no contesta'});await sinc(le);ok('Si Monica falla: se ve el error y se repite',(await tx()).includes('Monica no contesta')&&await T(le,'[data-a=modi]').isVisible());
+  // La modifican mal a mano
   await monica(101,d=>{d.splice(0,1);d.find(x=>x.c==='lak').q=1;d.find(x=>x.c==='azu').q=8;d.push(L('CHICH','chicharron bolsa 12ud',1,12));});await sinc(le);
-  ok('Mal modificada: alarma con las dos cantidades',(await tx(101)).includes('No coincide')&&(await tx(101)).includes('Empacado 0.5 · Monica 1'),await tx(101));await foto(le,'6-nocoincide');
+  ok('Mal modificada: alarma con las dos cantidades',(await tx()).includes('No coincide')&&(await tx()).includes('Empacado 0.5 · Monica 1'),await tx());await foto(le,'6-nocoincide');
   ok('No deja imprimir si no coincide',await (async()=>{try{await rpc('leslie@empaque.local','emp_imprimir',{p_nro:101});return false;}catch(e){return /no coincide/.test(e.message);}})());
-  await monica(101,d=>{d.find(x=>x.c==='lak').q=0.5;});await sinc(le);ok('Corregida: pasa a Por imprimir',(await tx(101)).includes('Por imprimir'),await tx(101));
-  await co(101).locator('[data-a=impr]').click();await le.waitForTimeout(500);
-  const cola=await rpc(PC,'emp_pc_cola'),cola2=await rpc(PC,'emp_pc_cola');ok('La PC recibe el pedido una sola vez',JSON.stringify(cola.imprimir)==='[101]'&&cola2.imprimir.length===0,{cola,cola2});
-  const nt=cola.notas.find(x=>x.n===101);ok('La PC recibe bolsas, cajas, quién empacó y revisó',nt.bultos.bolsa==='1'&&nt.bultos.caja==='2'&&nt.empaco==='Leslie'&&nt.reviso==='Leslie'&&nt.bultos.ex[1][0]==='2',nt);
-  await rpc(PC,'emp_pc_impresa',{p_nro:101,p_det:N[101][1]});await sinc(le);ok('Impresa y coincide: verde',(await tx(101)).includes('Impresa')&&(await tx(101)).includes('Coincide con Monica'),await tx(101));
-  await rpc(PC,'emp_pc_impresa',{p_nro:102,p_det:[...N[102][1].slice(0,1)]});await sinc(le);ok('Si lo impreso no es lo empacado, no queda en verde',(await tx(102)).includes('Por imprimir'));
-  await monica(101,d=>{d.find(x=>x.c==='azu').q=9;});await sinc(le);ok('Si alguien la cambia después: alarma otra vez',(await tx(101)).includes('No coincide'));await monica(101,d=>{d.find(x=>x.c==='azu').q=8;});await sinc(le);
-  // Modificar desde el teléfono con código
-  await monica(101,d=>{d.find(x=>x.c==='azu').q=6;});await sinc(le);const modi=async cod=>{await co(101).locator('[data-a=modi]').click();await le.fill('#cod',cod);await T(le,'[data-a=modi2]').click();await le.waitForTimeout(500);};
-  await modi('1111');ok('Sin código puesto por César: no modifica',(await le.textContent('#ce')).includes('César todavía no'));await T(le,'.btn[data-a=cerrar]').click();
-  ok('Leslie no puede poner el código',await (async()=>{try{await rpc('leslie@empaque.local','emp_poner_codigo',{p_codigo:'1234'});return false;}catch(e){return /Solo César/.test(e.message);}})());
-  await rpc('cesar@cobros.local','emp_poner_codigo',{p_codigo:'4826'});ok('El código queda cifrado',!(await pool.query('select hash from empaque_codigo')).rows[0].hash.includes('4826'));
-  await modi('1111');ok('Código malo: avisa',(await le.textContent('#ce'))==='Código incorrecto',await le.textContent('#ce'));await foto(le,'8-codigo');
-  await le.fill('#cod','4826');await T(le,'[data-a=modi2]').click();await le.waitForTimeout(500);ok('Código bueno: "Modificando en Monica…"',(await tx(101)).includes('Modificando en Monica'),await tx(101));
-  const q1=await rpc(PC,'emp_pc_cola'),q2=await rpc(PC,'emp_pc_cola');ok('La PC recibe la modificación una sola vez, con lo empacado',q1.modificar.length===1&&q1.modificar[0].final.find(x=>x.c==='azu').a===8&&q1.modificar[0].por==='Leslie'&&!q2.modificar.length,q1.modificar);
-  await rpc(PC,'emp_pc_modificada',{p_nro:101,p_error:'Monica no contesta'});await sinc(le);ok('Si Monica falla: se ve el error y se puede repetir',(await tx(101)).includes('Monica no contesta')&&await co(101).locator('[data-a=modi]').isVisible());
-  await rpc('leslie@empaque.local','emp_modificar',{p_nro:101,p_codigo:'4826'});await rpc(PC,'emp_pc_cola');await monica(101,d=>{d.find(x=>x.c==='azu').q=8;});await rpc(PC,'emp_pc_modificada',{p_nro:101});await sinc(le);
-  ok('Modificada: dice quién y ya coincide',(await tx(101)).includes('Modificó Leslie')&&(await tx(101)).includes('Coincide con Monica'),await tx(101));
-  await monica(101,d=>{d.push(L('NUE','producto nuevo',1,5));});ok('Si agregaron algo en Monica después: no lo pisa',await (async()=>{try{await rpc('leslie@empaque.local','emp_modificar',{p_nro:101,p_codigo:'4826'});return false;}catch(e){return /Agregaron producto nuevo/.test(e.message);}})());await monica(101,d=>{d.pop();});
-  for(let i=0;i<5;i++)await rpc('leslie@empaque.local','emp_modificar',{p_nro:101,p_codigo:'0000'});ok('5 códigos malos: espera 10 minutos',/Demasiados/.test((await rpc('leslie@empaque.local','emp_modificar',{p_nro:101,p_codigo:'4826'})).msg));
-  ok('Yesi no puede modificar',await (async()=>{try{await rpc('yesi@empaque.local','emp_modificar',{p_nro:101,p_codigo:'4826'});return false;}catch(e){return /encargada/.test(e.message);}})());await sinc(le);
-  // Reabrir, anulada, quien saca empaca
-  await T(le,'[data-a=home]').click();await T(le,'[data-a=fin]').click();await T(le,'[data-a=reabrir]').click();await le.waitForTimeout(500);ok('Abrir para corregir: vuelve a empacar',(await le.textContent('h1')).startsWith('Empacar grupo 1'));
-  await T(le,'[data-a=home]').click();await sinc(bre);await T(bre,'[data-a=sacar]').click();await todoMarcar(bre);await T(bre,'[data-a=listo]').click();await bre.waitForTimeout(400);
-  await bre.locator('[data-a=empacar]',{hasText:'PEDRO'}).click();ok('Quien sacó y quiere empacar: aviso',(await bre.textContent('.hoja')).includes('Es mejor que empaque otra persona'));await T(bre,'[data-a=igual]').click();await bre.waitForTimeout(400);
-  await pool.query('update pendientes_entrega set anulada=true where nro=104');await sinc(bre);ok('Anulada en Monica: avisa y no se empaca',(await bre.textContent('#app')).includes('Nota anulada en Monica'));await foto(bre,'7-anulada');
-  await T(bre,'[data-a=cerrar_g]').click();await T(bre,'[data-a=vacia]').click();await bre.waitForTimeout(400);ok('Grupo con nota anulada se puede terminar',(await pool.query("select estado from empaque_grupos where num=3")).rows[0].estado==='cerrado');
+  await modi('4826');await rpc(PC,'emp_pc_cola');await monica(101,d=>{d.find(x=>x.c==='lak').q=0.5;});await rpc(PC,'emp_pc_modificada',{p_nro:101});await sinc(le);ok('Modificada: dice quién autorizó',(await tx()).includes('autorizó Leslie')&&(await tx()).includes('Por imprimir'),await tx());
+  await T(le,'[data-a=impr]').click();await le.waitForTimeout(500);const cola=await rpc(PC,'emp_pc_cola'),cola2=await rpc(PC,'emp_pc_cola');ok('Imprime una sola vez',JSON.stringify(cola.imprimir)==='[101]'&&!cola2.imprimir.length,cola.imprimir);
+  const nt=cola.notas.find(x=>x.n===101);ok('La PC recibe bolsas, cajas, extras, quién empacó y revisó',nt.bultos.bolsa==='1'&&nt.bultos.caja==='2'&&nt.empaco==='Leslie'&&nt.reviso==='Leslie'&&nt.bultos.ex[0].join()==='2,detergente',nt);
+  await rpc(PC,'emp_pc_impresa',{p_nro:101,p_det:N[101][1]});await sinc(le);ok('Impresa y coincide: verde',(await tx()).includes('Impresa')&&(await tx()).includes('coincide con Monica'),await tx());
+  await monica(101,d=>{d.find(x=>x.c==='azu').q=9;});await sinc(le);ok('Si alguien la cambia después: alarma otra vez',(await tx()).includes('No coincide'));await monica(101,d=>{d.push(L('NUE','producto nuevo',1,5));});ok('Si agregaron algo en Monica: no lo pisa',await (async()=>{try{await rpc('leslie@empaque.local','emp_modificar',{p_nro:101,p_codigo:'4826'});return false;}catch(e){return /Agregaron producto nuevo/.test(e.message);}})());await monica(101,d=>{d.pop();d.find(x=>x.c==='azu').q=8;});await sinc(le);
+  // El grupo sigue abierto: después el segundo pedido
+  await T(le,'[data-a=home]').click();ok('Inicio: 1 empacado y el grupo sigue',/1 de 6 pedidos/.test(await le.textContent('#app'))&&(await le.textContent('#app')).includes('1 de 3 pedidos cerrados'),(await le.textContent('#app')).slice(0,200));
+  await T(le,'[data-a=empacar]').click();await le.waitForTimeout(300);await T(le,'[data-a=ped][data-v="102"]').click();
+  ok('Dice quién no lo marcó y quién dijo que no hay',(await f(le,'salsa soya').textContent()).includes('Yesi no lo marcó')&&(await f(le,'sal x').textContent()).includes('No hay, según Yesi'));await foto(le,'3b-faltan');
+  await f(le,'salsa soya').locator('.c').click();ok('Tocarlo abre el teclado: escribir lo que se encontró',(await le.textContent('.hoja')).includes('Escribir lo que se encontró'));await T(le,'[data-a=tec][data-v="2"]').click();await T(le,'[data-a=nok]').click();
+  await num(le,'sal x','0');await f(le,'chiky').locator('.c').click();ok('Encontraron 2 de 6',(await f(le,'salsa soya').textContent()).includes('Van 2 de 6'));
+  const cierra=async p=>{await T(p,'[data-a=bul]').click();await p.fill('#b_caja','1');await T(p,'[data-a=bok]').click();await p.waitForTimeout(700);};
+  await cierra(le);ok('Sal: se elimina; soya 6 → 2',/Se elimina ?sal x/.test(await tx())&&(await tx()).includes('6 → 2'),await tx());
+  ok('No se puede terminar el grupo con uno pendiente',await (async()=>{try{await rpc('leslie@empaque.local','emp_grupo',{p_grupo:1,p_accion:'cerrar'});return false;}catch(e){return /Falta cerrar/.test(e.message);}})());
+  await T(le,'[data-a=aemp]').click();await todoMarcar(le);await cierra(le);await T(le,'[data-a=cerrar_g]').click();const c=await le.textContent('.hoja');ok('Mesa: deben quedar 1 chiky y 1 laky',c.includes('1 galleta chiky')&&c.includes('1 sopa laky')&&!/salsa|azucar|tortrix/.test(c),c);
+  await T(le,'[data-a=vacia]').click();await le.waitForTimeout(700);const li=(await le.textContent('#app')).replace(/\s+/g,' ');ok('Modificar e imprimir: 2 pendientes y 1 en el historial',li.includes('2 pendientes')&&li.includes('Historial de hoy'),li.slice(0,300));await foto(le,'7-lista');
+  await rpc(PC,'emp_pc_impresa',{p_nro:103,p_det:[N[103][1][0]]});await sinc(le);ok('Si lo impreso no es lo empacado, no queda en verde',(await le.locator('.co',{hasText:'Nota de entrega 103'}).textContent()).includes('Por imprimir'));
+  // Abrir para corregir
+  await le.locator('.co',{hasText:'Nota de entrega 103'}).locator('[data-a=abrir_n]').click();await le.waitForTimeout(600);ok('Abrir para corregir: vuelve a empacar solo ese',(await le.textContent('h1')).startsWith('Empacar grupo 1')&&(await le.textContent('h2')).includes('103'),await le.textContent('h2'));
+  // Brenda: sin acceso; saca y empaca
+  await sinc(bre);ok('Brenda sin código no ve "Modificar e imprimir"',!(await bre.locator('[data-a=cor]').count()));await T(bre,'[data-a=sacar]').click();await todoMarcar(bre);await T(bre,'[data-a=listo]').click();await bre.waitForTimeout(500);
+  await bre.locator('[data-a=empacar]',{hasText:'PEDRO'}).click();ok('Quien sacó y quiere empacar: aviso',(await bre.textContent('.hoja')).includes('Es mejor que empaque otra persona'));await T(bre,'[data-a=igual]').click();await bre.waitForTimeout(400);await num(bre,'can can','1');await todoMarcar(bre);await cierra(bre);
+  ok('Brenda cierra, pero no modifica ni imprime',(await bre.textContent('.co')).includes('por quien tiene el código')&&await (async()=>{let n=0;for(const x of ['emp_modificar','emp_imprimir'])try{await rpc('brenda@empaque.local',x,{p_nro:104});}catch(e){n+=/Sin acceso/.test(e.message);}return n===2;})());
+  await rpc('cesar@cobros.local','emp_poner_codigo',{p_nombre:'Brenda',p_codigo:'7711'});await sinc(bre);ok('César le da acceso: aparece el botón',await T(bre,'[data-a=modi]').isVisible());
+  ok('El código de Leslie no le sirve a Brenda',(await rpc('brenda@empaque.local','emp_modificar',{p_nro:104,p_codigo:'4826'})).ok===false);
+  await rpc('cesar@cobros.local','emp_poner_codigo',{p_nombre:'Brenda',p_codigo:null});await sinc(bre);ok('Se lo quita: el botón se va',!(await bre.locator('[data-a=modi]').count()));
+  for(let i=0;i<5;i++)await rpc('leslie@empaque.local','emp_modificar',{p_nro:102,p_codigo:'0000'});ok('5 códigos malos: espera 10 minutos',/Demasiados/.test((await rpc('leslie@empaque.local','emp_modificar',{p_nro:102,p_codigo:'4826'})).msg));
+  ok('Registro: quién autorizó qué',(await pool.query("select quien||' '||que||' '||coalesce(nro::text,'') r from empaque_registro order by id")).rows.map(x=>x.r).filter(x=>/101/.test(x)).join('|').includes('Leslie autorizó modificar 101|')&&(await pool.query("select count(*) n from empaque_registro where que='autorizó imprimir' and nro=101 and quien='Leslie'")).rows[0].n==='1');
+  await rpc('leslie@empaque.local','emp_asignar',{p_notas:[107],p_para:'Brenda'});await pool.query('update pendientes_entrega set anulada=true where nro=107');await sinc(bre);await T(bre,'[data-a=home]').click();
+  const g4=(await pool.query('select max(id) i from empaque_grupos')).rows[0].i;await rpc('brenda@empaque.local','emp_grupo',{p_grupo:g4,p_accion:'listo'});await rpc('leslie@empaque.local','emp_grupo',{p_grupo:g4,p_accion:'empacar'});await sinc(le);await T(le,'[data-a=home]').click();await le.locator('[data-a=empacar]',{hasText:'ANULADO'}).click();await le.waitForTimeout(400);ok('Anulada en Monica: avisa y el grupo se puede terminar',(await le.textContent('#app')).includes('Nota anulada en Monica')&&await T(le,'[data-a=cerrar_g]').isVisible());
+  await T(le,'[data-a=cerrar_g]').click();await T(le,'[data-a=vacia]').click();await le.waitForTimeout(500);await T(le,'[data-a=home]').click();
   // Cancelar
   await sinc(le);await le.locator('[data-a=sacar]',{hasText:'IRMA'}).click();await T(le,'[data-a=cancelar]').click();await T(le,'[data-a=cancelar2]').click();await le.waitForTimeout(500);ok('Quitar la asignación: Irma regresa a Sin asignar',(await le.locator('[data-a=sel][data-v="106"]').count())===1);
   // Datos que baja un teléfono sin cambios

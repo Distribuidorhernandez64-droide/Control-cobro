@@ -115,7 +115,9 @@ begin
   return p;
 end $$;
 create or replace function public.emp_hoy() returns date language sql stable as $$ select (now() at time zone 'America/Guatemala')::date $$;
--- ¿Va en la lista de empaque? Todo lo que NO sale en la hoja de carga (gaseosas): mismas reglas que CS_EXCLUIR de Cobros.
+-- ¿Va en la lista de empaque? DOS ÁREAS: carga (gaseosas) y empaque. Todo producto sale en una y solo una: lo que se quita del
+-- consolidado de carga (CS_EXCLUIR de Cobros y CONS_EXCLUIR de Facturación rápida) aparece aquí. Al cambiar allá, cambiar aquí
+-- (pruebas/prueba-areas.js lo revisa con todo el catálogo).
 create or replace function public.emp_va(d text) returns boolean language sql immutable as $$
   select not (ltrim(coalesce(d,'')) like '-%' and not (k ~ 'laky|azucar|acticlor|cloro|ilgua|detergente' or k ~ '^sal\y.*\yarroba\y'))
   from (select regexp_replace(translate(lower(coalesce(d,'')),'áéíóúüñ','aeiouun'),'^[\s\-_.*]+','') as k) x $$;
@@ -159,7 +161,7 @@ begin
         'l',emp_det(case when p.monica_cambio and p.monica_detalle is not null then p.monica_detalle else p.detalle end))),'[]')
       from pendientes_entrega p where p.fecha>=d and (p_desde is null or p.cambiado_en>p_desde)
         and (p.estado<>'enviada' or p_desde is not null or exists(select 1 from empaque_notas e where e.nro=p.nro))),
-    'grupos',(select coalesce(jsonb_agg(to_jsonb(g)-'creado_por'-'creado_en'-'upd'),'[]') from empaque_grupos g where g.fecha>=d and (p_desde is null or g.upd>p_desde)),
+    'grupos',(select coalesce(jsonb_agg((to_jsonb(g)-'creado_por'-'creado_en'-'upd')||jsonb_build_object('tomo',coalesce(g.creado_por=g.asignado,false))),'[]') from empaque_grupos g where g.fecha>=d and (p_desde is null or g.upd>p_desde)),
     'marcas',(select coalesce(jsonb_agg(jsonb_build_array(m.grupo_id,m.paso,m.nro,m.codigo,m.q,m.pide,m.agregado,m.por)),'[]') from empaque_marcas m join empaque_grupos g on g.id=m.grupo_id
         where g.fecha>=d and g.estado<>'cancelado' and (p_desde is null or m.upd>p_desde)),
     'notas',(select coalesce(jsonb_agg(to_jsonb(n)-'upd'),'[]') from empaque_notas n join empaque_grupos g on g.id=n.grupo_id where g.fecha>=d and (p_desde is null or n.upd>p_desde)));
@@ -170,7 +172,7 @@ create or replace function public.emp_asignar(p_notas bigint[], p_para text) ret
 language plpgsql security definer set search_path = public as $$
 declare yo empaque_personas := emp_quien(); v_id bigint; v_num int; mala bigint;
 begin
-  if yo.rol not in ('encargada','maestro') then raise exception 'Solo la encargada asigna'; end if;
+  if yo.rol='pc' or (yo.rol='empaca' and p_para is distinct from yo.nombre) then raise exception 'Solo la encargada asigna a otra persona'; end if;   -- cada quien puede tomar los suyos
   if coalesce(array_length(p_notas,1),0)=0 then raise exception 'Escoja al menos un pedido'; end if;
   if not exists(select 1 from empaque_personas where nombre=p_para and activo and rol in ('empaca','encargada')) then raise exception 'Persona desconocida'; end if;
   perform pg_advisory_xact_lock(20261224);
@@ -233,7 +235,7 @@ begin
     update empaque_grupos set estado='sacar',upd=t where id=g.id;
   elsif p_accion='empacar' and g.estado in ('listo','empacar') then
     update empaque_grupos set estado='empacar',empaca=yo.nombre,upd=t where id=g.id;
-  elsif p_accion='cancelar' and g.estado in ('sacar','listo') and jefa then
+  elsif p_accion='cancelar' and g.estado in ('sacar','listo') and (jefa or (g.estado='sacar' and yo.nombre=g.asignado and g.creado_por=yo.nombre)) then
     update empaque_grupos set estado='cancelado',upd=t where id=g.id;
     delete from empaque_notas where grupo_id=g.id;
   elsif p_accion='cerrar' and g.estado='empacar' then

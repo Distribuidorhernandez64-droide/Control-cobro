@@ -41,7 +41,7 @@ const monica=(n,f)=>{const d=N[n][1];f(d);return pool.query('update pendientes_e
   ok('A Empaque no llegan precios ni totales',!/"p"|total|72|4\.5|999/.test(JSON.stringify(todo.pedidos)));
   const l101=todo.pedidos.find(p=>p.n===101).l.map(x=>x.c).sort();
   ok('Laky, azúcar y sal sí van; coca y huevos no',JSON.stringify(l101)==='["azu","can","chi","lak"]'&&todo.pedidos.find(p=>p.n===102).l.some(x=>x.c==='SALARROBA')&&todo.pedidos.find(p=>p.n===105).l.length===0,l101);
-  ok('Yesi no puede asignar',await (async()=>{try{await rpc('yesi@empaque.local','emp_asignar',{p_notas:[101],p_para:'Yesi'});return false;}catch(e){return /encargada/.test(e.message);}})());
+  ok('Yesi no puede asignarle a otra persona',await (async()=>{try{await rpc('yesi@empaque.local','emp_asignar',{p_notas:[101],p_para:'Brenda'});return false;}catch(e){return /encargada/.test(e.message);}})());
   await rpc(PC,'emp_pc_catalogo',{p_productos:[['CHICH','chicharron bolsa 12ud'],['ACH','achiote'],...Array.from({length:120},(_,i)=>['X'+i,'relleno '+i])]});
 
   // ---- Tres teléfonos ----
@@ -64,7 +64,14 @@ const monica=(n,f)=>{const d=N[n][1];f(d);return pool.query('update pendientes_e
   const le=await tel('leslie'),je=await tel('yesi'),bre=await tel('brenda');
   ok('Contraseña mala: avisa',le.malo==='Usuario o contraseña incorrectos',le.malo);
   ok('Leslie ve 7 pedidos (el de solo gaseosa no)',(await le.locator('[data-a=sel]').count())===7);
-  ok('Yesi no ve "Sin asignar"',!(await je.locator('[data-a=sel]').count())&&(await je.textContent('#app')).includes('Sin pedidos por sacar'));
+  ok('Yesi ve los pendientes y puede escoger',(await je.locator('[data-a=sel]').count())===7&&(await je.textContent('#app')).includes('Escoger de los pendientes'));
+  // Brenda y Yesi escogen a la vez el mismo pedido
+  await T(bre,'[data-a=sel][data-v="106"]').click();await T(je,'[data-a=sel][data-v="106"]').click();await T(je,'[data-a=sel][data-v="104"]').click();await foto(je,'11-escoger');
+  await T(je,'[data-a=tomar]').click();await je.waitForTimeout(500);ok('Yesi toma 2: empieza a sacar de una vez',(await je.textContent('h1'))==='Sacar grupo 1');
+  await T(bre,'[data-a=tomar]').click();await bre.waitForTimeout(500);ok('Brenda ya no puede tomar el mismo: avisa y se quita de la lista',(await bre.textContent('#aviso')).includes('ya está asignada')&&!(await bre.locator('[data-a=sel][data-v="106"]').count()),await bre.textContent('#aviso'));
+  await le.evaluate(()=>traer());await le.waitForTimeout(300);ok('Leslie ve quién los tomó y ya no los puede dar',(await le.textContent('#app')).includes('Yesi está sacando')&&(await le.textContent('#app')).includes('los tomó Yesi')&&!(await le.locator('[data-a=sel][data-v="104"]').count()));await foto(le,'12-tomados');
+  await T(je,'[data-a=cancelar]').click();await T(je,'[data-a=cancelar2]').click();await je.waitForTimeout(500);await le.evaluate(()=>traer());await le.waitForTimeout(300);ok('Los suelta: quedan libres otra vez',(await le.locator('[data-a=sel]').count())===7);
+  await pool.query("truncate empaque_grupos,empaque_marcas,empaque_notas restart identity cascade");for(const p of [le,je,bre]){await p.evaluate(()=>traer(true));await p.waitForTimeout(300);}
   await foto(le,'1-inicio');
   const asigna=async(ns,w)=>{for(const n of ns)await T(le,`[data-a=sel][data-v="${n}"]`).click();await T(le,'[data-a=asignar]').click();await T(le,`[data-a=dar][data-v=${w}]`).click();await le.waitForTimeout(400);};
   await asigna([101,102,103],'Yesi');await asigna([106],'Yesi');await asigna([104],'Brenda');

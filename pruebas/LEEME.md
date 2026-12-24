@@ -196,3 +196,6 @@ coincide, imprimir una sola vez, anuladas, reabrir y quitar la asignación. Nece
 anon/authenticated/service_role, el esquema `extensions` con pgcrypto, `auth.jwt()` (lee `request.jwt.claims`) y las tablas `dias` y `respaldos`.
 Con `GOTRUE=http://127.0.0.1:9999` prueba también que las personas creadas en la app entran con el servidor oficial de Supabase
 (github.com/supabase/auth, archivo auth-vX-x86.tar.gz: `auth migrate` en la misma base y `auth serve`).
+
+`prueba-areas.js` — revisa con todo el catálogo que cada producto salga en carga (gaseosas) o en empaque, en una y solo una. Correrla siempre
+que se quite o agregue algo en CS_EXCLUIR, CONS_EXCLUIR o emp_va.

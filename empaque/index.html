@@ -280,7 +280,7 @@ function tarjeta(g){
   if(g.estado==='sacar'){const x=Object.values(cons(g)),h=x.filter(y=>mk(g,'sac',0,y.c)).length;
     return `<button class="g" data-a="sacar" data-v="${g.id}">${t}${!h&&!g.tomo?'<i class="tag" style="font-style:normal">Nuevo</i>':''}${cl}${h?`<div class="bar"><i style="width:${Math.round(h/x.length*100)}%"></i></div>`:''}<span class="btn go">${h?'Seguir':'Sacar'}</span></button>`;}
   const e=g.estado==='empacar',v=vivas(g),f=v.filter(cerr).length,sf=sinSacar(g);
-  return `<button class="g listo" data-a="empacar" data-v="${g.id}">${t}${cl}<p>Sacó ${esc(g.asignado)}${e?` · empaca ${esc(g.empaca)}, ${f} de ${v.length}`:''}</p>${!e&&sf?`<p class="fal">${pl(sf,'producto sin encontrar','productos sin encontrar')}</p>`:''}<span class="btn go">${e?(f===v.length?'Terminar':'Seguir'):'Empacar'}</span></button>`;}
+  return `<button class="g listo" data-a="empacar" data-v="${g.id}">${t}${cl}${e?`<p>${esc(g.empaca)} · ${f} de ${v.length}</p>`:''}${!e&&sf?`<p class="fal">${pl(sf,'no encontrado','no encontrados')}</p>`:''}<span class="btn go">${e?(f===v.length?'Terminar':'Seguir'):'Empacar'}</span></button>`;}
 const porRuta=l=>{const m={};l.forEach(p=>{const k=p.f+'|'+ruta(p);m[k]=(m[k]||0)+1;});return Object.entries(m).sort(([a],[b])=>a.slice(11).localeCompare(b.slice(11),'es'));};
 const teja=([k,n])=>`<button data-a="ruta" data-v="${esc(k)}"><b>${dt(k.slice(11))}<i style="font-style:normal">${esc(k.slice(11))}</i></b><span>${n}</span></button>`;
 function home(){
@@ -308,10 +308,10 @@ function sacar(){
   const g=G(S.g);if(!g||g.estado!=='sacar'){S.v='home';return home();}
   const t=ord(Object.values(cons(g))),E=t.map(x=>est(mk(g,'sac',0,x.c),x.q)),f=E.filter(e=>!e||e==='mal').length,inc=E.filter(e=>e==='pa').length,puede=g.asignado===D.yo.nombre||jefa();
   app.innerHTML=cima()+`<div class="body">${cab(dg(g)+gn(g),esc(nom(g)))}
-  <div class="falta ${f?'':'ok'}">${f?'Faltan '+f:'Todo sacado'}</div><div class="seg">${E.map(e=>`<i class="${e&&e!=='mal'?'s':'m'}"></i>`).join('')}</div>
+  <div class="falta ${f?'':'ok'}">${f?'Faltan '+f:'Completo'}</div><div class="seg">${E.map(e=>`<i class="${e&&e!=='mal'?'s':'m'}"></i>`).join('')}</div>
   <div class="lista">${t.map((x,i)=>{const m=mk(g,'sac',0,x.c),e=E[i],q=m?r2(m.q):0;return fila(x.c,x.d,e==='pa'?q:x.q,e,(e==='mal'?(x.q?`Ahora van ${x.q} · sacado ${q}`:`Regresar a su lugar ${q}`):e==='pa'?(q?`Sacado ${q} de ${x.q}`:'No hay'):'')+(x.ms.length?`<br>${esc(x.ms.join(' · '))}`:''));}).join('')}</div>
   ${puede?'<button class="link" data-a="devo">Devolver un pedido</button>':''}</div>`
-  +(puede?pie(`<button class="btn" data-a="listo">Listo para empacar</button>${f||inc?`<p>${[f&&pl(f,'sin marcar','sin marcar'),inc&&pl(inc,'incompleto','incompletos')].filter(Boolean).join(' · ')}</p>`:''}`):'');}
+  +(puede?pie(`<button class="btn" data-a="listo">Listo</button>`):'');}
 function empacar(){
   const g=G(S.g);if(!g||g.estado!=='empacar'){S.v='home';return pintar();}
   const v=vivas(g);if(!v.includes(S.p))S.p=v.find(n=>!cerr(n))||v[0]||g.notas[0];
@@ -344,8 +344,8 @@ function tarjetaNota(x){
     :!D.acceso?`${impreso?'':`<p>Pendiente de ${x.s==='imp'?'imprimir':'modificar e imprimir'} por quien tiene el código.</p>`}<button class="btn sec" data-a="bul" data-v="${nn}">Bolsas, cajas y notas</button>`
     :`${p.error?`<p style="color:var(--bad)">${esc(p.error)}</p>`:''}${x.s==='mal'||x.s==='pend'?`<button class="btn" data-a="modi" data-v="${nn}">Modificar en Monica</button>`:`<button class="btn ${impreso?'sec':''}" data-a="impr" data-v="${nn}">${impreso?'Volver a imprimir':'Imprimir'}</button>`}`;
   return `<div class="co ${x.s==='mal'||x.s==='nada'||p.error?'mal':''}"><div class="h"><div><b>${esc(corto(Pd(nn).c))}</b><small>${S.v==='cor'?esc(ruta(Pd(nn)))+' · ':'Nota '}${nn}</small>${b?`<small>${b}</small>`:''}</div><span class="est ${p.error?'mal':EC[x.s]||''}">${p.va?'Modificando':EST[x.s]}</span></div>
-  ${x.s==='nada'||x.s==='an'?'':cambiosHtml([...x.d,...hechos])}${!x.d.length&&!hechos.length&&x.s!=='an'?'<p>Va completa, sin cambios.</p>':''}
-  ${hechos.length&&!x.d.length?`<p>Modificada${e.modif_hecha?' · autorizó '+esc(e.modif_por)+' '+hora(e.modif_hecha):' en la PC'}</p>`:''}${impreso?`<p>Impresa ${hora(e.impresa_en)}${e.pedida_por?' · autorizó '+esc(e.pedida_por):''} · coincide con Monica</p>`:''}
+  ${x.s==='nada'||x.s==='an'?'':cambiosHtml([...x.d,...hechos])}${!x.d.length&&!hechos.length&&x.s!=='an'?'<p>Va completa</p>':''}
+  ${hechos.length&&!x.d.length?`<p>Modificada${e.modif_hecha?' · autorizó '+esc(e.modif_por)+' '+hora(e.modif_hecha):' en la PC'}</p>`:''}${impreso?`<p>Impresa ${hora(e.impresa_en)}${e.pedida_por?' · autorizó '+esc(e.pedida_por):''}</p>`:''}
   ${boton}${x.s==='an'||p.va?'':!tocada||D.acceso?`<button class="link" style="margin:0 auto" data-a="abrir_n" data-v="${nn}">Abrir para corregir</button>`:''}</div>`;}
 // Cuadro de cambios: se elimina · cambia la cantidad · se agrega
 function cambiosHtml(l){return [['Se elimina',l.filter(i=>!i.a)],['Cambia la cantidad',l.filter(i=>i.a&&i.mon)],['Se agrega',l.filter(i=>i.a&&!i.mon)]].filter(([,k])=>k.length).map(([t,k])=>`<h4>${t}</h4>`+k.map(i=>`<div class="li sin"><span ${i.ya?'style="color:var(--mut)"':''}>${esc(i.d)}${!i.ya&&i.mon!==i.de?`<small class="mal">Empacado ${i.a} · Monica ${i.mon}</small>`:i.av?`<small class="mal">${i.av}</small>`:''}</span><b ${i.ya?'style="color:var(--gr)"':''}>${!i.a?i.mon:i.mon?i.mon+' → '+i.a:i.a}</b></div>`).join('')).join('');}
@@ -413,7 +413,7 @@ const A={
  cancelar2(){hacer('emp_grupo',{p_grupo:S.g,p_accion:'cancelar'},()=>{ir('home');toast('De regreso en pendientes');});},
  listo(){const g=G(S.g),f=ord(Object.values(cons(g))).filter(x=>{const e=est(mk(g,'sac',0,x.c),x.q);return !e||e==='mal';});if(!f.length)return A.listo2();
    hoja(`<h3>${pl(f.length,'producto sin marcar','productos sin marcar')}</h3><p>Leslie los ve en rojo al empacar y decide.</p>${f.map(x=>`<div class="op"><span>${esc(x.d)}</span><small>${x.q}</small></div>`).join('')}<button class="btn" data-a="listo2">Terminar así</button><button class="btn sec" data-a="cerrar">Seguir buscando</button>`);},
- listo2(){hacer('emp_grupo',{p_grupo:S.g,p_accion:'listo'},()=>{ir('home');toast('Listo para empacar');});},
+ listo2(){hacer('emp_grupo',{p_grupo:S.g,p_accion:'listo'},()=>{ir('home');toast('Listo');});},
  empacar(v){const g=G(+v),yo=D.yo.nombre;
    if(g.estado==='listo'&&g.asignado===yo&&!g.sabe){hoja(`<h3>Este grupo lo sacó usted</h3><p>Es mejor que empaque otra persona, para que dos revisen lo mismo.</p><button class="btn" data-a="igual" data-v="${g.id}">Empacar de todos modos</button><button class="btn sec" data-a="cerrar">Regresar</button>`);return;}
    if(g.estado==='empacar'&&g.empaca!==yo&&!g.sabe){hoja(`<h3>${esc(g.empaca)} está empacando este grupo</h3><button class="btn" data-a="igual" data-v="${g.id}">Seguir yo</button>${jefa()?'':''}<button class="btn sec" data-a="cerrar">Regresar</button>`);return;}

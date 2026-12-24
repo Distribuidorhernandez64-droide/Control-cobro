@@ -10,7 +10,7 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/html; 
 // Como PostgREST: cada llamada con el rol authenticated y el correo de la sesión
 async function como(correo,sql,vals){const c=await pool.connect();try{await c.query('begin');await c.query('set local role authenticated');await c.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({email:correo,role:'authenticated'})]);
   const r=await c.query(sql,vals);await c.query('commit');return r.rows;}catch(e){await c.query('rollback');throw e;}finally{c.release();}}
-async function rpc(correo,fn,a={}){const k=Object.keys(a);const arr=v=>Array.isArray(v)&&fn!=='emp_asignar'?JSON.stringify(v):v!==null&&typeof v==='object'&&!Array.isArray(v)?JSON.stringify(v):v;
+async function rpc(correo,fn,a={}){const k=Object.keys(a);const arr=v=>Array.isArray(v)&&!['emp_asignar','emp_fuera'].includes(fn)?JSON.stringify(v):v!==null&&typeof v==='object'&&!Array.isArray(v)?JSON.stringify(v):v;
   return (await como(correo,`select ${fn}(${k.map((x,i)=>`${x} => $${i+1}`).join(',')}) as r`,k.map(x=>arr(a[x]))))[0].r;}
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const CLAVES={'leslie@empaque.local':'l','brenda@empaque.local':'b','yesi@empaque.local':'y','cesar@cobros.local':'c'};
@@ -197,7 +197,15 @@ const monica=(n,f)=>{f(N[n][1]);return sube(n);};
   // Feriado: hoy 0 notas de ayer, pero sí de hace 3 días
   const h3=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Guatemala'});N[90]=['VIEJA',[L('soy','salsa soya ina 5oz ud',1,5)]];V[90]='edwin (san rafael)';await sube(90,h3);await le.evaluate(()=>traer(true));await le.waitForTimeout(400);
   ok('Después de un feriado se ven los pedidos del último día, aparte',(await le.locator('[data-a=ayer]').count())===1&&!(await tejas(le)).some(x=>x.includes('Rafael')));await T(le,'[data-a=ayer]').click();ok('Al tocarlo se abren',(await tejas(le)).includes('Edwin San Rafael 1'));await foto(le,'13-inicio');
-  await pool.query("update pendientes_entrega set estado='enviada' where nro=104").catch(()=>{});
+  // Ya salió en ruta (Cobros) sin cerrarse en Empaque: se quita solo del grupo y no regresa a pendientes
+  await sube(101);N[91]=['YA SALIO',[L('soy','salsa soya ina 5oz ud',1,5)]];V[91]='lesli';N[92]=['SIGUE',[L('soy','salsa soya ina 5oz ud',1,5)]];V[92]='lesli';N[93]=['A MANO',[L('soy','salsa soya ina 5oz ud',1,5)]];V[93]='lesli';for(const n of [91,92,93])await sube(n);
+  await pool.query("insert into pendientes_entrega(nro,fecha,hora,cliente,vendedor,vendedor_id,total,detalle) values(91,emp_hoy(),'08:00','YA SALIO','lesli',48,1,'[]')");
+  await rpc(LE,'emp_asignar',{p_notas:[91,92],p_para:'Yesi'});await sinc(je);const con=(await je.textContent('#app')).includes('YA SALIO');
+  await pool.query("alter table pendientes_entrega disable trigger user;update pendientes_entrega set estado='enviada',cambiado_en=clock_timestamp() where nro=91;alter table pendientes_entrega enable trigger user");await rpc(PC,'emp_pc_cola');await sinc(je);await sinc(le);const tj=await je.textContent('#app');
+  ok('Salió en ruta: se quita solo y el otro pedido sigue',con&&!tj.includes('YA SALIO')&&tj.includes('SIGUE')&&(await tejas(le)).includes('Lesli 1'),[con,tj.slice(0,300),await tejas(le)]);
+  ok('Y no se puede volver a asignar',await falla(LE,'emp_asignar',{p_notas:[91],p_para:'Yesi'},/ya no se puede asignar/)===true);
+  await entra(le,93);await T(le,'[data-a=sel][data-v="93"]').click();await T(le,'[data-a=fuera]').click();await T(le,'[data-a=fuera2]').click();await w(500);ok('Empacado a mano: Leslie lo quita de pendientes',(await le.locator('.avz').count())===1&&!(await tejas(le)).some(x=>x.startsWith('Lesli'))&&(await q('select fuera from empaque_pedidos where nro=93'))[0].fuera);await sube(93);ok('Y no regresa aunque la PC vuelva a mandar la nota',(await q('select fuera from empaque_pedidos where nro=93'))[0].fuera);
+  ok('Brenda no puede quitar pedidos',await falla('brenda@empaque.local','emp_fuera',{p_notas:[92]},/encargada/)===true);
   // Datos que baja un teléfono sin cambios
   await pool.query('select pg_sleep(9)');await sinc(je);const una=JSON.stringify(await rpc('yesi@empaque.local','emp_leer',{p_desde:new Date(Date.now()-8000).toISOString()})).length;ok('Sin cambios baja muy poco (<400 letras por consulta)',una<400,una);
   // Recargar: la sesión queda

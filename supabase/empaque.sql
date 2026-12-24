@@ -75,6 +75,7 @@ create table if not exists public.empaque_pedidos (    -- notas de entrega de TO
   nro bigint primary key, fecha date not null, hora text, cliente text, vendedor_id int, vendedor text,
   detalle jsonb not null default '[]', anulada boolean not null default false, cambiado_en timestamptz not null default now()
 );
+alter table public.empaque_pedidos add column if not exists fuera boolean not null default false;   -- se empacó a mano o ya salió (lo marca Leslie o César)
 create index if not exists empaque_pedidos_fecha on public.empaque_pedidos(fecha);
 create index if not exists empaque_marcas_upd on public.empaque_marcas(upd);
 create index if not exists pendientes_entrega_cambiado on public.pendientes_entrega(cambiado_en);
@@ -166,10 +167,10 @@ begin
     'edad',(select extract(epoch from now()-visto_en)::int from puente where id='facturacion'),'yo',jsonb_build_object('nombre',yo.nombre,'rol',yo.rol),
     'personas',(select jsonb_agg(nombre order by case rol when 'encargada' then 1 else 0 end,nombre) from empaque_personas where rol in ('empaca','encargada') and activo),
     'gente',case when yo.rol='maestro' then (select jsonb_agg(jsonb_build_object('n',p.nombre,'u',split_part(p.correo,'@',1),'jefa',p.rol='encargada','clave',exists(select 1 from auth.users u where u.email=p.correo),'codigo',exists(select 1 from empaque_codigo c where c.correo=p.correo)) order by p.rol='encargada' desc,p.nombre) from empaque_personas p where p.rol in ('empaca','encargada') and p.activo) end,
-    'pedidos',(select coalesce(jsonb_agg(jsonb_build_object('n',p.nro,'f',p.fecha,'c',p.cliente,'v',p.vendedor,'an',p.anulada,'sal',coalesce(c.estado='enviada',false),'o',emp_otros(p.detalle),'l',emp_det(p.detalle))),'[]')
+    'pedidos',(select coalesce(jsonb_agg(jsonb_build_object('n',p.nro,'f',p.fecha,'c',p.cliente,'v',p.vendedor,'an',p.anulada,'sal',coalesce(c.estado='enviada',false) or p.fuera,'o',emp_otros(p.detalle),'l',emp_det(p.detalle))),'[]')
       from empaque_pedidos p left join pendientes_entrega c on c.nro=p.nro
       where p.fecha>=d and (p_desde is null or p.cambiado_en>p_desde or c.cambiado_en>p_desde)
-        and (p_desde is not null or c.estado is distinct from 'enviada' or exists(select 1 from empaque_notas e where e.nro=p.nro))),
+        and (p_desde is not null or (c.estado is distinct from 'enviada' and not p.fuera) or exists(select 1 from empaque_notas e where e.nro=p.nro))),
     'grupos',(select coalesce(jsonb_agg((to_jsonb(g)-'creado_por'-'creado_en'-'upd')||jsonb_build_object('tomo',coalesce(g.creado_por=g.asignado,false))),'[]') from empaque_grupos g where g.fecha>=d and (p_desde is null or g.upd>p_desde)),
     'marcas',(select coalesce(jsonb_agg(jsonb_build_array(m.grupo_id,m.paso,m.nro,m.codigo,m.q,m.pide,m.agregado,m.por)),'[]') from empaque_marcas m join empaque_grupos g on g.id=m.grupo_id
         where g.fecha>=d and g.estado<>'cancelado' and (p_desde is null or m.upd>p_desde)),
@@ -187,7 +188,7 @@ begin
   perform pg_advisory_xact_lock(20261224);
   select n into mala from unnest(p_notas) n where exists(select 1 from empaque_notas e where e.nro=n) limit 1;
   if mala is not null then raise exception 'La nota % ya está asignada',mala; end if;
-  select n into mala from unnest(p_notas) n left join empaque_pedidos p on p.nro=n left join pendientes_entrega c on c.nro=n where p.nro is null or p.anulada or c.estado='enviada' limit 1;
+  select n into mala from unnest(p_notas) n left join empaque_pedidos p on p.nro=n left join pendientes_entrega c on c.nro=n where p.nro is null or p.anulada or p.fuera or c.estado='enviada' limit 1;
   if mala is not null then raise exception 'La nota % ya no se puede asignar',mala; end if;
   select coalesce(max(num),0)+1 into v_num from empaque_grupos where fecha=emp_hoy();
   insert into empaque_grupos(fecha,num,asignado,notas,creado_por) values(emp_hoy(),v_num,p_para,(select array_agg(distinct n) from unnest(p_notas) n),yo.nombre) returning id into v_id;
@@ -274,6 +275,26 @@ begin
   insert into empaque_registro(quien,que,nro,detalle) values(yo.nombre,case when p_para is null then 'devolvió a pendientes' else 'pasó a otra persona' end,p_nro,jsonb_build_object('de',g.asignado,'a',p_para));
   if p_para is not null then perform emp_asignar(array[p_nro],p_para); end if;
 end $$;
+
+-- 9a2) Lo que ya salió en ruta (Cobros) o se empacó a mano se quita solo de los grupos, si no se había cerrado aquí
+create or replace function public.empaque_salieron() returns void language plpgsql security definer set search_path = public as $$
+declare r record; t timestamptz := clock_timestamp();
+begin
+  for r in select e.nro,g.id from empaque_notas e join empaque_grupos g on g.id=e.grupo_id join empaque_pedidos p on p.nro=e.nro left join pendientes_entrega c on c.nro=e.nro
+           where e.cerrada_en is null and g.estado in ('sacar','listo','empacar') and (p.fuera or c.estado='enviada') loop
+    perform 1 from empaque_grupos where id=r.id for update;
+    delete from empaque_marcas where grupo_id=r.id and paso='emp' and nro=r.nro;
+    delete from empaque_notas where nro=r.nro and cerrada_en is null; if not found then continue; end if;
+    update empaque_grupos set notas=case when cardinality(notas)>1 then array_remove(notas,r.nro) else notas end,estado=case when cardinality(notas)>1 then estado else 'cancelado' end,upd=t where id=r.id;
+    insert into empaque_registro(quien,que,nro) values('Sistema','salió sin cerrarse en Empaque',r.nro);
+  end loop;
+end $$;
+revoke execute on function public.empaque_salieron() from public, anon, authenticated;
+create or replace function public.emp_fuera(p_notas bigint[]) returns void language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); begin
+  if yo.rol not in ('encargada','maestro') then raise exception 'Solo la encargada'; end if;
+  update empaque_pedidos set fuera=true,cambiado_en=clock_timestamp() where nro=any(p_notas) and not exists(select 1 from empaque_notas e where e.nro=empaque_pedidos.nro);
+  insert into empaque_registro(quien,que,nro) select yo.nombre,'marcó ya empacado',n from unnest(p_notas) n; end $$;
 
 -- 9b) Cerrar UN pedido (los demás del grupo pueden seguir pendientes) y abrirlo para corregir
 -- Lo que no se marcó NO va (0). p_vio = lo que la persona vio en la pantalla {código:[pedía,va]}: si Monica u otro teléfono
@@ -447,7 +468,7 @@ declare yo empaque_personas := emp_quien(); begin if yo.rol<>'pc' then raise exc
 drop function if exists public.emp_pc_cola();
 drop function if exists public.emp_pc_nota(bigint);
 create or replace function public.emp_pc_cola(p_desde timestamptz default null) returns jsonb language plpgsql security definer set search_path = public as $$
-declare c jsonb; n jsonb; m jsonb; ahora timestamptz := clock_timestamp(); begin perform emp_pc();
+declare c jsonb; n jsonb; m jsonb; ahora timestamptz := clock_timestamp(); begin perform emp_pc(); perform empaque_salieron();
   select coalesce(jsonb_agg(jsonb_build_object('n',e.nro,'cerrada',e.final is not null,'bultos',e.bultos,'empaco',g.empaca,
       'reviso',(select nombre from empaque_personas where rol='encargada' order by nombre limit 1))),'[]') into n
     from empaque_notas e join empaque_grupos g on g.id=e.grupo_id where g.fecha>=emp_hoy()-5 and (p_desde is null or e.upd>p_desde) and (e.final is not null or p_desde is not null);

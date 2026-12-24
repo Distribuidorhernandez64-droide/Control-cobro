@@ -1,0 +1,289 @@
+-- Empaque (24/12/2026): asignar, sacar, empacar y cerrar las notas de entrega.
+-- Solo agrega cosas nuevas (tablas empaque_*, funciones emp_*). No cambia datos de Cobros.
+-- Usuarios (Authentication → Users): leslie@empaque.local, brenda@empaque.local, jessie@empaque.local.
+-- Todo usuario @empaque.local queda SIN acceso a las tablas de Cobros (dinero, precios, rutas…): solo usa las funciones emp_*.
+-- Se puede correr más de una vez.
+
+-- 1) Quién es quién
+create table if not exists public.empaque_personas (
+  correo text primary key,
+  nombre text not null,
+  rol    text not null check (rol in ('encargada','empaca','maestro','pc'))
+);
+insert into public.empaque_personas(correo,nombre,rol) values
+  ('leslie@empaque.local','Leslie','encargada'),
+  ('brenda@empaque.local','Brenda','empaca'),
+  ('jessie@empaque.local','Jessie','empaca'),
+  ('cesar@cobros.local','César','maestro'),
+  ('facturacion@cobros.local','Facturación','pc')
+on conflict (correo) do nothing;
+
+-- 2) Grupos de pedidos, marcas y notas
+create table if not exists public.empaque_grupos (
+  id        bigint generated always as identity primary key,
+  fecha     date not null,
+  num       integer not null,                 -- Grupo 1, 2, 3… del día
+  asignado  text not null,
+  notas     bigint[] not null,
+  estado    text not null default 'sacar' check (estado in ('sacar','listo','empacar','cerrado','cancelado')),
+  creado_por text, creado_en timestamptz not null default now(),
+  listo_en  timestamptz,
+  empaca    text,
+  cerrado_en timestamptz,
+  cuadre    text,                             -- qué sobró o faltó en la mesa
+  upd       timestamptz not null default now(),
+  unique (fecha, num)
+);
+create table if not exists public.empaque_marcas (
+  grupo_id bigint not null references public.empaque_grupos(id) on delete cascade,
+  paso     text not null check (paso in ('sac','emp')),
+  nro      bigint not null default 0,         -- 0 al sacar (es el consolidado); la nota al empacar
+  codigo   text not null,
+  q        numeric(12,3),                     -- null = se quitó la marca
+  pide     numeric(12,3),                     -- lo que pedía Monica al marcar
+  agregado text,                              -- descripción, si el producto no estaba en la nota
+  por      text, upd timestamptz not null default now(),
+  primary key (grupo_id, paso, nro, codigo)
+);
+create table if not exists public.empaque_notas (
+  nro       bigint primary key,               -- una nota solo puede estar en un grupo
+  grupo_id  bigint not null references public.empaque_grupos(id) on delete cascade,
+  bultos    jsonb,                            -- {bolsa,caja,color,G,M,P,ex:[[cantidad,nota]]}
+  final     jsonb,                            -- lo que de verdad se empacó: [{c,d,de,a}]
+  cerrada_en timestamptz,
+  pedida_en timestamptz, pedida_por text, tomada_en timestamptz,   -- impresión pedida desde el teléfono
+  impresa_en timestamptz, impresa_ok boolean, impresa_error text,
+  upd       timestamptz not null default now()
+);
+create table if not exists public.empaque_catalogo (   -- productos de Monica (sin precios) para "Agregar producto"
+  codigo text primary key, d text not null
+);
+create index if not exists empaque_marcas_upd on public.empaque_marcas(upd);
+create index if not exists pendientes_entrega_cambiado on public.pendientes_entrega(cambiado_en);
+alter table public.empaque_personas enable row level security;
+alter table public.empaque_grupos   enable row level security;
+alter table public.empaque_marcas   enable row level security;
+alter table public.empaque_notas    enable row level security;
+alter table public.empaque_catalogo enable row level security;
+revoke all on public.empaque_personas, public.empaque_grupos, public.empaque_marcas, public.empaque_notas, public.empaque_catalogo from anon, authenticated;
+
+-- 3) Los usuarios @empaque.local no pueden leer ni cambiar ninguna otra tabla
+create or replace function public.es_empaque() returns boolean language sql stable set search_path = public as $$
+  select coalesce(auth.jwt()->>'email','') ilike '%@empaque.local' $$;
+do $$
+declare t record;
+begin
+  for t in select c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace
+           where n.nspname='public' and c.relkind='r' and c.relrowsecurity and c.relname not like 'empaque\_%' loop
+    execute format('drop policy if exists sin_empaque on public.%I', t.relname);
+    execute format('create policy sin_empaque on public.%I as restrictive for all to authenticated using (not (select public.es_empaque())) with check (not (select public.es_empaque()))', t.relname);
+  end loop;
+end $$;
+
+-- Archivos (las rutas de Organic Maps): tampoco
+do $$ begin
+  if to_regclass('storage.objects') is not null then
+    drop policy if exists sin_empaque on storage.objects;
+    create policy sin_empaque on storage.objects as restrictive for all to authenticated using (not (select public.es_empaque())) with check (not (select public.es_empaque()));
+  end if;
+end $$;
+
+-- 4) Ayudas
+create or replace function public.emp_quien() returns public.empaque_personas
+language plpgsql stable security definer set search_path = public as $$
+declare p public.empaque_personas;
+begin
+  select * into p from empaque_personas where correo = lower(coalesce(auth.jwt()->>'email',''));
+  if p.correo is null then raise exception 'Este usuario no es de Empaque'; end if;
+  return p;
+end $$;
+create or replace function public.emp_hoy() returns date language sql stable as $$ select (now() at time zone 'America/Guatemala')::date $$;
+-- ¿Va en la lista de empaque? Todo lo que NO sale en la hoja de carga (gaseosas): mismas reglas que CS_EXCLUIR de Cobros.
+create or replace function public.emp_va(d text) returns boolean language sql immutable as $$
+  select not (ltrim(coalesce(d,'')) like '-%' and not (k ~ 'laky|azucar|acticlor|cloro|ilgua|detergente' or k ~ '^sal\y.*\yarroba\y'))
+  from (select regexp_replace(translate(lower(coalesce(d,'')),'áéíóúüñ','aeiouun'),'^[\s\-_.*]+','') as k) x $$;
+-- Productos de la nota para empaque: sumados por código, con sus comentarios y SIN precios
+create or replace function public.emp_det(det jsonb) returns jsonb language sql immutable as $$
+  select coalesce(jsonb_agg(jsonb_build_object('c',c,'d',d,'q',q,'m',m) order by lower(d),c),'[]'::jsonb) from (
+    select x->>'c' as c, regexp_replace(min(x->>'d'),'^[\s\-_.*]+','') as d, sum((x->>'q')::numeric) as q,
+           coalesce(string_agg(nullif(btrim(x->>'m'),''),' · '),'') as m
+    from jsonb_array_elements(case when jsonb_typeof(det)='array' then det else '[]'::jsonb end) x
+    where public.emp_va(x->>'d') group by x->>'c' having sum((x->>'q')::numeric) > 0) s $$;
+create or replace function public.emp_det_nota(p_nro bigint) returns jsonb language sql stable security definer set search_path = public as $$
+  select emp_det(case when monica_cambio and monica_detalle is not null then monica_detalle else detalle end) from pendientes_entrega where nro=p_nro $$;
+-- ¿Estos productos (Monica o la hoja impresa) son exactamente lo que se empacó?
+create or replace function public.emp_coincide(p_det jsonb, p_final jsonb) returns boolean language sql immutable as $$
+  select p_final is not null and not exists (
+    select 1 from (select x->>'c' c,(x->>'q')::numeric q from jsonb_array_elements(p_det) x) a
+    full join (select x->>'c' c,(x->>'a')::numeric q from jsonb_array_elements(p_final) x where (x->>'a')::numeric<>0) b using (c)
+    where a.q is distinct from b.q) $$;
+
+-- 5) Leer: solo lo que cambió desde la última vez
+create or replace function public.emp_leer(p_desde timestamptz default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); d date := emp_hoy()-1;
+begin
+  if yo.rol = 'pc' then raise exception 'No permitido'; end if;
+  return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'edad',(select extract(epoch from now()-visto_en)::int from puente where id='facturacion'),'yo',jsonb_build_object('nombre',yo.nombre,'rol',yo.rol),
+    'personas',(select jsonb_agg(nombre order by case rol when 'encargada' then 1 else 0 end,nombre) from empaque_personas where rol in ('empaca','encargada')),
+    'pedidos',(select coalesce(jsonb_agg(jsonb_build_object('n',p.nro,'f',p.fecha,'h',p.hora,'c',p.cliente,'v',p.vendedor,'an',p.anulada or p.monica_anulada or p.estado='descartada','sal',p.estado='enviada',
+        'l',emp_det(case when p.monica_cambio and p.monica_detalle is not null then p.monica_detalle else p.detalle end))),'[]')
+      from pendientes_entrega p where p.fecha>=d and (p_desde is null or p.cambiado_en>p_desde)
+        and (p.estado<>'enviada' or p_desde is not null or exists(select 1 from empaque_notas e where e.nro=p.nro))),
+    'grupos',(select coalesce(jsonb_agg(to_jsonb(g)-'creado_por'-'creado_en'-'upd'),'[]') from empaque_grupos g where g.fecha>=d and (p_desde is null or g.upd>p_desde)),
+    'marcas',(select coalesce(jsonb_agg(jsonb_build_array(m.grupo_id,m.paso,m.nro,m.codigo,m.q,m.pide,m.agregado,m.por)),'[]') from empaque_marcas m join empaque_grupos g on g.id=m.grupo_id
+        where g.fecha>=d and g.estado<>'cancelado' and (p_desde is null or m.upd>p_desde)),
+    'notas',(select coalesce(jsonb_agg(to_jsonb(n)-'upd'),'[]') from empaque_notas n join empaque_grupos g on g.id=n.grupo_id where g.fecha>=d and (p_desde is null or n.upd>p_desde)));
+end $$;
+
+-- 6) Asignar
+create or replace function public.emp_asignar(p_notas bigint[], p_para text) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); v_id bigint; v_num int; mala bigint;
+begin
+  if yo.rol not in ('encargada','maestro') then raise exception 'Solo la encargada asigna'; end if;
+  if coalesce(array_length(p_notas,1),0)=0 then raise exception 'Escoja al menos un pedido'; end if;
+  if not exists(select 1 from empaque_personas where nombre=p_para and rol in ('empaca','encargada')) then raise exception 'Persona desconocida'; end if;
+  perform pg_advisory_xact_lock(20261224);
+  select n into mala from unnest(p_notas) n where exists(select 1 from empaque_notas e where e.nro=n) limit 1;
+  if mala is not null then raise exception 'La nota % ya está asignada',mala; end if;
+  select n into mala from unnest(p_notas) n left join pendientes_entrega p on p.nro=n where p.nro is null or p.anulada or p.estado not in ('pendiente','asignada') or p.detalle is null limit 1;
+  if mala is not null then raise exception 'La nota % ya no se puede asignar',mala; end if;
+  select coalesce(max(num),0)+1 into v_num from empaque_grupos where fecha=emp_hoy();
+  insert into empaque_grupos(fecha,num,asignado,notas,creado_por) values(emp_hoy(),v_num,p_para,(select array_agg(distinct n) from unnest(p_notas) n),yo.nombre) returning id into v_id;
+  insert into empaque_notas(nro,grupo_id) select distinct n,v_id from unnest(p_notas) n;
+  return v_id;
+end $$;
+
+-- 7) Marcar (p_q null = quitar la marca)
+create or replace function public.emp_marcar(p_grupo bigint, p_paso text, p_nro bigint, p_codigo text, p_q numeric, p_pide numeric default null, p_agregado text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); g empaque_grupos;
+begin
+  select * into g from empaque_grupos where id=p_grupo for update;
+  if g.id is null then raise exception 'Ese grupo ya no existe'; end if;
+  if p_q is not null and (p_q<0 or p_q>9999) then raise exception 'Cantidad no válida'; end if;
+  if p_paso='sac' then
+    if g.estado not in ('sacar','empacar') then raise exception 'El grupo % ya no se está sacando',g.num; end if;   -- al empacar: trajeron lo que faltaba
+    if g.estado='sacar' and yo.nombre<>g.asignado and yo.rol not in ('encargada','maestro') then raise exception 'Ese grupo es de %',g.asignado; end if;
+    p_nro:=0;
+  elsif p_paso='emp' then
+    if g.estado<>'empacar' then raise exception 'El grupo % no se está empacando',g.num; end if;
+    if not (p_nro = any(g.notas)) then raise exception 'La nota % no es de ese grupo',p_nro; end if;
+  else raise exception 'Paso desconocido'; end if;
+  insert into empaque_marcas(grupo_id,paso,nro,codigo,q,pide,agregado,por,upd) values(g.id,p_paso,p_nro,p_codigo,round(p_q,2),p_pide,p_agregado,yo.nombre,clock_timestamp())
+  on conflict (grupo_id,paso,nro,codigo) do update set q=excluded.q,pide=excluded.pide,agregado=excluded.agregado,por=excluded.por,upd=excluded.upd;
+end $$;
+
+-- 8) Bolsas, cajas y notas extras
+create or replace function public.emp_bultos(p_nro bigint, p_bultos jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien();
+begin
+  if yo.rol='pc' or length(p_bultos::text)>2000 then raise exception 'No permitido'; end if;
+  update empaque_notas set bultos=p_bultos,impresa_ok=case when bultos is distinct from p_bultos then false else impresa_ok end,upd=clock_timestamp() where nro=p_nro;
+  if not found then raise exception 'La nota % no está en Empaque',p_nro; end if;
+end $$;
+
+-- 9) Cambios de estado del grupo
+create or replace function public.emp_grupo(p_grupo bigint, p_accion text, p_cuadre text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); g empaque_grupos; n bigint; det jsonb; fin jsonb; jefa boolean := yo.rol in ('encargada','maestro'); t timestamptz := clock_timestamp();
+begin
+  if yo.rol='pc' then raise exception 'No permitido'; end if;
+  select * into g from empaque_grupos where id=p_grupo for update;
+  if g.id is null then raise exception 'Ese grupo ya no existe'; end if;
+  if p_accion='listo' and g.estado='sacar' and (jefa or yo.nombre=g.asignado) then
+    update empaque_grupos set estado='listo',listo_en=t,upd=t where id=g.id;
+  elsif p_accion='regresar' and g.estado='listo' and (jefa or yo.nombre=g.asignado) then
+    update empaque_grupos set estado='sacar',upd=t where id=g.id;
+  elsif p_accion='empacar' and g.estado in ('listo','empacar') then
+    update empaque_grupos set estado='empacar',empaca=yo.nombre,upd=t where id=g.id;
+  elsif p_accion='cancelar' and g.estado in ('sacar','listo') and jefa then
+    update empaque_grupos set estado='cancelado',upd=t where id=g.id;
+    delete from empaque_notas where grupo_id=g.id;
+  elsif p_accion='reabrir' and g.estado='cerrado' and jefa then
+    update empaque_grupos set estado='empacar',cerrado_en=null,upd=t where id=g.id;
+    update empaque_notas set final=null,cerrada_en=null,pedida_en=null,tomada_en=null,impresa_en=null,impresa_ok=null,impresa_error=null,upd=t where grupo_id=g.id;
+  elsif p_accion='cerrar' and g.estado='empacar' then
+    foreach n in array g.notas loop
+      if (select anulada or monica_anulada from pendientes_entrega where nro=n) then
+        update empaque_notas set final=null,cerrada_en=t,upd=t where nro=n; continue; end if;
+      det:=coalesce(emp_det_nota(n),'[]');
+      if exists(select 1 from jsonb_array_elements(det) x where not exists(select 1 from empaque_marcas m where m.grupo_id=g.id and m.paso='emp' and m.nro=n and m.codigo=x->>'c' and m.q is not null)) then
+        raise exception 'Faltan productos por marcar en la nota %',n; end if;
+      select coalesce(jsonb_agg(jsonb_build_object('c',m.codigo,'d',coalesce(x.d,m.agregado,m.codigo),'de',coalesce(x.q,0),'a',m.q) order by lower(coalesce(x.d,m.agregado,m.codigo))),'[]') into fin
+        from empaque_marcas m left join (select e->>'c' c,e->>'d' d,(e->>'q')::numeric q from jsonb_array_elements(det) e) x on x.c=m.codigo
+        where m.grupo_id=g.id and m.paso='emp' and m.nro=n and m.q is not null and (x.c is not null or m.q>0);
+      update empaque_notas set final=fin,cerrada_en=t,upd=t where nro=n;
+    end loop;
+    update empaque_grupos set estado='cerrado',cerrado_en=t,cuadre=nullif(btrim(left(p_cuadre,300)),''),upd=t where id=g.id;
+  else raise exception 'El grupo % ya cambió. Actualice la pantalla',g.num; end if;
+end $$;
+
+-- 10) Imprimir desde el teléfono (lo hace Facturación rápida en la PC) y agregar producto
+create or replace function public.emp_imprimir(p_nro bigint) returns void
+language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); e empaque_notas;
+begin
+  if yo.rol not in ('encargada','maestro') then raise exception 'Solo la encargada imprime'; end if;
+  select * into e from empaque_notas where nro=p_nro;
+  if e.final is null then raise exception 'La nota % no está cerrada',p_nro; end if;
+  if not emp_coincide(emp_det_nota(p_nro),e.final) then raise exception 'La nota % no coincide con lo empacado. Primero se modifica en Monica',p_nro; end if;
+  update empaque_notas set pedida_en=clock_timestamp(),pedida_por=yo.nombre,tomada_en=null,impresa_error=null,upd=clock_timestamp() where nro=p_nro;
+end $$;
+create or replace function public.emp_buscar(p_txt text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare t text := translate(lower(btrim(coalesce(p_txt,''))),'áéíóúüñ','aeiouun'); r jsonb;
+begin
+  perform emp_quien(); if length(t)<2 then return '[]'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object('c',codigo,'d',d)),'[]') into r from (
+    select codigo,regexp_replace(d,'^[\s\-_.*]+','') d from empaque_catalogo
+    where lower(codigo)=t or (select bool_and(translate(lower(d),'áéíóúüñ','aeiouun') like '%'||replace(replace(w,'%',''),'_','')||'%') from regexp_split_to_table(t,'\s+') w)
+    order by (lower(codigo)=t) desc,length(d),d limit 15) s;
+  return r;
+end $$;
+
+-- 11) Para la PC (usuario facturacion)
+create or replace function public.emp_pc() returns void language plpgsql stable security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); begin if yo.rol<>'pc' then raise exception 'Solo Facturación rápida'; end if; end $$;
+-- Una sola consulta cada 5 s: lo que hay que imprimir y las notas cerradas que cambiaron (la PC las guarda en memoria,
+-- así imprimir una nota normal nunca espera al internet)
+drop function if exists public.emp_pc_cola();
+drop function if exists public.emp_pc_nota(bigint);
+create or replace function public.emp_pc_cola(p_desde timestamptz default null) returns jsonb language plpgsql security definer set search_path = public as $$
+declare c jsonb; n jsonb; ahora timestamptz := clock_timestamp(); begin perform emp_pc();
+  select coalesce(jsonb_agg(jsonb_build_object('n',e.nro,'cerrada',e.final is not null,'bultos',e.bultos,'empaco',g.empaca,
+      'reviso',(select nombre from empaque_personas where rol='encargada' order by nombre limit 1))),'[]') into n
+    from empaque_notas e join empaque_grupos g on g.id=e.grupo_id where g.fecha>=emp_hoy()-2 and (p_desde is null or e.upd>p_desde) and (e.final is not null or p_desde is not null);
+  with t as (update empaque_notas set tomada_en=ahora where pedida_en is not null and tomada_en is null and pedida_en>now()-interval '10 minutes' returning nro)
+  select coalesce(jsonb_agg(nro order by nro),'[]') into c from t;
+  return jsonb_build_object('ahora',ahora,'imprimir',c,'notas',n); end $$;
+create or replace function public.emp_pc_impresa(p_nro bigint, p_det jsonb, p_error text default null) returns void language plpgsql security definer set search_path = public as $$
+begin perform emp_pc();
+  if p_error is not null then update empaque_notas set impresa_error=left(p_error,200),pedida_en=null,upd=clock_timestamp() where nro=p_nro; return; end if;
+  update empaque_notas set impresa_en=clock_timestamp(),impresa_ok=emp_coincide(emp_det(p_det),final),pedida_en=null,impresa_error=null,upd=clock_timestamp() where nro=p_nro and final is not null; end $$;
+create or replace function public.emp_pc_catalogo(p_productos jsonb) returns integer language plpgsql security definer set search_path = public as $$
+declare n integer; begin perform emp_pc();
+  if jsonb_array_length(p_productos)<100 then raise exception 'Catálogo incompleto'; end if;
+  delete from empaque_catalogo where codigo not in (select x->>0 from jsonb_array_elements(p_productos) x);
+  insert into empaque_catalogo(codigo,d) select distinct on (x->>0) x->>0,x->>1 from jsonb_array_elements(p_productos) x where coalesce(x->>0,'')<>''
+    on conflict (codigo) do update set d=excluded.d where empaque_catalogo.d<>excluded.d;
+  select count(*) into n from empaque_catalogo; return n; end $$;
+
+-- 12) Permisos: solo con sesión, solo por las funciones
+do $$
+declare f record;
+begin
+  for f in select p.oid::regprocedure sig from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like 'emp\_%' or p.proname='es_empaque') loop
+    execute format('revoke execute on function %s from public, anon',f.sig);
+    execute format('grant execute on function %s to authenticated',f.sig);
+  end loop;
+  revoke execute on function public.emp_det_nota(bigint) from authenticated;
+end $$;
+
+-- 13) Revisión: debe salir  personas 5 · tablas_sin_candado 0 · anon_puede 0
+select (select count(*) from public.empaque_personas) as personas,
+  (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relname not like 'empaque\_%'
+     and not exists(select 1 from pg_policies p where p.schemaname='public' and p.tablename=c.relname and p.policyname='sin_empaque')) as tablas_sin_candado,
+  (select count(*) from information_schema.role_routine_grants where grantee='anon' and routine_schema='public' and routine_name like 'emp\_%') as anon_puede;

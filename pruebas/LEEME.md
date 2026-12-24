@@ -186,3 +186,11 @@ borrar el último, historial y alarma (número rojo en el ⚙️) cuando cambia 
   salen de CS_ORDEN / CS_JUNTOS / CS_EXCLUIR. Si cambia allá, cambiarlo aquí.
 - `prueba-recuentos.js` + `pc-recuentos.py`: corre el código real de la PC con un Monica de mentira.
   `PC="/carpeta con los .py de la PC" node prueba-recuentos.js` (LENTA=1 prueba también la PC apagada).
+
+## Empaque (24/12/2026)
+
+`prueba-empaque.js` — tres teléfonos a la vez (Leslie, Jessie, Brenda) con `empaque/index.html` contra un Postgres local con todos los
+`.sql` del repo: permisos (los usuarios @empaque.local no leen ni cambian nada de Cobros y no les llegan precios), asignar, consolidado,
+marcar sin internet, Monica que cambia mientras sacan, empacar, agregar producto, bolsas y cajas, notas por cerrar, alarma si Monica no
+coincide, imprimir una sola vez, anuladas, reabrir y quitar la asignación. Necesita `npm i pg` y `PGURL`; antes de los `.sql` hay que crear los roles
+anon/authenticated/service_role, el esquema `extensions` con pgcrypto, `auth.jwt()` (lee `request.jwt.claims`) y las tablas `dias` y `respaldos`.

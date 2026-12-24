@@ -5561,7 +5561,7 @@ function monRepPdf(r){
 // Pedidos: reportes_pedidos con tipo mg_ficha (solo César lo puede pedir y leer) y datos {rc: acción, …}.
 // Alarma: la PC revisa los cuadros abiertos cada 30 s y deja el resultado en puente (id 'recuentos').
 const RCM=(()=>{
-const CONS_EXCLUIR=CS_EXCLUIR.filter(rx=>rx!==CS_SAL),CONS_ORDEN=CS_ORDEN,consJuntar=csJuntar,consN=csN,r2=csR2,fmt2=csF2;
+const CONS_EXCLUIR=CS_EXCLUIR,CONS_ORDEN=CS_ORDEN,consJuntar=csJuntar,consN=csN,r2=csR2,fmt2=csF2;
 const PRES_TOK='(?:\\d+(?:\\.\\d+)?|½|\\d+×½) (?:fardos?|docenas?|medios fardos|medias docenas|fdo|doc|ud)';
 const PRES_RE=new RegExp('^'+PRES_TOK+'(?: \\+ '+PRES_TOK+')*$');
 const quitarPres=s=>String(s||'').split(/\s+·\s+/).map(x=>x.trim()).filter(x=>x&&!PRES_RE.test(x.toLowerCase())).join(' · ');
@@ -7109,7 +7109,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-24.1';
+const VERSION='2026-12-24.2';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

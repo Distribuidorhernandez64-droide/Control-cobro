@@ -80,7 +80,15 @@ const monica=(n,f)=>{f(N[n][1]);return sube(n);};
   await T(je,'[data-a=tomar]').click();await je.waitForTimeout(500);ok('Yesi toma 2: empieza a sacar de una vez',(await je.locator('[data-a=listo]').count())===1&&(await je.textContent('h1'))==='Evelin Pueblo');
   await T(bre,'[data-a=tomar]').click();await bre.waitForTimeout(500);ok('Brenda ya no puede tomar el mismo: avisa y la ruta se quita',(await bre.textContent('#aviso')).includes('ya está asignada')&&!(await tejas(bre)).some(x=>x.startsWith('Evelin')),await tejas(bre));
   await le.evaluate(()=>traer());await le.waitForTimeout(300);ok('Leslie ve quién los tomó y ya no los puede dar',(await le.textContent('.ren')).includes('Yesi')&&(await le.textContent('.ren')).includes('Evelin Pueblo')&&!(await tejas(le)).some(x=>x.startsWith('Evelin')));await foto(le,'12-tomados');
-  await T(je,'[data-a=cancelar]').click();await T(je,'[data-a=cancelar2]').click();await je.waitForTimeout(500);await le.evaluate(()=>traer());await le.waitForTimeout(300);ok('Los suelta: quedan libres otra vez',(await tejas(le)).includes('Evelin Pueblo 2'));
+  // Devolver un solo pedido
+  await f(je,'salsa soya').locator('.c').click();await je.waitForTimeout(300);await T(je,'[data-a=devo]').click();await foto(je,'14-devolver');ok('Yesi no puede pasarlo a otra persona, solo devolverlo',await (async()=>{await T(je,'[data-a=dev1][data-v="107"]').click();return !(await je.locator('[data-a=dev3]').count());})());await foto(je,'15-devolver');
+  await T(je,'[data-a=dev2]').click();await je.waitForTimeout(500);await le.evaluate(()=>traer());await le.waitForTimeout(300);
+  ok('Devuelve solo uno: regresa a pendientes y el otro sigue con ella',(await tejas(le)).includes('Evelin Pueblo 1')&&(await je.textContent('.cab p'))==='IRMA'&&(await le.textContent('.ren')).includes('Yesi'));
+  ok('Lo que ya había sacado de más sale en rojo',(await f(je,'salsa soya').textContent()).includes('Ahora van 3 · sacado 4'),await f(je,'salsa soya').textContent());
+  await le.locator('.ren[data-a=sacar]').click();await T(le,'[data-a=devo]').click();await T(le,'[data-a=dev3][data-v="106|Brenda"]').click();await le.waitForTimeout(500);await bre.evaluate(()=>traer());await bre.waitForTimeout(300);await je.evaluate(()=>traer());await je.waitForTimeout(300);
+  ok('Leslie se lo pasa a Brenda: a Yesi se le quita y a Brenda le sale nuevo',(await bre.locator('.tag').count())===1&&(await bre.textContent('.g')).includes('IRMA')&&(await je.locator('.avz').count())===1&&!(await je.locator('[data-a=sacar]').count()));
+  ok('Yesi no puede devolver lo de Brenda',await (async()=>{try{await rpc('yesi@empaque.local','emp_devolver',{p_nro:106});return false;}catch(e){return /lo devuelve la encargada/.test(e.message);}})());
+  await T(bre,'[data-a=sacar]').click();await T(bre,'[data-a=devo]').click();await T(bre,'[data-a=dev2]').click();await je.waitForTimeout(200);await je.waitForTimeout(500);await le.evaluate(()=>traer());await le.waitForTimeout(300);ok('Los suelta: quedan libres otra vez',(await tejas(le)).includes('Evelin Pueblo 2'));
   await pool.query("truncate empaque_grupos,empaque_marcas,empaque_notas restart identity cascade");for(const p of [le,je,bre]){await p.evaluate(()=>traer(true));await p.waitForTimeout(300);}
   await foto(le,'1-inicio');
   const asigna=async(ns,w)=>{await entra(le,ns[0]);for(const n of ns)await T(le,`[data-a=sel][data-v="${n}"]`).click();await T(le,'[data-a=asignar]').click();await T(le,`[data-a=dar][data-v=${w}]`).click();await le.waitForTimeout(400);};
@@ -98,7 +106,7 @@ const monica=(n,f)=>{f(N[n][1]);return sube(n);};
   await num(je,'laky','1.5');ok('Escribir 1.5 de 2',(await f(je,'laky').textContent()).includes('Sacado 1.5 de 2'));
   ok('Mientras saca uno, le avisa del otro',(await je.textContent('.nue1')).includes('Evelin Pueblo'),await je.textContent('.nue1').catch(()=>''));await foto(je,'2-sacar');await todoMarcar(je);
   await monica(103,d=>{d[1].q=3;});await sinc(je);
-  ok('Monica cambió mientras saca: en rojo',(await f(je,'tortrix').textContent()).includes('Monica cambió: ahora 3 · sacado 2'));
+  ok('Monica cambió mientras saca: en rojo',(await f(je,'tortrix').textContent()).includes('Ahora van 3 · sacado 2'));
   await f(je,'tortrix').locator('.c').click();
   // No encontró 2 productos: puede terminar igual
   await f(je,'salsa soya').locator('.c').click();await num(je,'sal x arroba','0');await T(je,'[data-a=listo]').click();ok('Terminar con productos sin marcar: avisa cuáles',(await je.textContent('.hoja')).includes('1 producto sin marcar')&&(await je.textContent('.hoja')).includes('salsa soya'),await je.textContent('.hoja').catch(()=>''));await foto(je,'2b-sin-marcar');
@@ -185,7 +193,7 @@ const monica=(n,f)=>{f(N[n][1]);return sube(n);};
   await sinc(je);ok('Yesi: sus empacados en verde abajo y lo nuevo arriba',(await je.locator('[data-a=hechos]').count())===1&&(await je.textContent('h2')).includes('Por sacar'));await foto(je,'10-yesi');
   await je.evaluate(()=>{fuera=Date.now()-60000;volver();});await je.waitForTimeout(500);ok('Al volver a la app se actualiza sola',(await je.textContent('#aviso')).includes('Actualizado'));
   // Cancelar
-  await sinc(le);await le.locator('[data-a=sacar]',{hasText:'Evelin Pueblo'}).click();await T(le,'[data-a=cancelar]').click();await T(le,'[data-a=cancelar2]').click();await le.waitForTimeout(500);ok('Quitar la asignación: Irma regresa a Sin asignar',(await tejas(le)).includes('Evelin Pueblo 1'));
+  await sinc(le);await le.locator('[data-a=sacar]',{hasText:'Evelin Pueblo'}).click();await T(le,'[data-a=devo]').click();await T(le,'[data-a=dev2]').click();await le.waitForTimeout(500);ok('Quitar la asignación: Irma regresa a Sin asignar',(await tejas(le)).includes('Evelin Pueblo 1'));
   // Feriado: hoy 0 notas de ayer, pero sí de hace 3 días
   const h3=new Date(Date.now()-3*864e5).toLocaleDateString('en-CA',{timeZone:'America/Guatemala'});N[90]=['VIEJA',[L('soy','salsa soya ina 5oz ud',1,5)]];V[90]='edwin (san rafael)';await sube(90,h3);await le.evaluate(()=>traer(true));await le.waitForTimeout(400);
   ok('Después de un feriado se ven los pedidos del último día, aparte',(await le.locator('[data-a=ayer]').count())===1&&!(await tejas(le)).some(x=>x.includes('Rafael')));await T(le,'[data-a=ayer]').click();ok('Al tocarlo se abren',(await tejas(le)).includes('Edwin San Rafael 1'));await foto(le,'13-inicio');

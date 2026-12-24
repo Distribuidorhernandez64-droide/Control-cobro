@@ -244,7 +244,7 @@ begin
     update empaque_grupos set estado='sacar',upd=t where id=g.id;
   elsif p_accion='empacar' and g.estado in ('listo','empacar') then
     update empaque_grupos set estado='empacar',empaca=yo.nombre,upd=t where id=g.id;
-  elsif p_accion='cancelar' and g.estado in ('sacar','listo') and (jefa or (g.estado='sacar' and yo.nombre=g.asignado and g.creado_por=yo.nombre)) then
+  elsif p_accion='cancelar' and g.estado in ('sacar','listo') and (jefa or (g.estado='sacar' and yo.nombre=g.asignado)) then
     update empaque_grupos set estado='cancelado',upd=t where id=g.id;
     delete from empaque_notas where grupo_id=g.id;
   elsif p_accion='cerrar' and g.estado='empacar' then
@@ -254,6 +254,25 @@ begin
     end loop;
     update empaque_grupos set estado='cerrado',cerrado_en=t,cuadre=nullif(btrim(left(p_cuadre,300)),''),upd=t where id=g.id;
   else raise exception 'El grupo % ya cambió. Actualice la pantalla',g.num; end if;
+end $$;
+
+-- 9a) Devolver UN pedido: sale del grupo y regresa a pendientes, o pasa a otra persona (p_para, solo Leslie y César)
+create or replace function public.emp_devolver(p_nro bigint, p_para text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); g empaque_grupos; jefa boolean := yo.rol in ('encargada','maestro'); t timestamptz := clock_timestamp();
+begin
+  if yo.rol='pc' then raise exception 'No permitido'; end if;
+  select x.* into g from empaque_grupos x join empaque_notas y on y.grupo_id=x.id where y.nro=p_nro for update of x;
+  if g.id is null then raise exception 'Ese pedido ya está en pendientes'; end if;
+  if exists(select 1 from empaque_notas where nro=p_nro and cerrada_en is not null) then raise exception 'Ese pedido ya se empacó'; end if;
+  if not (g.estado in ('sacar','listo','empacar') and (jefa or (g.estado='sacar' and yo.nombre=g.asignado))) then raise exception 'Ese pedido lo devuelve la encargada'; end if;
+  if p_para is not null and not jefa then raise exception 'Solo la encargada asigna a otra persona'; end if;
+  delete from empaque_marcas where grupo_id=g.id and paso='emp' and nro=p_nro;
+  delete from empaque_notas where nro=p_nro;
+  if cardinality(array_remove(g.notas,p_nro))=0 then update empaque_grupos set estado='cancelado',upd=t where id=g.id;
+  else update empaque_grupos set notas=array_remove(notas,p_nro),upd=t where id=g.id; end if;
+  insert into empaque_registro(quien,que,nro,detalle) values(yo.nombre,case when p_para is null then 'devolvió a pendientes' else 'pasó a otra persona' end,p_nro,jsonb_build_object('de',g.asignado,'a',p_para));
+  if p_para is not null then perform emp_asignar(array[p_nro],p_para); end if;
 end $$;
 
 -- 9b) Cerrar UN pedido (los demás del grupo pueden seguir pendientes) y abrirlo para corregir

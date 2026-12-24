@@ -156,7 +156,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-24.8';
+const VERSION='2026-12-24.9';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): aquí nunca llegan precios ni dinero.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -309,8 +309,8 @@ function sacar(){
   const t=ord(Object.values(cons(g))),E=t.map(x=>est(mk(g,'sac',0,x.c),x.q)),f=E.filter(e=>!e||e==='mal').length,inc=E.filter(e=>e==='pa').length,puede=g.asignado===D.yo.nombre||jefa();
   app.innerHTML=cima()+`<div class="body">${cab(dg(g)+gn(g),esc(nom(g)))}
   <div class="falta ${f?'':'ok'}">${f?'Faltan '+f:'Todo sacado'}</div><div class="seg">${E.map(e=>`<i class="${e&&e!=='mal'?'s':'m'}"></i>`).join('')}</div>
-  <div class="lista">${t.map((x,i)=>{const m=mk(g,'sac',0,x.c),e=E[i],q=m?r2(m.q):0;return fila(x.c,x.d,e==='pa'?q:x.q,e,(e==='mal'?(x.q?`Monica cambió: ahora ${x.q} · sacado ${q}`:`Ya no se necesita · sacado ${q}`):e==='pa'?(q?`Sacado ${q} de ${x.q}`:'No hay'):'')+(x.ms.length?`<br>${esc(x.ms.join(' · '))}`:''));}).join('')}</div>
-  ${jefa()?'<button class="link" data-a="cancelar">Quitar la asignación</button>':g.tomo&&g.asignado===D.yo.nombre?'<button class="link" data-a="cancelar">Soltar estos pedidos</button>':''}</div>`
+  <div class="lista">${t.map((x,i)=>{const m=mk(g,'sac',0,x.c),e=E[i],q=m?r2(m.q):0;return fila(x.c,x.d,e==='pa'?q:x.q,e,(e==='mal'?(x.q?`Ahora van ${x.q} · sacado ${q}`:`Regresar a su lugar ${q}`):e==='pa'?(q?`Sacado ${q} de ${x.q}`:'No hay'):'')+(x.ms.length?`<br>${esc(x.ms.join(' · '))}`:''));}).join('')}</div>
+  ${puede?'<button class="link" data-a="devo">Devolver un pedido</button>':''}</div>`
   +(puede?pie(`<button class="btn" data-a="listo">Listo para empacar</button>${f||inc?`<p>${[f&&pl(f,'sin marcar','sin marcar'),inc&&pl(inc,'incompleto','incompletos')].filter(Boolean).join(' · ')}</p>`:''}`):'');}
 function empacar(){
   const g=G(S.g);if(!g||g.estado!=='empacar'){S.v='home';return pintar();}
@@ -321,7 +321,7 @@ function empacar(){
   ${p.an?'<div class="vacio"><b>Nota anulada en Monica</b>No se empaca. Lo sacado queda en la mesa.</div>':ce?tarjetaNota({g,n,...cierre(n)}):`<div class="lista">${L.map(l=>{const m=mk(g,'emp',n,l.c),e=est(m,l.q),s=m?r2(m.q):0,me=mesa(g,l.c),sa=mk(g,'sac',0,l.c),po=pone(g,n,l.c);
     if(!l.q&&m)return fila(l.c,l.d,s,l.ag?'pa':'mal',l.ag?'Agregado · no estaba en la nota':'Ya no está en la nota','quitaad');
     return fila(l.c,l.d,e==='pa'?s:e?l.q:po,e||(me<=0?'no':me<l.q?'po':''),(e==='mal'?`Monica cambió: ahora ${l.q} · en la caja ${s}`:e==='ok'?'':e==='pa'?(s>l.q?`Van ${s} · la nota pide ${l.q}`:s?`Van ${s} de ${l.q}`:'No va'):me<=0?(!sa?esc(g.asignado)+' no lo marcó':!(sa.q>0)?'No hay, según '+esc(sa.por):'Ya no queda en la mesa'):me<l.q?`Pide ${l.q} · en la mesa hay ${me}`:'')+(l.m?`<br>${esc(l.m)}`:''));}).join('')}</div>
-  <button class="mas" data-a="mas">+ Agregar producto</button>`}</div>`
+  <button class="mas" data-a="mas">+ Agregar producto</button>`}${jefa()&&v.some(x=>!cerr(x))?'<button class="link" data-a="devo">Devolver un pedido</button>':''}</div>`
   +pie(todo?'<button class="btn" data-a="cerrar_g">Terminar grupo</button>'
     :p.an||ce?`<button class="btn ${ce&&!p.an&&D.acceso&&cierre(n).s!=='ok'?'sec':''}" data-a="ped" data-v="${sig}">Seguir con ${esc(corto(Pd(sig).c))}</button>`
     :!hayMarca(g,n)?'<p>Marcar lo que va en la caja</p>':pieEmp(g,n));}
@@ -403,8 +403,14 @@ const A={
  tomar(){hacer('emp_asignar',{p_notas:S.sel,p_para:D.yo.nombre},id=>{S.sel=[];ir('sacar',+id);}).then(b=>{if(b===false)pintar();});},
  dar(w){hacer('emp_asignar',{p_notas:S.sel,p_para:w},()=>{S.sel=[];ir(libres().some(p=>S.v==='ruta'&&ruta(p)===S.r&&p.f===S.f)?'ruta':'home');toast('Asignado a '+esc(w));});},
  sacar(v){ir('sacar',+v);},
- cancelar(){const g=G(S.g);hoja(`<h3>${jefa()?'¿Quitar la asignación?':'¿Soltar estos pedidos?'}</h3><p>${gn(g)}: los pedidos quedan libres otra vez y se borra lo marcado.</p><button class="btn mal" data-a="cancelar2">${jefa()?'Quitar':'Soltar'}</button><button class="btn sec" data-a="cerrar">Regresar</button>`);},
- cancelar2(){hacer('emp_grupo',{p_grupo:S.g,p_accion:'cancelar'},()=>ir('home'));},
+ // Devolver: un pedido regresa a pendientes, o Leslie se lo pasa a otra persona
+ devo(){const g=G(S.g),l=vivas(g).filter(n=>!cerr(n));if(l.length===1)return A.dev1(l[0]);
+   hoja(`<h3>Devolver un pedido</h3>${l.map(n=>`<button class="op" data-a="dev1" data-v="${n}">${esc(corto(Pd(n).c))}</button>`).join('')}${g.estado==='sacar'?'<button class="link" style="margin:0 auto" data-a="cancelar">Devolver todos</button>':''}<button class="btn sec" data-a="cerrar">Regresar</button>`);},
+ dev1(n){const g=G(S.g),ya=Object.keys(D.mk).some(k=>k.startsWith(g.id+'|sac|')&&D.mk[k].q>0);
+   hoja(`<h3>${esc(corto(Pd(n).c))}</h3><p>${ya&&g.notas.length>1?'Lo que ya se sacó de este pedido sale en rojo en la lista.':'Regresa a pendientes para que lo saque otra persona.'}</p><button class="btn" data-a="dev2" data-v="${n}">Devolver a pendientes</button>${jefa()?D.personas.filter(w=>w!==g.asignado).map(w=>`<button class="op" data-a="dev3" data-v="${n}|${esc(w)}">Pasar a ${esc(w)}</button>`).join(''):''}<button class="btn sec" data-a="cerrar">Regresar</button>`);},
+ dev2(n){devolver(+n,null);},dev3(v){const i=v.indexOf('|');devolver(+v.slice(0,i),v.slice(i+1));},
+ cancelar(){hoja(`<h3>¿Devolver todos?</h3><p>Regresan a pendientes y se borra lo marcado.</p><button class="btn mal" data-a="cancelar2">Devolver todos</button><button class="btn sec" data-a="cerrar">Regresar</button>`);},
+ cancelar2(){hacer('emp_grupo',{p_grupo:S.g,p_accion:'cancelar'},()=>{ir('home');toast('De regreso en pendientes');});},
  listo(){const g=G(S.g),f=ord(Object.values(cons(g))).filter(x=>{const e=est(mk(g,'sac',0,x.c),x.q);return !e||e==='mal';});if(!f.length)return A.listo2();
    hoja(`<h3>${pl(f.length,'producto sin marcar','productos sin marcar')}</h3><p>Leslie los ve en rojo al empacar y decide.</p>${f.map(x=>`<div class="op"><span>${esc(x.d)}</span><small>${x.q}</small></div>`).join('')}<button class="btn" data-a="listo2">Terminar así</button><button class="btn sec" data-a="cerrar">Seguir buscando</button>`);},
  listo2(){hacer('emp_grupo',{p_grupo:S.g,p_accion:'listo'},()=>{ir('home');toast('Listo para empacar');});},
@@ -469,6 +475,7 @@ const A={
  cod3(){const w=N.w;hacer('emp_poner_codigo',{p_nombre:w,p_codigo:null},()=>{A.pers(w);toast('Acceso quitado');});},
  impr(n){A.bul(n);}
 };
+const devolver=(n,w)=>{const c=esc(corto(Pd(n).c));hacer('emp_devolver',{p_nro:n,p_para:w},()=>{S.p=0;if(G(S.g).estado==='cancelado')ir('home');else{hoja('');pintar();}toast(w?c+' pasó a '+esc(w):c+' regresó a pendientes');}).then(revisar);};
 // Si la base no aceptó (la nota cambió), se quita el cuadro viejo para volver a ver el pedido
 function revisar(bien){if(bien===false&&!sinRed)hoja('');}
 function sigue(n){const g=G((D.nt[n]||{}).grupo_id);if(S.v==='cor'||!g||g.estado!=='empacar'){hoja('');return pintar();}const s=vivas(g).find(x=>!cerr(x));S.g=g.id;if(s){S.p=s;ir('emp');}else{S.p=n;ir('emp');A.cerrar_g();}}

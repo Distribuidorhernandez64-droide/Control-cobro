@@ -127,6 +127,12 @@ create or replace function public.emp_det(det jsonb) returns jsonb language sql 
            coalesce(string_agg(nullif(btrim(x->>'m'),''),' · '),'') as m
     from jsonb_array_elements(case when jsonb_typeof(det)='array' then det else '[]'::jsonb end) x
     where public.emp_va(x->>'d') group by x->>'c' having sum((x->>'q')::numeric) > 0) s $$;
+-- ¿La nota lleva otros productos que no son de empaque (gaseosas)?
+create or replace function public.emp_otros(det jsonb) returns boolean language sql immutable as $$
+  select exists(select 1 from jsonb_array_elements(case when jsonb_typeof(det)='array' then det else '[]'::jsonb end) x where not public.emp_va(x->>'d') and (x->>'q')::numeric>0) $$;
+-- ¿La PC está modificando esta nota, o la acaba de modificar (Cobros tarda unos segundos en enterarse)?
+create or replace function public.emp_en_modif(e empaque_notas) returns boolean language sql stable as $$
+  select e.modif_en is not null and e.modif_error is null and coalesce(e.modif_hecha,e.modif_en)>now()-interval '90 seconds' $$;
 create or replace function public.emp_det_nota(p_nro bigint) returns jsonb language sql stable security definer set search_path = public as $$
   select emp_det(case when monica_cambio and monica_detalle is not null then monica_detalle else detalle end) from pendientes_entrega where nro=p_nro $$;
 -- ¿Estos productos (Monica o la hoja impresa) son exactamente lo que se empacó?
@@ -146,7 +152,7 @@ begin
     'extras',case when p_desde is null or exists(select 1 from empaque_extras where upd>p_desde) then (select coalesce(jsonb_agg(nombre order by usos desc,upd desc),'[]') from (select * from empaque_extras where not oculto order by usos desc,upd desc limit 40) x) end,
     'edad',(select extract(epoch from now()-visto_en)::int from puente where id='facturacion'),'yo',jsonb_build_object('nombre',yo.nombre,'rol',yo.rol),
     'personas',(select jsonb_agg(nombre order by case rol when 'encargada' then 1 else 0 end,nombre) from empaque_personas where rol in ('empaca','encargada')),
-    'pedidos',(select coalesce(jsonb_agg(jsonb_build_object('n',p.nro,'f',p.fecha,'h',p.hora,'c',p.cliente,'v',p.vendedor,'an',p.anulada or p.monica_anulada or p.estado='descartada','sal',p.estado='enviada',
+    'pedidos',(select coalesce(jsonb_agg(jsonb_build_object('n',p.nro,'f',p.fecha,'h',p.hora,'c',p.cliente,'v',p.vendedor,'an',p.anulada or p.monica_anulada or p.estado='descartada','sal',p.estado='enviada','o',emp_otros(case when p.monica_cambio and p.monica_detalle is not null then p.monica_detalle else p.detalle end),
         'l',emp_det(case when p.monica_cambio and p.monica_detalle is not null then p.monica_detalle else p.detalle end))),'[]')
       from pendientes_entrega p where p.fecha>=d and (p_desde is null or p.cambiado_en>p_desde)
         and (p.estado<>'enviada' or p_desde is not null or exists(select 1 from empaque_notas e where e.nro=p.nro))),
@@ -237,22 +243,29 @@ begin
 end $$;
 
 -- 9b) Cerrar UN pedido (los demás del grupo pueden seguir pendientes) y abrirlo para corregir
-create or replace function public.emp_cerrar_nota(p_nro bigint) returns void
+-- Lo que no se marcó NO va (0). p_vio = lo que la persona vio en la pantalla {código:[pedía,va]}: si Monica u otro teléfono
+-- lo cambió mientras tanto, no se cierra; así se modifica exactamente lo que aprobó.
+drop function if exists public.emp_cerrar_nota(bigint);
+drop function if exists public.emp_imprimir(bigint);
+drop function if exists public.emp_modificar(bigint,text);
+create or replace function public.emp_cerrar_nota(p_nro bigint, p_vio jsonb) returns void
 language plpgsql security definer set search_path = public as $$
-declare yo empaque_personas := emp_quien(); g empaque_grupos; e empaque_notas; det jsonb; fin jsonb; falta text; t timestamptz := clock_timestamp();
+declare yo empaque_personas := emp_quien(); g empaque_grupos; e empaque_notas; det jsonb; fin jsonb; t timestamptz := clock_timestamp();
 begin
   if yo.rol='pc' then raise exception 'No permitido'; end if;
   select x.* into g from empaque_grupos x join empaque_notas y on y.grupo_id=x.id where y.nro=p_nro for update of x;
   select * into e from empaque_notas where nro=p_nro for update;
   if g.id is null or g.estado<>'empacar' then raise exception 'La nota % no se está empacando',p_nro; end if;
   if e.cerrada_en is not null then return; end if;
-  if e.bultos is null then raise exception 'Faltan las bolsas y cajas de la nota %',p_nro; end if;
+  if not exists(select 1 from empaque_marcas m where m.grupo_id=g.id and m.paso='emp' and m.nro=p_nro and m.q is not null) then raise exception 'No hay nada marcado en la nota %',p_nro; end if;
   det:=coalesce(emp_det_nota(p_nro),'[]');
-  select x->>'d' into falta from jsonb_array_elements(det) x where not exists(select 1 from empaque_marcas m where m.grupo_id=g.id and m.paso='emp' and m.nro=p_nro and m.codigo=x->>'c' and m.q is not null) limit 1;
-  if falta is not null then raise exception 'Falta marcar %',falta; end if;
-  select coalesce(jsonb_agg(jsonb_build_object('c',m.codigo,'d',coalesce(x.d,m.agregado,m.codigo),'de',coalesce(x.q,0),'a',m.q) order by lower(coalesce(x.d,m.agregado,m.codigo))),'[]') into fin
-    from empaque_marcas m left join (select i->>'c' c,i->>'d' d,(i->>'q')::numeric q from jsonb_array_elements(det) i) x on x.c=m.codigo
-    where m.grupo_id=g.id and m.paso='emp' and m.nro=p_nro and m.q is not null and (x.c is not null or m.q>0);
+  select coalesce(jsonb_agg(jsonb_build_object('c',c,'d',d,'de',de,'a',a) order by lower(d)),'[]') into fin from (
+    select coalesce(x.c,m.codigo) c,coalesce(x.d,m.agregado,m.codigo) d,coalesce(x.q,0) de,coalesce(m.q,0) a
+    from (select i->>'c' c,i->>'d' d,(i->>'q')::numeric q from jsonb_array_elements(det) i) x
+    full join (select * from empaque_marcas where grupo_id=g.id and paso='emp' and nro=p_nro and q is not null) m on x.c=m.codigo
+    where x.c is not null or m.q>0) s;
+  if p_vio is distinct from (select coalesce(jsonb_object_agg(x->>'c',jsonb_build_array(x->'de',x->'a')),'{}') from jsonb_array_elements(fin) x) then
+    raise exception 'La nota % cambió mientras se empacaba. Revisar y volver a tocar',p_nro; end if;
   update empaque_notas set final=fin,cerrada_en=t,upd=t where nro=p_nro;
   insert into empaque_registro(quien,que,nro,detalle) values(yo.nombre,'cerró',p_nro,fin);
 end $$;
@@ -271,14 +284,18 @@ begin
 end $$;
 
 -- 10) Imprimir desde el teléfono (lo hace Facturación rápida en la PC) y agregar producto
-create or replace function public.emp_imprimir(p_nro bigint) returns void
+-- Guarda bolsas y cajas, cierra el pedido si iba completo y lo manda a imprimir. Si Monica todavía se está modificando,
+-- queda en espera y la PC la imprime sola al terminar.
+create or replace function public.emp_imprimir(p_nro bigint, p_bultos jsonb default null, p_vio jsonb default null) returns void
 language plpgsql security definer set search_path = public as $$
 declare yo empaque_personas := emp_quien(); e empaque_notas;
 begin
   if not emp_acceso(yo) then raise exception 'Sin acceso para imprimir. Lo da César'; end if;
-  select * into e from empaque_notas where nro=p_nro;
+  if p_vio is not null then perform emp_cerrar_nota(p_nro,p_vio); end if;
+  if p_bultos is not null then perform emp_bultos(p_nro,p_bultos); end if;
+  select * into e from empaque_notas where nro=p_nro for update;
   if e.final is null then raise exception 'La nota % no está cerrada',p_nro; end if;
-  if not emp_coincide(emp_det_nota(p_nro),e.final) then raise exception 'La nota % no coincide con lo empacado. Primero se modifica en Monica',p_nro; end if;
+  if not emp_coincide(emp_det_nota(p_nro),e.final) and not emp_en_modif(e) then raise exception 'La nota % no coincide con lo empacado. Primero se modifica en Monica',p_nro; end if;
   update empaque_notas set pedida_en=clock_timestamp(),pedida_por=yo.nombre,tomada_en=null,impresa_error=null,upd=clock_timestamp() where nro=p_nro;
   insert into empaque_registro(quien,que,nro) values(yo.nombre,'autorizó imprimir',p_nro);
 end $$;
@@ -299,7 +316,7 @@ begin
   end if;
   insert into empaque_registro(quien,que,detalle) values(yo.nombre,case when p_codigo is null then 'quitó el acceso' else 'dio acceso' end,to_jsonb(q.nombre));
 end $$;
-create or replace function public.emp_modificar(p_nro bigint, p_codigo text default null) returns jsonb
+create or replace function public.emp_modificar(p_nro bigint, p_codigo text default null, p_vio jsonb default null) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare yo empaque_personas := emp_quien(); e empaque_notas; k empaque_codigo; p pendientes_entrega; malo text;
 begin
@@ -312,12 +329,13 @@ begin
       return jsonb_build_object('ok',false,'msg','Código incorrecto'); end if;
     update empaque_codigo set fallos=0,hasta=null where correo=yo.correo;
   end if;
+  if p_vio is not null then perform emp_cerrar_nota(p_nro,p_vio); end if;
   select * into e from empaque_notas where nro=p_nro for update; select * into p from pendientes_entrega where nro=p_nro;
   if e.final is null then raise exception 'La nota % no está cerrada',p_nro; end if;
   if p.anulada or p.monica_anulada then raise exception 'La nota % está anulada',p_nro; end if;
   if p.estado='enviada' then raise exception 'La nota % ya salió en ruta. La modifica César',p_nro; end if;
   if emp_coincide(emp_det_nota(p_nro),e.final) then return jsonb_build_object('ok',true); end if;
-  if not exists(select 1 from jsonb_array_elements(e.final) x where (x->>'a')::numeric>0) then raise exception 'No se empacó nada. La nota la anula César'; end if;
+  if not exists(select 1 from jsonb_array_elements(e.final) x where (x->>'a')::numeric>0) and not emp_otros(case when p.monica_cambio and p.monica_detalle is not null then p.monica_detalle else p.detalle end) then raise exception 'No se empacó nada. La nota la anula César'; end if;
   select x->>'d' into malo from jsonb_array_elements(emp_det_nota(p_nro)) x where not exists(select 1 from jsonb_array_elements(e.final) f where f->>'c'=x->>'c') limit 1;
   if malo is not null then raise exception 'Agregaron % en Monica después de cerrar. Abrir el grupo y revisar',malo; end if;
   if e.modif_en is not null and e.modif_error is null and e.modif_hecha is null and e.modif_en>now()-interval '60 seconds' then return jsonb_build_object('ok',true); end if;
@@ -349,14 +367,15 @@ declare c jsonb; n jsonb; m jsonb; ahora timestamptz := clock_timestamp(); begin
   select coalesce(jsonb_agg(jsonb_build_object('n',e.nro,'cerrada',e.final is not null,'bultos',e.bultos,'empaco',g.empaca,
       'reviso',(select nombre from empaque_personas where rol='encargada' order by nombre limit 1))),'[]') into n
     from empaque_notas e join empaque_grupos g on g.id=e.grupo_id where g.fecha>=emp_hoy()-2 and (p_desde is null or e.upd>p_desde) and (e.final is not null or p_desde is not null);
-  with t as (update empaque_notas set tomada_en=ahora where pedida_en is not null and tomada_en is null and pedida_en>now()-interval '10 minutes' returning nro)
+  with t as (update empaque_notas set tomada_en=ahora where pedida_en is not null and tomada_en is null and pedida_en>now()-interval '10 minutes'
+      and (emp_coincide(emp_det_nota(nro),final) or (modif_hecha>now()-interval '90 seconds' and modif_error is null)) returning nro)
   select coalesce(jsonb_agg(nro order by nro),'[]') into c from t;
   with t as (update empaque_notas set modif_tomada=ahora where modif_en is not null and modif_tomada is null and modif_en>now()-interval '2 minutes' returning nro,final,modif_por)
   select coalesce(jsonb_agg(jsonb_build_object('n',nro,'final',final,'por',modif_por) order by nro),'[]') into m from t;
   return jsonb_build_object('ahora',ahora,'desde',ahora-interval '3 seconds','imprimir',c,'modificar',m,'notas',n); end $$;
 create or replace function public.emp_pc_modificada(p_nro bigint, p_error text default null) returns void language plpgsql security definer set search_path = public as $$
 begin perform emp_pc();
-  update empaque_notas set modif_error=left(p_error,200),modif_hecha=case when p_error is null then clock_timestamp() end,upd=clock_timestamp() where nro=p_nro; end $$;
+  update empaque_notas set modif_error=left(p_error,200),modif_hecha=case when p_error is null then clock_timestamp() end,pedida_en=case when p_error is null then pedida_en end,upd=clock_timestamp() where nro=p_nro; end $$;
 create or replace function public.emp_pc_impresa(p_nro bigint, p_det jsonb, p_error text default null) returns void language plpgsql security definer set search_path = public as $$
 begin perform emp_pc();
   if p_error is not null then update empaque_notas set impresa_error=left(p_error,200),pedida_en=null,upd=clock_timestamp() where nro=p_nro; return; end if;

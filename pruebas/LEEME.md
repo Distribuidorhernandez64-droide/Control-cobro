@@ -199,3 +199,7 @@ Con `GOTRUE=http://127.0.0.1:9999` prueba también que las personas creadas en l
 
 `prueba-areas.js` — revisa con todo el catálogo que cada producto salga en carga (gaseosas) o en empaque, en una y solo una. Correrla siempre
 que se quite o agregue algo en CS_EXCLUIR, CONS_EXCLUIR o emp_va.
+
+`prueba-dia-al-dia.js` — dos teléfonos (26/12/2026, v2026-12-26.1): el dinero recibido en uno sale solo en el otro en
+unos 10 s aunque ahí se esté armando otra ruta; sin cambios no se repinta nada ni se baja el día completo; mientras se
+desliza no se repinta ("temblor"); lo que se está escribiendo no se borra. Usa `nube-simulada.js`.

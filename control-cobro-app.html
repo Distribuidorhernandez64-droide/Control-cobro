@@ -1317,14 +1317,14 @@ function unirRuteros(mios, otros){
 }
 let guardando=false, guardarPend=false, _cargando=true;
 let _errGuardar=''; // por qué falló el último guardado (para avisar la verdad)
-let miUltimoGuardado=null, _timerGuardar=null, _autoOcupado=false, _ultimoVisto=null;
+let miUltimoGuardado=null, _timerGuardar=null, _guardEnCurso=0;
 
 let ruteros=[];
 const PALETA=['#2fae74','#3a7bd5','#d4583e','#9b59b6','#e8902a','#1ab5a5','#c2407a','#5d6d7e'];
 function colorRutero(r){const i=ruteros.indexOf(r);return PALETA[i%PALETA.length];}
 let viajes=[];
 let cargas=[];   // 8/12/2026: hojas de carga del día (ver HOJA DE CARGA)
-const CG={recien:new Set(),id:null,tmp:null,hist:{},tg:null,guardando:false,otra:false,sinc:false,visto:null,d:null,filas:[],mi:null,mq:0,ag:null,mandar:null};
+const CG={recien:new Set(),id:null,tmp:null,hist:{},tg:null,guardando:false,otra:false,d:null,filas:[],mi:null,mq:0,ag:null,mandar:null};
 let selRutero=null, idv=1, idp=1;
 let viajeAbierto=null; // id del viaje cerrado que se está viendo expandido
 let vistaDetalle=false; // false = lista de vendedores; true = adentro de un vendedor
@@ -1342,6 +1342,44 @@ function dotSync(estado){
 function escribiendoAhora(){
   const a=document.activeElement;
   return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA');
+}
+// ===== PINTAR SIN MOLESTAR (26/12/2026) =====
+// Lo que llega solo (revisión de cada 10 s) no se pinta mientras el dedo está en la pantalla o la lista se está
+// moviendo (eso era el "temblor"), y si no cambió nada no se toca la pantalla. Lo que hace el usuario se pinta de inmediato.
+const QT={dedo:0,t:0,mov:0,timer:null,pend:new Set()};
+let _fondo=false;
+['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,e=>{
+  QT.dedo=e.touches?e.touches.length:0;QT.t=Date.now();},{passive:true,capture:true}));
+document.addEventListener('scroll',()=>{QT.mov=Date.now();},{passive:true,capture:true});
+// El dedo cuenta 1.5 s desde su último movimiento (si se borró lo que tocaba, el teléfono no avisa que lo levantó)
+function qtQuieta(){const a=Date.now();return !(QT.dedo&&a-QT.t<1500)&&a-QT.t>120&&a-QT.mov>220;}
+// Hay algo abierto o a medio escribir adentro de un vendedor: no se repinta encima
+function qtZonaOcupada(){
+  if(escribiendoAhora())return true;
+  const z=document.getElementById('zona');if(!z)return false;
+  return !!z.querySelector('.pbox.open')||[...z.querySelectorAll('.anotabar input')].some(i=>i.value);
+}
+function pintarFondo(que){QT.pend.add(que);qtSoltar();}
+function qtSoltar(){
+  clearTimeout(QT.timer);QT.timer=null;
+  if(!QT.pend.size)return;
+  if(!qtQuieta()){QT.timer=setTimeout(qtSoltar,120);return;}
+  const p=[...QT.pend];QT.pend.clear();
+  _fondo=true;
+  try{
+    if(p.includes('panel')&&PE.abierto)peRenderPanel();
+    if(p.includes('vista')&&PE.vista)peRenderVista();
+    if(p.includes('zona')){
+      if(qtZonaOcupada()){try{recalc();}catch(e){}QT.pend.add('zona');}   // el total de arriba sí se pone al día
+      else{const sy=window.scrollY;renderZona();if(Math.abs(window.scrollY-sy)>1)window.scrollTo(0,sy);}
+    }
+  }finally{_fondo=false;}
+  if(QT.pend.size)QT.timer=setTimeout(qtSoltar,1000);
+}
+// Pone el HTML; si es una pintada de fondo y quedaría igual, no toca nada. Devuelve si pintó.
+function ponerHTML(el,html){
+  if(_fondo&&el.__h===html&&el.__f===el.firstElementChild)return false;
+  el.innerHTML=html;el.__h=html;el.__f=el.firstElementChild;return true;
 }
 // Une los pedidos de las dos versiones de un mismo viaje: manda la versión
 // ganadora, pero se rescatan los pedidos que sólo tenía la perdedora (los que
@@ -1408,10 +1446,12 @@ async function respaldar(estado,marca,motivo){
   }catch(e){console.log('respaldo no guardado:',e&&e.message);}
 }
 
+// Guardados que hace la app sola (no por un toque): se pintan sin molestar
+const GUARDA_SOLO=new Set(['montos al día con Monica','devolución desde Monica']);
 async function guardarAhora(motivo){
   if(modoLectura)return true;
   dotSync('save');
-  _errGuardar='';
+  _errGuardar='';_guardEnCurso++;
   try{
     // 1) Traer lo último de la nube ANTES de escribir
     let nube=null;
@@ -1495,7 +1535,7 @@ async function guardarAhora(motivo){
     if(error){_errGuardar='la nube no aceptó el guardado';try{renderZona();}catch(_){}dotSync('off');console.log('guardar error:',error.message||JSON.stringify(error));return false;}
     miUltimoGuardado=marca;dotSync('ok');
     if(motivo!=='carga')respaldar(estado,marca,motivo); // copia de seguridad, sin esperarla (cada toque de la carga no deja copia)
-    renderZona();recalc();
+    if(GUARDA_SOLO.has(motivo))pintarFondo('zona');else{renderZona();recalc();}
     return true;
   }catch(e){
     dotSync('off');
@@ -1503,13 +1543,14 @@ async function guardarAhora(motivo){
     _errGuardar='sin conexión con la nube';try{renderZona();}catch(_){}
     console.log('guardar err:',msg);
     return false;
-  }
+  }finally{_guardEnCurso--;}
 }
 // Carga el estado del día desde la nube
 async function cargarNube(){
   try{
-    const{data,error}=await sb.from('dias').select('estado').eq('fecha',HOY).maybeSingle();
+    const{data,error}=await sb.from('dias').select('estado,actualizado_en').eq('fecha',HOY).maybeSingle();
     if(error)throw error;
+    DIA.visto=data&&data.actualizado_en||null;DIA.cola=null;
     // 10/12/2026: si hoy todavía no tiene nada guardado, se empieza en blanco. Antes se quedaba lo que había
     // en pantalla (por ejemplo el día anterior que se estaba viendo) y podía guardarse como si fuera de hoy.
     if(!data||!data.estado){ruteros=[];viajes=[];auditoria=[];idv=1;idp=1;cargas=[];return true;}
@@ -1566,7 +1607,7 @@ function recalc(){
   viajes.forEach(v=>{if(v.cerrado)v.pedidos.forEach(p=>{if(p.estado==='credito'&&creditoDe(p)>0)credNombres.push(p.nombre+' ('+v.rutero+') '+q(creditoDe(p)));});});
   let subHtml=sub.join(' · ');
   if(credNombres.length)subHtml+=`<div style="font-size:11.5px;font-weight:600;margin-top:3px;opacity:.85;line-height:1.4">📋 ${credNombres.join(' · ')}</div>`;
-  document.getElementById('daySub').innerHTML=subHtml;
+  const ds=document.getElementById('daySub');if(ds.__h!==subHtml){ds.innerHTML=subHtml;ds.__h=subHtml;}
   // Rutas en curso: una carita por cada viaje que salió y del que aún no se
   // recibe el dinero. Tocar una lleva directo a esa ruta (igual que antes).
   const al=document.getElementById('alerta');
@@ -2563,7 +2604,7 @@ function renderZona(){
   medirEncabezado();
   // LISTA de vendedores (estilo chats)
   if(!vistaDetalle){
-    cont.innerHTML=renderLista();
+    ponerHTML(cont,renderLista());
     document.body.classList.remove('anotando');
     actualizarFab();return;
   }
@@ -2663,7 +2704,7 @@ function renderZona(){
     html+=`</div>`;
   });
   html+='</div>';
-  cont.innerHTML=html;
+  if(!ponerHTML(cont,html))return;
   // Si hay un viaje anotando (fase 1), dar espacio abajo para la barra fija
   const hayAnotando=viajes.some(v=>v.rutero===selRutero && !v.entradaLista && !v.pedidosListos && !v.cerrado);
   document.body.classList.toggle('anotando',hayAnotando);
@@ -3037,69 +3078,90 @@ function copiarReporte(){
   navigator.clipboard.writeText(t).then(()=>toast('Copiado ✓')).catch(()=>toast('No se pudo copiar',true));
 }
 
-// Recarga automática: solo si hay un cambio nuevo de OTRO dispositivo y no estoy escribiendo
-async function recargarSiHaceFalta(){
-  if(modoLectura)return;
-  if(escribiendoAhora())return;       // no interrumpir si está escribiendo
-  if(viajeAbierto!==null)return;      // hay un viaje abierto en edición, no tocar
-  if(_autoOcupado)return;             // no encimar dos recargas
-  // No recargar si hay un viaje preparando (anotando, aún sin enviar): se perdería lo que se escribe
-  if(viajes.some(v=>v && !v.entradaLista && !v.cerrado))return;
-  let remoto=null;
+// ===== EL DÍA AL DÍA (26/12/2026): rutas, dinero recibido y hojas de carga de los otros aparatos =====
+// Antes esto se revisaba cada 5 minutos (y nada si había una ruta armándose o un viaje abierto), mientras los pedidos de
+// Monica se revisan cada 10 s: por eso el "Recibido" de otro teléfono tardaba. Ahora va junto con los pedidos, cada 10 s
+// y al volver a la app. Solo pregunta la hora del último guardado; el día completo se baja únicamente si otro aparato
+// guardó algo. Es del teléfono a la nube: no le pide nada a la PC ni a Monica.
+const DIA={visto:null,sinc:false,desde:0,cola:null,timer:null};
+const mismaHora=(a,b)=>!!a&&!!b&&(a===b||Date.parse(a)===Date.parse(b));   // la nube la devuelve con +00:00 y aquí es Z
+// Mientras se escribe, se envía, se recibe o se guarda, lo de los otros aparatos espera
+function diaOcupado(){
+  const m=document.getElementById('modalRecibe'),a=document.activeElement;
+  return (escribiendoAhora()&&!(a&&a.id==='peBuscar'))||_enviando||_guardEnCurso>0||!!(m&&m.classList.contains('open'));
+}
+// Texto igual aunque los campos vengan en otro orden (la nube los reordena)
+function txOrden(x){
+  if(Array.isArray(x))return '['+x.map(y=>txOrden(y===undefined?null:y)).join(',')+']';
+  if(x&&typeof x==='object')return '{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+txOrden(x[k])).join(',')+'}';
+  return JSON.stringify(x===undefined?null:x);
+}
+// Junta con lo mío lo que hay en la nube, con las mismas reglas del guardado (combinarViajes)
+function diaUnir(e){
+  unirRuteros(ruteros,e.ruteros);
+  const mios=new Map(viajes.filter(v=>v&&v.uid).map(v=>[v.uid,v]));
+  viajes=combinarViajes(viajes,e.viajes).map(n=>{
+    const v=n&&n.uid?mios.get(n.uid):null;
+    if(!v||v===n)return n;
+    // Ruta que se está armando aquí y que nadie más cambió: queda la mía (puede tener algo sin guardar todavía)
+    if(!v.entradaLista&&!v.cerrado&&!n.entradaLista&&!n.cerrado&&(n.mod||0)===(v.mod||0)){vcUnirRcs(v,n);return rescatarPedidos(v,n);}
+    // Se conserva el mismo objeto: si algo de la app lo tiene en uso, sigue siendo el que vale
+    if(txOrden(v)!==txOrden(n)){Object.keys(v).forEach(k=>{delete v[k];});Object.assign(v,n);}
+    return v;
+  });
+  try{cargas=cgUnir(cargas,e.cargas);}catch(ce){}
+  const claves=new Set(auditoria.map(a=>a.hora+'|'+a.accion+'|'+(a.detalle||'')));
+  (e.auditoria||[]).forEach(a=>{const k=a.hora+'|'+a.accion+'|'+(a.detalle||'');if(!claves.has(k))auditoria.push(a);});
+  auditoria.sort((a,b)=>new Date(b.hora)-new Date(a.hora));
+}
+function diaPintar(){
+  if(selRutero&&!ruteros.includes(selRutero)){selRutero=ruteros[0]||null;vistaDetalle=false;}
+  else if(!selRutero)selRutero=ruteros[0]||null;
+  peRenderCampana();
+  if(PE.abierto)pintarFondo('panel');
+  if(PE.vista)pintarFondo('vista');
+  pintarFondo('zona');
+}
+function diaAplicar(){
+  clearTimeout(DIA.timer);DIA.timer=null;
+  if(!DIA.cola)return;
+  if(modoLectura){DIA.cola=null;DIA.visto=null;return;}
+  if(diaOcupado()){DIA.timer=setTimeout(diaAplicar,1000);return;}   // ya está bajado: espera sin volver a pedirlo
+  const e=DIA.cola;DIA.cola=null;
+  diaUnir(e);diaPintar();
+}
+async function diaSinc(){
+  if(modoLectura||!_initDone||!sesion)return;
+  if(DIA.sinc&&Date.now()-DIA.desde<20000)return;   // si el teléfono durmió a medio pedido, a los 20 s se intenta otra vez
+  const yo=DIA.desde=Date.now();DIA.sinc=true;
   try{
-    const{data}=await sb.from('dias').select('actualizado_en').eq('fecha',HOY).maybeSingle();
-    remoto=data?data.actualizado_en:null;
-  }catch(e){return;}
-  if(!remoto||remoto===miUltimoGuardado||remoto===_ultimoVisto)return; // nada nuevo
-  _autoOcupado=true;
-  _ultimoVisto=remoto;
-  const sel=selRutero, va=viajeAbierto;
-  _cargando=true;
-  try{
-    const{data}=await sb.from('dias').select('estado').eq('fecha',HOY).maybeSingle();
-    if(data&&data.estado){
-      const e=data.estado;
-      unirRuteros(ruteros, e.ruteros);
-      viajes=combinarViajes(viajes, e.viajes);
-      try{cargas=cgUnir(cargas,e.cargas);}catch(ce){}
-      const claves=new Set(auditoria.map(a=>a.hora+'|'+a.accion+'|'+(a.detalle||'')));
-      (e.auditoria||[]).forEach(a=>{const k=a.hora+'|'+a.accion+'|'+(a.detalle||'');if(!claves.has(k))auditoria.push(a);});
-      auditoria.sort((a,b)=>new Date(b.hora)-new Date(a.hora));
-    }
-  }catch(e){console.log('auto-recarga err',e);}
-  _cargando=false;
-  selRutero=sel&&ruteros.includes(sel)?sel:(ruteros[0]||null);
-  if(vistaDetalle&&selRutero!==sel)vistaDetalle=false;
-  viajeAbierto=va;
-  renderRuteros();renderZona();
-  _autoOcupado=false;
+    const r=await sb.from('dias').select('actualizado_en').eq('fecha',HOY).maybeSingle();
+    const t=r&&!r.error&&r.data&&r.data.actualizado_en;
+    if(!t||mismaHora(t,DIA.visto))return;
+    if(mismaHora(t,miUltimoGuardado)){DIA.visto=t;return;}   // lo último lo guardó este aparato
+    const r2=await sb.from('dias').select('estado,actualizado_en').eq('fecha',HOY).maybeSingle();
+    if(!r2||r2.error||!r2.data||!r2.data.estado||modoLectura)return;
+    DIA.visto=r2.data.actualizado_en||t;DIA.cola=r2.data.estado;
+    diaAplicar();
+  }catch(e){console.log('revisar el día:',e&&e.message);}
+  finally{if(DIA.desde===yo)DIA.sinc=false;}
 }
 // Recarga FORZADA (botón actualizar): trae lo último ya mismo
 async function actualizarYa(){
   const b=document.getElementById('btnActualizar'); if(b)b.classList.add('girando');
   peCargar();
-  const sel=selRutero, va=viajeAbierto;
-  _cargando=true;
-  // Combinar lo de la nube con lo mío (no perder lo que anoté sin subir)
+  let ok=true;
   try{
-    const{data}=await sb.from('dias').select('estado').eq('fecha',HOY).maybeSingle();
-    if(data&&data.estado){
-      const e=data.estado;
-      unirRuteros(ruteros, e.ruteros);
-      viajes=combinarViajes(viajes, e.viajes);
-      try{cargas=cgUnir(cargas,e.cargas);}catch(ce){}
-      const claves=new Set(auditoria.map(a=>a.hora+'|'+a.accion+'|'+(a.detalle||'')));
-      (e.auditoria||[]).forEach(a=>{const k=a.hora+'|'+a.accion+'|'+(a.detalle||'');if(!claves.has(k))auditoria.push(a);});
-      auditoria.sort((a,b)=>new Date(b.hora)-new Date(a.hora));
-    }
-  }catch(e){console.log('actualizar err',e);toast('⚠ Sin internet',true);}
-  _cargando=false;
+    const{data,error}=await sb.from('dias').select('estado,actualizado_en').eq('fecha',HOY).maybeSingle();
+    if(error)throw error;
+    if(data&&data.estado){diaUnir(data.estado);DIA.cola=null;DIA.visto=data.actualizado_en||DIA.visto;}
+  }catch(e){ok=false;console.log('actualizar err',e);toast('⚠ Sin internet',true);}
+  const sel=selRutero;
   selRutero=sel&&ruteros.includes(sel)?sel:(ruteros[0]||null);
   if(vistaDetalle&&selRutero!==sel)vistaDetalle=false;
-  viajeAbierto=va;
   renderRuteros();renderZona();
   if(b)setTimeout(()=>b.classList.remove('girando'),500);
-  toast('Actualizado ✓');
+  if(ok)toast('Actualizado ✓');
 }
 
 // ===== HISTORIAL: ver un día anterior en solo lectura =====
@@ -3193,7 +3255,9 @@ async function peLeerEdad(){
   try{const r=await sb.rpc('puente_edad',{p_id:'facturacion'});if(r&&!r.error)PE.edad=(r.data===null||r.data===undefined)?null:Number(r.data);}catch(e){}
 }
 async function peCargar(){
-  if(modoLectura||PE.ocupado)return;
+  if(modoLectura)return;
+  diaSinc();
+  if(PE.ocupado)return;
   PE.ocupado=true;let camb=false;
   try{
     const r=await sb.from('pendientes_entrega').select('*').in('estado',['pendiente','asignada']).order('nro');
@@ -3214,12 +3278,10 @@ async function peCargar(){
   peReintentarEnviadas();
   peSincRegresos();
   vcVigilar();
-  cgSinc();
   peRenderCampana();
-  if(PE.abierto)peRenderPanel();
-  if(PE.vista)peRenderVista();
-  else if(!vistaDetalle&&!escribiendoAhora())renderZona();
-  else if(camb&&!escribiendoAhora()){const sy=window.scrollY;renderZona();window.scrollTo(0,sy);}
+  if(PE.abierto)pintarFondo('panel');
+  if(PE.vista)pintarFondo('vista');
+  else if(!vistaDetalle||camb)pintarFondo('zona');
 }
 // 18/11/2026: si la nota cambió en Monica DESPUÉS de recibir el viaje (dinero ya entregado), va también a Cambios (arriba).
 // Si cambió antes de recibir, sigue igual: solo el aviso en el viaje. Clave r|nota|hora del cambio (la PC no la toca).
@@ -3376,7 +3438,7 @@ function peAplicarDevoluciones(sinRender){
     if(tv){tocar(v);algo=true;}
   });
   if(!algo)return false;
-  if(!sinRender){try{recalc();}catch(e){}if(!escribiendoAhora()){const sy=window.scrollY;renderZona();window.scrollTo(0,sy);}}
+  if(!sinRender){try{recalc();}catch(e){}pintarFondo('zona');}
   guardarAhora('devolución desde Monica');
   return true;
 }
@@ -3885,7 +3947,7 @@ async function vcVigilar(){
       vcToast(`Viaje ${vcNum(v)} · ${v.rutero}: cambió después del consolidado`);
       try{navigator.vibrate&&navigator.vibrate([40,60,40]);}catch(er){}
     }
-    if(avisos.length||nuevosDet){if(PE.vista==='vc')peRenderVista();else if(!PE.vista)renderZonaQuieta();}
+    if(avisos.length||nuevosDet){if(PE.vista==='vc')pintarFondo('vista');else if(!PE.vista)pintarFondo('zona');}
   }catch(er){}finally{VC.vig=false;}
 }
 function vcToast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.className='toast show err';clearTimeout(_toastT);_toastT=setTimeout(()=>t.className='toast',5500);}
@@ -4060,28 +4122,8 @@ async function cgEnNube(){
     return true;
   }catch(e){return true;}
 }
-// Lo que marcó el otro aparato (se revisa con Por entregar, cada 10 s)
-async function cgSinc(){
-  if(modoLectura||CG.sinc)return;
-  if(!(PE.abierto||PE.vista==='carga'||cgActivas().length))return;
-  CG.sinc=true;
-  try{
-    const r=await sb.from('dias').select('actualizado_en').eq('fecha',HOY).maybeSingle();
-    const t=r&&r.data&&r.data.actualizado_en;
-    if(!t||t===CG.visto)return;
-    if(t===miUltimoGuardado){CG.visto=t;return;}
-    const r2=await sb.from('dias').select('estado').eq('fecha',HOY).maybeSingle();
-    if(r2&&r2.data&&r2.data.estado){
-      const antes=JSON.stringify(cargas);
-      cargas=cgUnir(cargas,r2.data.estado.cargas);CG.visto=t;
-      if(JSON.stringify(cargas)!==antes){
-        if(PE.vista==='carga')peRenderVista();
-        if(PE.abierto)peRenderPanel();
-        if(!PE.vista&&!PE.abierto)renderZonaQuieta();
-      }
-    }
-  }catch(e){}finally{CG.sinc=false;}
-}
+// Lo que marcó el otro aparato llega con la revisión del día (diaSinc), junto con las rutas y el dinero
+function cgSinc(){return diaSinc();}
 
 // ---- Marcar ----
 function cgPoner(c,cambios,sinHist){
@@ -4590,7 +4632,7 @@ function peSeguirMonica(){
   });
   if(!tocados.length)return;
   tocados.forEach(tocar);
-  if(!escribiendoAhora()){const sy=window.scrollY;renderZona();window.scrollTo(0,sy);}
+  pintarFondo('zona');
   guardarAhora('montos al día con Monica');
 }
 // Si al enviar la ruta no hubo internet para marcar las notas, se reintenta
@@ -6179,7 +6221,8 @@ function peRenderVista(){
   suma=Math.round(suma*100)/100;
   const dif=det&&det.length?Math.round((f.total-suma)*100)/100:0;
   const enSel=PE.sel.has(nro), puedeSel=!peEsManana(f)&&f.estado==='pendiente'&&!f.anulada;
-  hoja.innerHTML=`<div class="pv-asa"></div>
+  const l0=hoja.querySelector('.pv-lista'),y0=l0&&hoja.dataset.nota===String(nro)?l0.scrollTop:0;
+  const pinto=ponerHTML(hoja,`<div class="pv-asa"></div>
     <div class="pv-cab">
       <span class="pe-av" style="background:${col}">${esc((peNombreVend(f.vendedor)[0]||'?').toUpperCase())}</span>
       <div class="pv-tit"><b>${esc(f.cliente||'Sin nombre')}</b><span>Nota ${f.nro}${f.hora?' · '+peHora(f.hora):''} · ${esc(peNombreVend(f.vendedor))}</span></div>${cerrar}</div>
@@ -6196,7 +6239,9 @@ function peRenderVista(){
       ${dif&&Math.abs(dif)>=0.01?`<div class="pv-fila"><span>Suma de productos</span><b>${q(suma)}</b></div><div class="pv-fila mut"><span>Diferencia con el total de Monica</span><b>${dif<0?'−':''}${q(Math.abs(dif))}</b></div>`:''}
       <div class="pv-tot"><span>${det?det.length+' producto'+(det.length===1?'':'s'):'Total'}</span><b>${q(rf&&f.total_enviado!=null?f.total_enviado:f.total)}</b></div>
       ${puedeSel?`<button class="pv-btn${enSel?' quitar':''}" onclick="peVerEscoger(${nro})">${enSel?'Quitar de la selección':'Escoger para ruta'}</button>`:''}
-    </div>`;
+    </div>`);
+  hoja.dataset.nota=nro;
+  if(pinto&&y0){const l1=hoja.querySelector('.pv-lista');if(l1)l1.scrollTop=y0;}   // sigue donde iba leyendo
 }
 
 // Segunda confirmación antes de dejar una nota para mañana
@@ -6856,7 +6901,7 @@ function peRenderLista(){
     h+=`</div>`;
   }
   h+=`<div style="height:${PE.sel.size?104:24}px"></div>`;
-  const y=cont.scrollTop;cont.innerHTML=h;cont.scrollTop=y;
+  const y=cont.scrollTop;if(ponerHTML(cont,h))cont.scrollTop=y;
   peRenderBarra();
 }
 function peRenderBarra(){
@@ -7109,7 +7154,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-24.2';
+const VERSION='2026-12-26.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});
@@ -7156,12 +7201,7 @@ async function iniciar(){
   if(!selRutero&&ruteros.length)selRutero=ruteros[0];
   _cargando=false; _initDone=true;
   renderRuteros();renderZona();
-  // Auto-actualización: revisa la nube cada 30s y baja cambios SOLO si hay algo
-  // nuevo de otro teléfono y no estás escribiendo. Nunca pisa tu trabajo.
-  // Auto-actualización cada 5 minutos. Solo baja cambios de otros teléfonos
-  // si no estás escribiendo ni tenés un viaje en proceso. Nunca interrumpe.
-  setInterval(recargarSiHaceFalta,300000);
-  // Por entregar: revisa la nube cada 10 s (solo con la app a la vista)
+  // Por entregar y el día (rutas y dinero de los otros teléfonos, ver diaSinc): cada 10 s, solo con la app a la vista
   peCargar();
   setInterval(()=>{if(document.visibilityState==='visible')peCargar();},10000);
   // Alertas de Facturación rápida (solo maestro): cada 30 s con la app a la vista
@@ -7172,7 +7212,8 @@ async function iniciar(){
   rqCargar();
   setInterval(()=>{if(document.visibilityState==='visible')rqCargar();},30000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rqCargar();});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')peCargar();});
+  // al volver a la app se pregunta de una vez, aunque un pedido anterior se haya quedado a medias al dormirse el teléfono
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){DIA.sinc=false;diaSinc();peCargar();}});
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',ajustarBarraTeclado);
     window.visualViewport.addEventListener('scroll',ajustarBarraTeclado);

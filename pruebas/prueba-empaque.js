@@ -76,6 +76,12 @@ const monica=(n,f)=>{f(N[n][1]);return sube(n);};
   const entra=async(p,n)=>{if(await p.locator('[data-a=atras]').count())await T(p,'[data-a=atras]').click();await T(p,`[data-a=ruta][data-v$="|${RU(n)}"]`).click();};
   await entra(je,106);ok('Yesi entra a una ruta y ve sus clientes',(await je.locator('[data-a=sel]').count())===2&&(await je.textContent('h1'))==='Evelin Pueblo');
   // Brenda y Yesi escogen a la vez el mismo pedido
+  { const b=T(je,'[data-a=sel][data-v="107"]'),c=await b.boundingBox(),cd=await je.context().newCDPSession(je),X=c.x+40,Y=c.y+30,to=(ty,x,y)=>cd.send('Input.dispatchTouchEvent',{type:ty,touchPoints:ty==='touchEnd'?[]:[{x,y}]});
+    await to('touchStart',X,Y);await je.waitForTimeout(650);const v=await je.textContent('#capa'),prod=await je.locator('.ver div').count(),hay=await je.evaluate(()=>Pd(107).l.length);await to('touchEnd');await je.waitForTimeout(300);
+    ok('Mantener presionado: vista previa con todos los productos, y sigue al soltar',prod===hay&&hay>0&&v.includes('C107')&&(await je.locator('.ver').count())===1,[v,hay]);ok('Y no lo escoge',(await je.evaluate(()=>S.sel.length))===0);await foto(je,'28-previa');
+    await je.locator('.hoja [data-a=cerrar]').tap();await je.waitForTimeout(200);ok('Se cierra al primer toque',(await je.locator('.ver').count())===0);
+    await to('touchStart',X,Y);await je.waitForTimeout(100);await to('touchMove',X,Y+40);await je.waitForTimeout(600);await to('touchEnd');ok('Si mueve el dedo no la abre',(await je.locator('.ver').count())===0);
+    await b.tap();await je.waitForTimeout(150);const uno=await je.evaluate(()=>S.sel.length);await b.tap();await je.waitForTimeout(150);ok('Un toque normal sigue escogiendo',uno===1&&(await je.evaluate(()=>S.sel.length))===0); }
   await entra(bre,106);await T(bre,'[data-a=sel][data-v="106"]').click();await T(je,'[data-a=sel][data-v="106"]').click();await T(je,'[data-a=sel][data-v="107"]').click();await foto(je,'11-escoger');
   await T(je,'[data-a=tomar]').click();await je.waitForTimeout(500);ok('Yesi toma 2: empieza a sacar de una vez',(await je.locator('[data-a=listo]').count())===1&&(await je.textContent('h1'))==='Evelin Pueblo');
   await T(bre,'[data-a=tomar]').click();await bre.waitForTimeout(500);ok('Brenda ya no puede tomar el mismo: avisa y la ruta se quita',(await bre.textContent('#aviso')).includes('ya está asignada')&&!(await tejas(bre)).some(x=>x.startsWith('Evelin')),await tejas(bre));

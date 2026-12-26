@@ -46,6 +46,8 @@ h2 span{font-size:14px;color:var(--mut);font-weight:800}
 .ped{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ped button{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;min-height:84px}
 .ped b{display:block;font-weight:900;line-height:1.2}.ped small{font-size:13px;color:var(--mut)}
+.ped button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.ver{max-height:52vh;overflow:auto}.ver div{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 0;border-top:1px solid #f0eee8;font-size:17px;line-height:1.25}.ver div:first-child{border-top:0}.ver b{font-weight:900}.ver small{display:block;color:var(--mut);font-size:14px}
 .ped .on{border-color:var(--gr);background:var(--gr2)}
 .pie{position:fixed;left:0;right:0;bottom:0;background:#fbfaf7;border-top:1px solid var(--line)}
 .pie>div{max-width:520px;margin:0 auto;padding:12px 16px 20px;display:grid;gap:8px}
@@ -158,7 +160,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-26.6';
+const VERSION='2026-12-26.7';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): aquí nunca llegan precios ni dinero.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -513,6 +515,13 @@ function sigue(n){const g=G((D.nt[n]||{}).grupo_id);if(solo(g))return hacer('emp
   if(S.v==='cor'||!g||g.estado!=='empacar'){hoja('');return pintar();}const s=vivas(g).find(x=>!cerr(x));S.g=g.id;if(s){S.p=s;ir('emp');}else{S.p=n;ir('emp');A.cerrar_g();}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||(b.classList.contains('velo')&&e.target!==b))return;if(arrastro){arrastro=false;return;}A[b.dataset.a](b.dataset.v);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hoja('');const d=e.target.dataset;if(e.key==='Enter'&&(d.x||d.y)){e.preventDefault();const s=$(d.x?'y_'+d.x:'x_'+(+d.y+1));if(s)s.focus();else e.target.blur();}});
+// Mantener presionado un pedido = ver qué lleva, sin escogerlo
+let pres=null;const sinPres=()=>{if(pres)clearTimeout(pres.t);pres=null;};
+function verPedido(n){const p=Pd(n);hoja(`<div class="tit"><h3>${esc(corto(p.c))}</h3>${codc(n)}</div><p>${n} · ${pl(p.l.length,'producto','productos')}</p><div class="ver">${p.l.map(x=>`<div><b>${r2(x.q)}</b><span>${esc(x.d)}${x.m?`<small>${esc(x.m)}</small>`:''}</span></div>`).join('')}</div><button class="btn sec" data-a="cerrar">Cerrar</button>`);}
+document.addEventListener('pointerdown',e=>{arrastro=false;sinPres();const b=e.target.closest('.ped [data-a=sel]');if(b&&e.isPrimary&&!e.button)pres={x:e.clientX,y:e.clientY,t:setTimeout(()=>{pres=null;arrastro=true;if(navigator.vibrate)try{navigator.vibrate(15);}catch(x){}verPedido(+b.dataset.v);},450)};},true);
+document.addEventListener('pointermove',e=>{if(pres&&Math.hypot(e.clientX-pres.x,e.clientY-pres.y)>10)sinPres();},true);
+for(const t of ['pointerup','pointercancel','scroll'])document.addEventListener(t,sinPres,true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.ped,.velo'))e.preventDefault();});
 // Deslizar a la derecha = marcar (igual que la hoja de carga)
 app.addEventListener('pointerdown',e=>{arrastro=false;const f=e.target.closest('.f');if(!f||f.classList.contains('ok')||f.classList.contains('pa'))return;arr={f,m:f.querySelector('mark'),x:e.clientX,y:e.clientY,on:false,w:f.clientWidth*.5};});
 app.addEventListener('pointermove',e=>{if(!arr)return;const dx=e.clientX-arr.x,dy=e.clientY-arr.y;

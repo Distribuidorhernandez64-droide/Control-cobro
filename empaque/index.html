@@ -158,7 +158,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-26.4';
+const VERSION='2026-12-26.5';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): aquí nunca llegan precios ni dinero.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -507,7 +507,10 @@ const A={
 const devolver=(n,w)=>{const c=esc(corto(Pd(n).c));hacer('emp_devolver',{p_nro:n,p_para:w},()=>{S.p=0;if(G(S.g).estado==='cancelado')ir('home');else{hoja('');pintar();}toast(w?c+' pasó a '+esc(w):c+' regresó a pendientes');}).then(revisar);};
 // Si la base no aceptó (la nota cambió), se quita el cuadro viejo para volver a ver el pedido
 function revisar(bien){if(bien===false&&!sinRed)hoja('');}
-function sigue(n){const g=G((D.nt[n]||{}).grupo_id);if(S.v==='cor'||!g||g.estado!=='empacar'){hoja('');return pintar();}const s=vivas(g).find(x=>!cerr(x));S.g=g.id;if(s){S.p=s;ir('emp');}else{S.p=n;ir('emp');A.cerrar_g();}}
+// Pedido solo en su grupo y nada sobrante: al imprimir o guardar queda terminado, sin otro toque
+const solo=g=>g&&g.estado==='empacar'&&vivas(g).length===1&&vivas(g).every(cerr)&&!Object.values(cons(g)).some(x=>mesa(g,x.c)>0);
+function sigue(n){const g=G((D.nt[n]||{}).grupo_id);if(solo(g))return hacer('emp_grupo',{p_grupo:g.id,p_accion:'cerrar',p_cuadre:null},()=>{toast('Pedido terminado');if(S.v==='cor'){hoja('');pintar();}else ir('home');});
+  if(S.v==='cor'||!g||g.estado!=='empacar'){hoja('');return pintar();}const s=vivas(g).find(x=>!cerr(x));S.g=g.id;if(s){S.p=s;ir('emp');}else{S.p=n;ir('emp');A.cerrar_g();}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||(b.classList.contains('velo')&&e.target!==b))return;if(arrastro){arrastro=false;return;}A[b.dataset.a](b.dataset.v);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hoja('');const d=e.target.dataset;if(e.key==='Enter'&&(d.x||d.y)){e.preventDefault();const s=$(d.x?'y_'+d.x:'x_'+(+d.y+1));if(s)s.focus();else e.target.blur();}});
 // Deslizar a la derecha = marcar (igual que la hoja de carga)

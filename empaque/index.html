@@ -158,7 +158,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-26.2';
+const VERSION='2026-12-26.3';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): aquí nunca llegan precios ni dinero.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -434,10 +434,10 @@ const A={
  listo(){const g=G(S.g),f=ord(Object.values(cons(g))).filter(x=>{const e=est(mk(g,'sac',0,x.c),x.q);return !e||e==='mal';});if(!f.length)return A.listo2();
    hoja(`<h3>${pl(f.length,'producto sin marcar','productos sin marcar')}</h3><p>Leslie los ve en rojo al empacar y decide.</p>${f.map(x=>`<div class="op"><span>${esc(x.d)}</span><small>${x.q}</small></div>`).join('')}<button class="btn" data-a="listo2">Terminar así</button><button class="btn sec" data-a="cerrar">Seguir buscando</button>`);},
  listo2(){hacer('emp_grupo',{p_grupo:S.g,p_accion:'listo'},()=>{ir('home');toast('Listo');});},
- // Empezar a empacar: con código (César no lo necesita). Si ya lo venía empacando la misma persona, entra directo
+ // Empezar a empacar: con código solo quien saca (a César y a Leslie no se les pide). Si ya lo venía empacando la misma persona, entra directo
  empacar(v){const g=G(+v),yo=D.yo.nombre;
    if(g.estado==='empacar'&&g.empaca===yo){S.p=0;return ir('emp',g.id);}
-   const cod=D.codEmp&&D.yo.rol!=='maestro',av=g.estado==='empacar'?esc(g.empaca)+' lo está empacando.':g.asignado===yo?'Usted lo sacó. Es mejor que lo revise otra persona.':'';
+   const cod=D.codEmp&&D.yo.rol==='empaca',av=g.estado==='empacar'?esc(g.empaca)+' lo está empacando.':g.asignado===yo?'Usted lo sacó. Es mejor que lo revise otra persona.':'';
    if(!cod&&!av)return A.emp2(v);
    hoja(`<h3>Empacar</h3><p>${esc(nom(g))}</p>${av?`<p style="color:var(--amb)">${av}</p>`:''}${cod?`<label for="cod">Código de ${esc(yo)}</label><input class="cod" id="cod" type="password" inputmode="numeric" maxlength="8" autocomplete="off">`:''}<p id="ce" style="color:var(--bad)"></p><button class="btn" data-a="emp2" data-v="${g.id}">${g.estado==='empacar'?'Seguir yo':'Empacar'}</button><button class="btn sec" data-a="cerrar">Regresar</button>`);if(cod)$('cod').focus();},
  emp2(v){v=+v;const c=$('cod')?$('cod').value.trim():null;if(c===''){$('ce').textContent='Escribir el código';$('cod').focus();return;}
@@ -476,10 +476,10 @@ const A={
  fin(v){const g=G(+v);hoja(`<h3>${gn(g)}</h3><p>Sacó ${esc(g.asignado)} · Empacó ${esc(g.empaca)}</p>${g.notas.map(n=>`<button class="op" data-a="nota" data-v="${n}"><span>${esc(corto(Pd(n).c))}</span><small>${n}${bulTxt(n)?'<br>'+bulTxt(n):''}</small></button>`).join('')}<button class="btn sec" data-a="cerrar">Regresar</button>`);},
  nota(n){S.de=S.v;S.n=+n;S.g=(D.nt[n]||{}).grupo_id||S.g;ir('nota');},
  abrir_n(n){hacer('emp_abrir_nota',{p_nro:+n},()=>{S.p=+n;ir('emp',D.nt[n].grupo_id);});},
- // Personas (solo César): contraseña para entrar, código para modificar e imprimir, y el link para mandárselo
- accesos(){hoja(`<h3>Personas</h3>${(D.gente||[]).map(x=>`<button class="op" data-a="pers" data-v="${esc(x.n)}"><span>${esc(x.n)}</span><small>${x.clave?(x.codigo?'Modifica e imprime':'Saca y empaca'):'<span class="ro">Falta contraseña</span>'}</small></button>`).join('')}<button class="masf" data-a="nueva">+ Agregar persona</button><button class="btn sec" data-a="cerrar">Cerrar</button>`);},
+ // Personas (solo César): contraseña para entrar, código para empacar (a la encargada no se le pide), y el link para mandárselo
+ accesos(){hoja(`<h3>Personas</h3>${(D.gente||[]).map(x=>`<button class="op" data-a="pers" data-v="${esc(x.n)}"><span>${esc(x.n)}</span><small>${x.clave?(x.jefa||x.codigo?'Saca y empaca':'Solo saca'):'<span class="ro">Falta contraseña</span>'}</small></button>`).join('')}<button class="masf" data-a="nueva">+ Agregar persona</button><button class="btn sec" data-a="cerrar">Cerrar</button>`);},
  pers(w){const x=(D.gente||[]).find(y=>y.n===w);if(!x)return A.accesos();N={w};hoja(`<h3>${esc(w)}</h3><p>Usuario para entrar: <b style="color:var(--ink)">${esc(x.u)}</b></p>
-   <button class="op" data-a="clave"><span>Contraseña</span><small>${x.clave?'Cambiar':'<span class="ro">Poner</span>'}</small></button><button class="op" data-a="cod" data-v="${esc(w)}"><span>Código para modificar e imprimir</span><small>${x.codigo?'Con código':'Sin acceso'}</small></button>
+   <button class="op" data-a="clave"><span>Contraseña</span><small>${x.clave?'Cambiar':'<span class="ro">Poner</span>'}</small></button>${x.jefa&&D.codEmp?'':`<button class="op" data-a="cod" data-v="${esc(w)}"><span>Código para empacar</span><small>${x.codigo?'Con código':'Sin código'}</small></button>`}
    ${x.clave?'<button class="btn" data-a="link">Mandar el link</button>':''}${x.jefa?'':'<button class="link" style="margin:0 auto" data-a="quitap">Quitar persona</button>'}<button class="btn sec" data-a="accesos">Regresar</button>`);},
  nueva(){N={nueva:1};hoja(`<h3>Agregar persona</h3><input class="in" id="pn" maxlength="20" placeholder="Nombre" autocomplete="off"><input class="in" id="pc" maxlength="60" placeholder="Contraseña para entrar" autocomplete="off" autocapitalize="none"><p>La contraseña lleva 6 letras o números, o más.</p><button class="btn" data-a="pok">Agregar</button><button class="btn sec" data-a="accesos">Regresar</button>`);$('pn').focus();},
  clave(){const w=N.w;N={w};hoja(`<h3>Contraseña de ${esc(w)}</h3><input class="in" id="pc" maxlength="60" placeholder="Contraseña para entrar" autocomplete="off" autocapitalize="none"><p>6 letras o números, o más. Se escribe una vez en su teléfono.</p><button class="btn" data-a="pok">Guardar</button><button class="btn sec" data-a="pers" data-v="${esc(w)}">Regresar</button>`);$('pc').focus();},
@@ -488,13 +488,13 @@ const A={
  quitap2(){hacer('emp_persona_quitar',{p_nombre:N.w},()=>{A.accesos();toast('Persona quitada');});},
  async link(){const x=D.gente.find(y=>y.n===N.w),t=`Empaque\n${location.origin+location.pathname}\nUsuario: ${x.u}\nGuardarlo: tocar Compartir (o los 3 puntos) y "Agregar a inicio".`;
    try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('Copiado. Pegarlo en WhatsApp');}}catch(e){if(e.name!=='AbortError')hoja(`<h3>Link para ${esc(x.n)}</h3><textarea class="in" style="height:170px;font-size:15px;padding:12px" readonly>${esc(t)}</textarea><button class="btn sec" data-a="cerrar">Cerrar</button>`);}},
- modi(n){n=+n;const g=G((D.nt[n]||{}).grupo_id),ce=cerr(n),q=ce?cierre(n).d:queda(g,n).filter(x=>x.a!==x.mon),nada=!ce&&!Pd(n).o&&queda(g,n).every(x=>!x.a),ac=D.acceso&&!nada,cod=ac&&D.yo.rol!=='maestro';if(ce&&!q.length)return pintar();
+ modi(n){n=+n;const g=G((D.nt[n]||{}).grupo_id),ce=cerr(n),q=ce?cierre(n).d:queda(g,n).filter(x=>x.a!==x.mon),nada=!ce&&!Pd(n).o&&queda(g,n).every(x=>!x.a),ac=D.acceso&&!nada,cod=ac&&!D.codEmp&&D.yo.rol!=='maestro';if(ce&&!q.length)return pintar();
    hoja(`<h3>${esc(corto(Pd(n).c))}</h3><p>${nada?'No va ningún producto. La nota la anula César.':q.length?'Así queda la nota '+n:'Va completa, sin cambios.'}</p>${q.length&&!nada?`<div class="co" style="margin:0">${cambiosHtml(q)}</div>`:''}${cod?`<label for="cod">Código de ${esc(D.yo.nombre)}</label><input class="cod" id="cod" type="password" inputmode="numeric" maxlength="8" autocomplete="off">`:''}<p id="ce" style="color:var(--bad)"></p><button class="btn" data-a="${ac?'modi2':'cierra'}" data-v="${n}">${ac?'Modificar':'Cerrar pedido'}</button><button class="btn sec" data-a="cerrar">Regresar</button>`);if(cod)$('cod').focus();},
  modi2(n){n=+n;const c=$('cod')?$('cod').value.trim():null,g=G(D.nt[n].grupo_id);if(c===''){$('ce').textContent='Escribir el código';$('cod').focus();return;}
    hacer('emp_modificar',{p_nro:n,p_codigo:c,p_vio:cerr(n)?null:vio(g,n)},r=>{if(r&&!r.ok){if($('ce')){$('ce').textContent=r.msg;$('cod').value='';$('cod').focus();}return;}pintar();A.bul(n);}).then(revisar);},
  cierra(n){n=+n;const g=G(D.nt[n].grupo_id);hacer('emp_cerrar_nota',{p_nro:n,p_vio:vio(g,n)},()=>{pintar();if(cierre(n).s==='nada')sigue(n);else A.bul(n);}).then(revisar);},
  async copiar(){const t=abiertas().filter(x=>x.s==='mal'||x.s==='pend').map(x=>`*Nota ${x.n} · ${corto(Pd(x.n).c)}*\n`+x.d.map(i=>`${cambio(i.mon,i.a)}: ${i.d}`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);toast('Lista copiada');}catch(e){hoja(`<h3>Lista para modificar</h3><textarea class="in" style="height:260px;font-size:15px;padding:12px" readonly>${esc(t)}</textarea><button class="btn sec" data-a="cerrar">Cerrar</button>`);}},
- cod(w){N={w};const s=(D.accesos||[]).includes(w);hoja(`<h3>Código de ${esc(w)}</h3><p>De 4 a 8 números. Con él modifica e imprime; solo ${esc(w)} debe saberlo.</p><input class="cod" id="cod" inputmode="numeric" maxlength="8" autocomplete="off"><button class="btn" data-a="cod2">${s?'Cambiar código':'Dar acceso'}</button>${s?'<button class="btn mal" data-a="cod3">Quitar acceso</button>':''}<button class="btn sec" data-a="pers" data-v="${esc(w)}">Regresar</button>`);$('cod').focus();},
+ cod(w){N={w};const s=(D.accesos||[]).includes(w);hoja(`<h3>Código de ${esc(w)}</h3><p>De 4 a 8 números. Con él empaca, modifica e imprime; solo ${esc(w)} debe saberlo.</p><input class="cod" id="cod" inputmode="numeric" maxlength="8" autocomplete="off"><button class="btn" data-a="cod2">${s?'Cambiar código':'Dar acceso'}</button>${s?'<button class="btn mal" data-a="cod3">Quitar acceso</button>':''}<button class="btn sec" data-a="pers" data-v="${esc(w)}">Regresar</button>`);$('cod').focus();},
  cod2(){const w=N.w;hacer('emp_poner_codigo',{p_nombre:w,p_codigo:$('cod').value.trim()},()=>{A.pers(w);toast('Código guardado');});},
  cod3(){const w=N.w;hacer('emp_poner_codigo',{p_nombre:w,p_codigo:null},()=>{A.pers(w);toast('Acceso quitado');});},
  impr(n){A.bul(n);}

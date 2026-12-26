@@ -130,15 +130,15 @@ create or replace function public.emp_hoy() returns date language sql stable as 
 create or replace function public.emp_va(d text) returns boolean language sql immutable as $$
   select not (ltrim(coalesce(d,'')) like '-%' and not (k ~ 'laky|azucar|acticlor|cloro|ilgua|detergente' or k ~ '^sal\y.*\yarroba\y'))
   from (select regexp_replace(translate(lower(coalesce(d,'')),'áéíóúüñ','aeiouun'),'^[\s\-_.*]+','') as k) x $$;
--- ¿Puede modificar e imprimir? César siempre; los demás solo si César les puso código
+-- ¿Puede empacar, modificar e imprimir? César y la encargada siempre; quien saca, solo si César le puso código
 create or replace function public.emp_acceso(p empaque_personas) returns boolean language sql stable security definer set search_path = public as $$
-  select p.rol='maestro' or exists(select 1 from empaque_codigo where correo=p.correo) $$;
--- Revisa el código de la persona: null = correcto (César no lo necesita). 5 fallos = 10 minutos
+  select p.rol in ('maestro','encargada') or exists(select 1 from empaque_codigo where correo=p.correo) $$;
+-- Revisa el código de la persona: null = correcto (a César y a la encargada no se les pide). 5 fallos = 10 minutos
 create or replace function public.empaque_codigo_malo(yo empaque_personas, p_codigo text) returns text
 language plpgsql security definer set search_path = public, extensions as $$
 declare k empaque_codigo;
 begin
-  if yo.rol='maestro' then return null; end if;
+  if yo.rol in ('maestro','encargada') then return null; end if;
   select * into k from empaque_codigo where correo=yo.correo for update;
   if k.correo is null then return 'Sin código. Lo da César'; end if;
   if k.hasta>now() then return 'Demasiados intentos. Esperar 10 minutos'; end if;
@@ -425,7 +425,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare yo empaque_personas := emp_quien(); e empaque_notas; p empaque_pedidos; malo text;
 begin
   if not emp_acceso(yo) then raise exception 'Sin acceso para modificar. Lo da César'; end if;
-  malo:=empaque_codigo_malo(yo,p_codigo); if malo is not null then return jsonb_build_object('ok',false,'msg',malo); end if;
+  -- El código se pide solo al empezar a empacar (César, 26/12). p_codigo queda por las versiones anteriores de la app
   if p_vio is not null then perform emp_cerrar_nota(p_nro,p_vio); end if;
   select * into e from empaque_notas where nro=p_nro for update; select * into p from empaque_pedidos where nro=p_nro;
   if e.final is null then raise exception 'La nota % no está cerrada',p_nro; end if;

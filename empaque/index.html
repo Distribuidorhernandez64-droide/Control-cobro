@@ -158,7 +158,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-26.5';
+const VERSION='2026-12-26.6';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): aquí nunca llegan precios ni dinero.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -342,7 +342,7 @@ function empacar(){
     :!hayMarca(g,n)?'<p>Marcar lo que va en la caja</p>':pieEmp(g,n));}
 // Un solo botón: Modificar si algo cambió, Imprimir si va completo
 function pieEmp(g,n){const q=queda(g,n),cam=q.some(x=>x.a!==x.mon),sm=lineas(g,n).filter(l=>!mk(g,'emp',n,l.c)).length;
-  return `<button class="btn" data-a="${cam?'modi':D.acceso?'impr':'modi'}" data-v="${n}">${!D.acceso?'Cerrar pedido':cam?'Modificar en Monica':'Listo'}</button>${sm?`<p>${pl(sm,'producto sin marcar: no va','productos sin marcar: no van')}</p>`:''}`;}
+  return `<button class="btn" data-a="${cam?'modi':D.acceso?'impr':'modi'}" data-v="${n}">${!D.acceso?'Cerrar pedido':cam?'Modificar en Monica':'Finalizar'}</button>${sm?`<p>${pl(sm,'producto sin marcar: no va','productos sin marcar: no van')}</p>`:''}`;}
 const chipE=x=>{const p=paso(x);return p.error?'Revisar':p.va?'Modificando…':p.imp?'Imprimiendo…':EST[x.s];};
 const EST={pend:'Por modificar',mal:'No coincide',imp:'Por imprimir',ok:'Impresa',gua:'Guardada',mon:'Cambió en Monica',an:'Anulada',sal:'Entregada a ruta',nada:'No se empacó'};
 // Un solo pedido cerrado: ver qué cambia, modificar e imprimir, sin esperar a los demás del grupo

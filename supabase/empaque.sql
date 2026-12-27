@@ -60,6 +60,7 @@ create table if not exists public.empaque_notas (
 );
 alter table public.empaque_notas add column if not exists sin_imp boolean not null default false;   -- guardada sin imprimir
 alter table public.empaque_notas add column if not exists lista_en timestamptz;   -- cuándo Monica quedó igual a lo empacado
+alter table public.empaque_notas add column if not exists cerrada_por text;       -- quien la empacó de último: sale en "empacó" ("revisó" es quien sacó) · César, 27/12
 alter table public.empaque_notas add column if not exists monica_en timestamptz;  -- después la cambiaron en Monica: vale lo de Monica, no es error
 create table if not exists public.empaque_codigo (     -- quién puede modificar e imprimir, con su propio código (cifrado). Lo da y lo quita César
   correo text primary key references public.empaque_personas(correo) on delete cascade, hash text not null, fallos int not null default 0, hasta timestamptz
@@ -151,11 +152,12 @@ begin
   return null;
 end $$;
 revoke execute on function public.empaque_codigo_malo(empaque_personas,text) from public, anon, authenticated;
--- Productos de la nota para empaque: sumados por código, con sus comentarios y SIN precios
+-- Productos de la nota para empaque: sumados por código, con sus comentarios y el precio de la nota (César, 27/12; si el mismo código va a dos precios, van los dos)
 create or replace function public.emp_det(det jsonb) returns jsonb language sql immutable as $$
-  select coalesce(jsonb_agg(jsonb_build_object('c',c,'d',d,'q',q,'m',m) order by lower(d),c),'[]'::jsonb) from (
+  select coalesce(jsonb_agg(jsonb_build_object('c',c,'d',d,'q',q,'m',m)||case when p is null then '{}'::jsonb else jsonb_build_object('p',p) end order by lower(d),c),'[]'::jsonb) from (
     select x->>'c' as c, regexp_replace(min(x->>'d'),'^[\s\-_.*]+','') as d, sum((x->>'q')::numeric) as q,
-           coalesce(string_agg(nullif(btrim(x->>'m'),''),' · '),'') as m
+           coalesce(string_agg(nullif(btrim(x->>'m'),''),' · '),'') as m,
+           jsonb_agg(distinct (x->>'p')::numeric) filter (where (x->>'p')::numeric>0) as p
     from jsonb_array_elements(case when jsonb_typeof(det)='array' then det else '[]'::jsonb end) x
     where public.emp_va(x->>'d') group by x->>'c' having sum((x->>'q')::numeric) > 0) s $$;
 -- ¿La nota lleva otros productos que no son de empaque (gaseosas)?
@@ -360,7 +362,7 @@ begin
     where x.c is not null or m.q>0) s;
   if p_vio is distinct from (select coalesce(jsonb_object_agg(x->>'c',jsonb_build_array(x->'de',x->'a')),'{}') from jsonb_array_elements(fin) x) then
     raise exception 'La nota % cambió mientras se empacaba. Revisar y volver a tocar',p_nro; end if;
-  update empaque_notas set final=fin,cerrada_en=t,lista_en=case when emp_coincide(det,fin) then t end,monica_en=null,upd=t where nro=p_nro;
+  update empaque_notas set final=fin,cerrada_en=t,cerrada_por=yo.nombre,lista_en=case when emp_coincide(det,fin) then t end,monica_en=null,upd=t where nro=p_nro;
   insert into empaque_registro(quien,que,nro,detalle) values(yo.nombre,'cerró',p_nro,fin);
 end $$;
 create or replace function public.emp_abrir_nota(p_nro bigint) returns void
@@ -518,8 +520,8 @@ drop function if exists public.emp_pc_cola();
 drop function if exists public.emp_pc_nota(bigint);
 create or replace function public.emp_pc_cola(p_desde timestamptz default null) returns jsonb language plpgsql security definer set search_path = public as $$
 declare c jsonb; n jsonb; m jsonb; ahora timestamptz := clock_timestamp(); begin perform emp_pc(); perform empaque_salieron();
-  select coalesce(jsonb_agg(jsonb_build_object('n',e.nro,'cerrada',e.final is not null,'bultos',e.bultos,'empaco',g.empaca,
-      'reviso',(select nombre from empaque_personas where rol='encargada' order by nombre limit 1))),'[]') into n
+  select coalesce(jsonb_agg(jsonb_build_object('n',e.nro,'cerrada',e.final is not null,'bultos',e.bultos,'empaco',coalesce(e.cerrada_por,g.empaca),
+      'reviso',g.asignado)),'[]') into n
     from empaque_notas e join empaque_grupos g on g.id=e.grupo_id where g.fecha>=emp_hoy()-5 and (p_desde is null or e.upd>p_desde) and (e.final is not null or p_desde is not null);
   with t as (update empaque_notas e set tomada_en=ahora where pedida_en is not null and tomada_en is null and pedida_en>now()-interval '10 minutes'
       and (emp_coincide(emp_det_nota(nro),final) or (modif_hecha>now()-interval '90 seconds' and modif_error is null) or emp_lista(e)) returning nro)
@@ -535,12 +537,12 @@ begin perform emp_pc();
   if p_error is not null then update empaque_notas set impresa_error=left(p_error,200),pedida_en=null,upd=clock_timestamp() where nro=p_nro; return; end if;
   update empaque_notas e set impresa_en=clock_timestamp(),impresa_ok=emp_coincide(emp_det(p_det),final)
       or (emp_lista(e) and emp_coincide(emp_det(p_det),(select jsonb_agg(jsonb_build_object('c',x->'c','a',x->'q')) from jsonb_array_elements(emp_det_nota(p_nro)) x))),pedida_en=null,impresa_error=null,upd=clock_timestamp() where nro=p_nro and final is not null; end $$;
--- Las notas de todas las rutas: la PC manda solo las nuevas o las que cambiaron. Se guardan sin precios.
+-- Las notas de todas las rutas: la PC manda solo las nuevas o las que cambiaron. Llevan el precio de cada producto; nunca totales ni descuentos.
 create or replace function public.emp_pc_pedidos(p_notas jsonb) returns integer language plpgsql security definer set search_path = public as $$
 declare n integer; t timestamptz := clock_timestamp(); begin perform emp_pc();
   insert into empaque_pedidos(nro,fecha,hora,cliente,codigo,vendedor_id,vendedor,detalle,anulada,cambiado_en)
     select (x->>'nro')::bigint,(x->>'fecha')::date,x->>'hora',x->>'cliente',nullif(btrim(x->>'codigo'),''),(x->>'vendedor_id')::int,x->>'vendedor',
-      (select coalesce(jsonb_agg(jsonb_build_object('c',l->>'c','d',l->>'d','q',(l->>'q')::numeric,'m',coalesce(l->>'m','')) order by k),'[]') from jsonb_array_elements(x->'detalle') with ordinality t(l,k)),
+      (select coalesce(jsonb_agg(jsonb_build_object('c',l->>'c','d',l->>'d','q',(l->>'q')::numeric,'m',coalesce(l->>'m',''))||case when l->>'p' is null then '{}'::jsonb else jsonb_build_object('p',(l->>'p')::numeric) end order by k),'[]') from jsonb_array_elements(x->'detalle') with ordinality t(l,k)),
       coalesce((x->>'anulada')::boolean,false),clock_timestamp() from jsonb_array_elements(p_notas) x
   on conflict (nro) do update set fecha=excluded.fecha,hora=excluded.hora,cliente=excluded.cliente,codigo=coalesce(excluded.codigo,empaque_pedidos.codigo),vendedor_id=excluded.vendedor_id,vendedor=excluded.vendedor,detalle=excluded.detalle,anulada=excluded.anulada,cambiado_en=excluded.cambiado_en
     where (empaque_pedidos.codigo is distinct from excluded.codigo and excluded.codigo is not null) or (empaque_pedidos.fecha,empaque_pedidos.cliente,empaque_pedidos.vendedor,empaque_pedidos.detalle,empaque_pedidos.anulada) is distinct from (excluded.fecha,excluded.cliente,excluded.vendedor,excluded.detalle,excluded.anulada);
@@ -549,7 +551,10 @@ declare n integer; t timestamptz := clock_timestamp(); begin perform emp_pc();
   update empaque_notas e set lista_en=t,monica_en=null,upd=t from empaque_pedidos p where p.nro=e.nro and p.cambiado_en>=t and e.final is not null
     and emp_coincide(emp_det_nota(e.nro),e.final) and (e.lista_en is null or e.monica_en is not null);
   with c as (update empaque_notas e set lista_en=coalesce(e.lista_en,t),monica_en=t,upd=t from empaque_pedidos p where p.nro=e.nro and p.cambiado_en>=t and emp_lista(e)
-    and not emp_coincide(emp_det_nota(e.nro),e.final) returning e.nro)
+    and not emp_coincide(emp_det_nota(e.nro),e.final)
+    -- solo si cambió la mercadería (no por el precio o el nombre)
+    and (select jsonb_object_agg(x->>'c',(x->>'q')::numeric) from jsonb_array_elements(emp_det_nota(e.nro)) x) is distinct from
+        (select (select jsonb_object_agg(x->>'c',(x->>'q')::numeric) from jsonb_array_elements(r.detalle) x) from empaque_registro r where r.nro=e.nro and r.quien='Monica' and jsonb_typeof(r.detalle)='array' order by r.id desc limit 1) returning e.nro)
   insert into empaque_registro(quien,que,nro,detalle) select 'Monica','la cambiaron en Monica después de empacar',nro,emp_det_nota(nro) from c;
   delete from empaque_pedidos where fecha<emp_hoy()-20;
   return n; end $$;
@@ -572,6 +577,8 @@ update public.empaque_pedidos p set codigo=btrim(c.codigo_cliente),cambiado_en=c
   from public.pendientes_entrega c where c.nro=p.nro and p.codigo is null and btrim(coalesce(c.codigo_cliente,''))<>'' and p.fecha>=(now() at time zone 'America/Guatemala')::date-5;
 
 update public.empaque_notas set lista_en=impresa_en where impresa_ok and lista_en is null and final is not null;
+
+update public.empaque_notas n set cerrada_por=(select r.quien from public.empaque_registro r where r.nro=n.nro and r.que='cerró' order by r.id desc limit 1) where cerrada_por is null and final is not null;
 
 -- 12) Permisos: solo con sesión, solo por las funciones
 do $$

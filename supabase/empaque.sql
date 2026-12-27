@@ -80,6 +80,9 @@ create table if not exists public.empaque_pedidos (    -- notas de entrega de TO
   detalle jsonb not null default '[]', anulada boolean not null default false, cambiado_en timestamptz not null default now()
 );
 alter table public.empaque_pedidos add column if not exists codigo text;   -- código del cliente en Monica: se escribe en la bolsa
+alter table public.empaque_pedidos add column if not exists nivel int;    -- con qué precio (1-4) se le factura
+alter table public.empaque_pedidos add column if not exists esp jsonb;    -- sus precios especiales {código: precio}
+alter table public.empaque_catalogo add column if not exists p numeric[]; -- precios 1 a 4; solo los lee emp_precio
 alter table public.empaque_pedidos add column if not exists fuera boolean not null default false;   -- se empacó a mano o ya salió (lo marca Leslie o César)
 create index if not exists empaque_pedidos_fecha on public.empaque_pedidos(fecha);
 create index if not exists empaque_marcas_upd on public.empaque_marcas(upd);
@@ -187,7 +190,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare yo empaque_personas := emp_quien(); d date := emp_desde();
 begin
   if yo.rol = 'pc' then raise exception 'No permitido'; end if;
-  return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'desde',d,'acceso',emp_acceso(yo),'cod_emp',true,'accesos',case when yo.rol='maestro' then (select coalesce(jsonb_agg(p.nombre),'[]') from empaque_codigo c join empaque_personas p using (correo)) end,
+  return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'desde',d,'acceso',emp_acceso(yo),'cod_emp',true,'bus2',true,'accesos',case when yo.rol='maestro' then (select coalesce(jsonb_agg(p.nombre),'[]') from empaque_codigo c join empaque_personas p using (correo)) end,
     'extras',case when p_desde is null or exists(select 1 from empaque_extras where upd>p_desde) then (select coalesce(jsonb_agg(nombre order by usos desc,upd desc),'[]') from (select * from empaque_extras where not oculto order by usos desc,upd desc limit 40) x) end,
     'edad',(select extract(epoch from now()-visto_en)::int from puente where id='facturacion'),'yo',jsonb_build_object('nombre',yo.nombre,'rol',yo.rol),
     'personas',(select jsonb_agg(nombre order by case rol when 'encargada' then 1 else 0 end,nombre) from empaque_personas where rol in ('empaca','encargada') and activo),
@@ -197,7 +200,7 @@ begin
       where p.fecha>=d and (p_desde is null or p.cambiado_en>p_desde or c.cambiado_en>p_desde)
         and (p_desde is not null or (c.estado is distinct from 'enviada' and not p.fuera) or exists(select 1 from empaque_notas e where e.nro=p.nro))),
     'grupos',(select coalesce(jsonb_agg((to_jsonb(g)-'creado_por'-'creado_en'-'upd')||jsonb_build_object('tomo',coalesce(g.creado_por=g.asignado,false))),'[]') from empaque_grupos g where g.fecha>=d and (p_desde is null or g.upd>p_desde)),
-    'marcas',(select coalesce(jsonb_agg(jsonb_build_array(m.grupo_id,m.paso,m.nro,m.codigo,m.q,m.pide,m.agregado,m.por)),'[]') from empaque_marcas m join empaque_grupos g on g.id=m.grupo_id
+    'marcas',(select coalesce(jsonb_agg(jsonb_build_array(m.grupo_id,m.paso,m.nro,m.codigo,m.q,m.pide,m.agregado,m.por,case when m.agregado is not null then emp_precio(m.codigo,m.nro) end)),'[]') from empaque_marcas m join empaque_grupos g on g.id=m.grupo_id
         where g.fecha>=d and g.estado<>'cancelado' and (p_desde is null or m.upd>p_desde)),
     'notas',(select coalesce(jsonb_agg(to_jsonb(n)-'upd'),'[]') from empaque_notas n join empaque_grupos g on g.id=n.grupo_id where g.fecha>=d and (p_desde is null or n.upd>p_desde)));
 end $$;
@@ -448,15 +451,22 @@ begin
   insert into empaque_registro(quien,que,nro,detalle) values(yo.nombre,'autorizó modificar',p_nro,e.final);
   return jsonb_build_object('ok',true);
 end $$;
-create or replace function public.emp_buscar(p_txt text) returns jsonb
+-- Precio de un producto para el cliente de esa nota, con la misma regla de Monica: su precio especial (lista_cliente) o el de su nivel. null = no se sabe
+create or replace function public.emp_precio(p_codigo text, p_nro bigint) returns numeric language sql stable security definer set search_path = public as $$
+  select nullif(greatest(coalesce((n.esp->>c.codigo)::numeric,c.p[n.nivel]),0),0) from empaque_pedidos n, empaque_catalogo c where n.nro=p_nro and c.codigo=p_codigo $$;
+-- Buscar para "Agregar producto" (27/12): descripción completa, código y precio del cliente, en orden alfabético. Lo de carga sale avisado
+drop function if exists public.emp_buscar(text);
+create or replace function public.emp_buscar(p_txt text, p_nro bigint default null) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare t text := translate(lower(btrim(coalesce(p_txt,''))),'áéíóúüñ','aeiouun'); r jsonb;
+declare t text := translate(lower(btrim(coalesce(p_txt,''))),'áéíóúüñ','aeiouun'); pre text; r jsonb;
 begin
-  perform emp_quien(); if length(t)<2 then return '[]'; end if;
-  select coalesce(jsonb_agg(jsonb_build_object('c',codigo,'d',d)),'[]') into r from (
-    select codigo,regexp_replace(d,'^[\s\-_.*]+','') d from empaque_catalogo
-    where lower(codigo)=t or (select bool_and(translate(lower(d),'áéíóúüñ','aeiouun') like '%'||replace(replace(w,'%',''),'_','')||'%') from regexp_split_to_table(t,'\s+') w)
-    order by (lower(codigo)=t) desc,length(d),d limit 15) s;
+  perform emp_quien(); if length(t)<2 then return '[]'; end if; pre:=replace(replace(replace(t,'%',''),'_',''),' ','');
+  select coalesce(jsonb_agg(jsonb_build_object('c',codigo,'d',d,'p',emp_precio(codigo,p_nro),'va',va) order by k),'[]') into r from (
+    select codigo,d,va,row_number() over (order by va desc,(lower(codigo)=t) desc,(pre ~ '[a-z]' and lower(codigo) like pre||'%') desc,inicio desc,lower(d),codigo) k from (
+      select codigo,regexp_replace(c.d,'^[\s\-_.*]+','') d,emp_va(c.d) va,
+        (select bool_and(' '||regexp_replace(translate(lower(c.d),'áéíóúüñ','aeiouun'),'[^a-z0-9]+',' ','g') like '% '||replace(replace(w,'%',''),'_','')||'%') from regexp_split_to_table(t,'\s+') w) inicio
+      from empaque_catalogo c where lower(codigo)=t
+        or (select bool_and(translate(lower(c.d),'áéíóúüñ','aeiouun') like '%'||replace(replace(w,'%',''),'_','')||'%' or lower(codigo) like '%'||replace(replace(w,'%',''),'_','')||'%') from regexp_split_to_table(t,'\s+') w)) a) s where k<=60;
   return r;
 end $$;
 
@@ -540,12 +550,12 @@ begin perform emp_pc();
 -- Las notas de todas las rutas: la PC manda solo las nuevas o las que cambiaron. Llevan el precio de cada producto; nunca totales ni descuentos.
 create or replace function public.emp_pc_pedidos(p_notas jsonb) returns integer language plpgsql security definer set search_path = public as $$
 declare n integer; t timestamptz := clock_timestamp(); begin perform emp_pc();
-  insert into empaque_pedidos(nro,fecha,hora,cliente,codigo,vendedor_id,vendedor,detalle,anulada,cambiado_en)
+  insert into empaque_pedidos(nro,fecha,hora,cliente,codigo,vendedor_id,vendedor,detalle,anulada,nivel,esp,cambiado_en)
     select (x->>'nro')::bigint,(x->>'fecha')::date,x->>'hora',x->>'cliente',nullif(btrim(x->>'codigo'),''),(x->>'vendedor_id')::int,x->>'vendedor',
       (select coalesce(jsonb_agg(jsonb_build_object('c',l->>'c','d',l->>'d','q',(l->>'q')::numeric,'m',coalesce(l->>'m',''))||case when l->>'p' is null then '{}'::jsonb else jsonb_build_object('p',(l->>'p')::numeric) end order by k),'[]') from jsonb_array_elements(x->'detalle') with ordinality t(l,k)),
-      coalesce((x->>'anulada')::boolean,false),clock_timestamp() from jsonb_array_elements(p_notas) x
-  on conflict (nro) do update set fecha=excluded.fecha,hora=excluded.hora,cliente=excluded.cliente,codigo=coalesce(excluded.codigo,empaque_pedidos.codigo),vendedor_id=excluded.vendedor_id,vendedor=excluded.vendedor,detalle=excluded.detalle,anulada=excluded.anulada,cambiado_en=excluded.cambiado_en
-    where (empaque_pedidos.codigo is distinct from excluded.codigo and excluded.codigo is not null) or (empaque_pedidos.fecha,empaque_pedidos.cliente,empaque_pedidos.vendedor,empaque_pedidos.detalle,empaque_pedidos.anulada) is distinct from (excluded.fecha,excluded.cliente,excluded.vendedor,excluded.detalle,excluded.anulada);
+      coalesce((x->>'anulada')::boolean,false),(x->>'nivel')::int,case when jsonb_typeof(x->'esp')='object' then x->'esp' end,clock_timestamp() from jsonb_array_elements(p_notas) x
+  on conflict (nro) do update set fecha=excluded.fecha,hora=excluded.hora,cliente=excluded.cliente,codigo=coalesce(excluded.codigo,empaque_pedidos.codigo),vendedor_id=excluded.vendedor_id,vendedor=excluded.vendedor,detalle=excluded.detalle,anulada=excluded.anulada,nivel=coalesce(excluded.nivel,empaque_pedidos.nivel),esp=coalesce(excluded.esp,empaque_pedidos.esp),cambiado_en=excluded.cambiado_en
+    where (empaque_pedidos.codigo is distinct from excluded.codigo and excluded.codigo is not null) or (excluded.nivel is not null and (empaque_pedidos.nivel,empaque_pedidos.esp) is distinct from (excluded.nivel,coalesce(excluded.esp,empaque_pedidos.esp))) or (empaque_pedidos.fecha,empaque_pedidos.cliente,empaque_pedidos.vendedor,empaque_pedidos.detalle,empaque_pedidos.anulada) is distinct from (excluded.fecha,excluded.cliente,excluded.vendedor,excluded.detalle,excluded.anulada);
   get diagnostics n = row_count;
   -- Ya empacadas: si Monica quedó igual a lo empacado, lista; si después la cambian, se anota y no es error
   update empaque_notas e set lista_en=t,monica_en=null,upd=t from empaque_pedidos p where p.nro=e.nro and p.cambiado_en>=t and e.final is not null
@@ -562,8 +572,8 @@ create or replace function public.emp_pc_catalogo(p_productos jsonb) returns int
 declare n integer; begin perform emp_pc();
   if jsonb_array_length(p_productos)<100 then raise exception 'Catálogo incompleto'; end if;
   delete from empaque_catalogo where codigo not in (select x->>0 from jsonb_array_elements(p_productos) x);
-  insert into empaque_catalogo(codigo,d) select distinct on (x->>0) x->>0,x->>1 from jsonb_array_elements(p_productos) x where coalesce(x->>0,'')<>''
-    on conflict (codigo) do update set d=excluded.d where empaque_catalogo.d<>excluded.d;
+  insert into empaque_catalogo(codigo,d,p) select distinct on (x->>0) x->>0,x->>1,case when jsonb_typeof(x->2)='array' then (select array_agg(v::numeric order by k) from jsonb_array_elements_text(x->2) with ordinality t(v,k)) end from jsonb_array_elements(p_productos) x where coalesce(x->>0,'')<>''
+    on conflict (codigo) do update set d=excluded.d,p=coalesce(excluded.p,empaque_catalogo.p) where (empaque_catalogo.d,empaque_catalogo.p) is distinct from (excluded.d,coalesce(excluded.p,empaque_catalogo.p));
   select count(*) into n from empaque_catalogo; return n; end $$;
 
 -- Mientras la PC arranca con el programa nuevo: lo que Cobros ya tiene de estos días (sin precios)

@@ -25,7 +25,7 @@ const N={101:['CLTE GCO. juana',[L('chi','galleta chiky 12ud',1,9),L('can','gall
 const V={101:'silvia (quizache)',102:'silvia (quizache)',103:'silvia (quizache)',104:'brenda (pueblo)',105:'brenda (pueblo)',106:'evelin (pueblo)',107:'evelin (pueblo)',108:'edwin (morelia)'},ANU={};
 const HOY=new Date().toLocaleDateString('en-CA',{timeZone:'America/Guatemala'});
 // Como la PC: sube la nota por su función (trae precios a propósito: la base no los debe guardar)
-const sube=(n,f)=>rpc(PC,'emp_pc_pedidos',{p_notas:[{nro:+n,fecha:f||HOY,hora:'08:00',cliente:N[n][0],codigo:'C'+n,vendedor_id:1,vendedor:V[n],anulada:!!ANU[n],detalle:N[n][1]}]});
+const sube=(n,f)=>rpc(PC,'emp_pc_pedidos',{p_notas:[{nro:+n,fecha:f||HOY,hora:'08:00',cliente:N[n][0],codigo:'C'+n,vendedor_id:1,vendedor:V[n],anulada:!!ANU[n],nivel:2,esp:{TR3:33},detalle:N[n][1]}]});
 const monica=(n,f)=>{f(N[n][1]);return sube(n);};
 (async()=>{
   await pool.query("truncate empaque_pedidos,empaque_codigo,empaque_registro,empaque_grupos,empaque_marcas,empaque_notas,empaque_catalogo,puente restart identity cascade");await pool.query("alter table pendientes_entrega disable trigger all;delete from pendientes_entrega;alter table pendientes_entrega enable trigger all");
@@ -50,7 +50,7 @@ const monica=(n,f)=>{f(N[n][1]);return sube(n);};
   const l101=todo.pedidos.find(p=>p.n===101).l.map(x=>x.c).sort();
   ok('Laky, azúcar y sal sí van; coca y huevos no',JSON.stringify(l101)==='["azu","can","chi","lak"]'&&todo.pedidos.find(p=>p.n===102).l.some(x=>x.c==='SALARROBA')&&todo.pedidos.find(p=>p.n===105).l.length===0,l101);
   ok('Yesi no puede asignarle a otra persona',await (async()=>{try{await rpc('yesi@empaque.local','emp_asignar',{p_notas:[101],p_para:'Brenda'});return false;}catch(e){return /encargada/.test(e.message);}})());
-  await rpc(PC,'emp_pc_catalogo',{p_productos:[['CHICH','chicharron bolsa 12ud'],['ACH','achiote'],...Array.from({length:120},(_,i)=>['X'+i,'relleno '+i])]});
+  await rpc(PC,'emp_pc_catalogo',{p_productos:[['CHICH','chicharron bolsa 12ud',[12,11.5,11,0]],['ACH','achiote',[3,3,3,3]],['TR1','chicle trident menta 40ud',[36,35.5,35,34]],['TR2','chicle trident menta ud',[1,1,1,1]],['TR3','trident de yerbabuena',[36,35.5,35,34]],['01','---coca cola trident lata 24ud',[90,90,90,90]],['VIEJO','trident sin precio'],...Array.from({length:70},(_,i)=>['Z'+i,'zapato modelo '+String(i).padStart(2,'0')+' 12ud',[1,2,3,4]]),...Array.from({length:120},(_,i)=>['X'+i,'relleno '+i])]});
 
   // ---- Tres teléfonos ----
   const br=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'});
@@ -168,7 +168,24 @@ const monica=(n,f)=>{f(N[n][1]);return sube(n);};
   await f(le,'laky').locator('[data-a=num]').click();const te=await le.$$eval('.tec button',a=>a.map(x=>{const r=x.getBoundingClientRect();return [x.dataset.v||'ok',Math.round(r.x/80),Math.round(r.y)];})),col=v=>te.find(x=>x[0]===v)[1];
   ok('Teclado: solo números, borrar y listo; el 0 bajo el 8 y el punto bajo el 9',te.length===13&&col('0')===col('8')&&col('.')===col('9')&&!/juana|No hay|Todo/.test(await hj()),te);await foto(le,'2-teclado');
   await T(le,'[data-a=tec][data-v="0"]').click();await T(le,'[data-a=tec][data-v="."]').click();await T(le,'[data-a=tec][data-v="5"]').click();await T(le,'[data-a=tec][data-v="←"]').click();await T(le,'[data-a=tec][data-v="5"]').click();ok('Escribe 0.5',(await le.textContent('.vis'))==='0.5');await T(le,'[data-a=nok]').click();
-  await num(le,'azucar','8');await T(le,'[data-a=mas]').click();await le.fill('#busp','chich');await T(le,'[data-a=agr]').click();await T(le,'[data-a=nok]').click();await w(150);ok('Agregó chicharrón',(await f(le,'chicharron').textContent()).includes('Agregado'));
+  await num(le,'azucar','8');await T(le,'[data-a=mas]').click();
+  { const res=async x=>{await le.fill('#busp',x);await le.waitForTimeout(450);return le.$$eval('#res .pro',a=>a.map(y=>[y.querySelector('b').textContent,y.querySelector('small').textContent,y.querySelector('em').textContent,y.tagName]));};
+    const a=await res('TRÍDENT');ok('Buscar: descripción completa, código y precio del cliente (su especial primero); lo de carga avisa',JSON.stringify(a)===JSON.stringify([['chicle trident menta 40ud','TR1','Q35.50','BUTTON'],['chicle trident menta ud','TR2','Q1.00','BUTTON'],['trident de yerbabuena','TR3','Q33.00','BUTTON'],['trident sin precio','VIEJO','','BUTTON'],['coca cola trident lata 24ud','01 · Va en la carga','Q90.00','DIV']]),a);await foto(le,'32-buscar');
+    ok('Palabras en cualquier orden y por código',(await res('40 trid')).length===1&&(await res('tr2'))[0][1]==='TR2'&&(await res('qwzx')).length===0&&(await le.textContent('#res'))==='Sin resultados');
+    const z=await res('zapato');const d0=await le.evaluate(()=>{const r=document.getElementById('res');return [r.scrollHeight>r.clientHeight,r.scrollTop];});const bx=await le.locator('#res').boundingBox();await desl(le,200,bx.y+bx.height-40,200,bx.y+30);await desl(le,200,bx.y+bx.height-40,200,bx.y+30);await le.waitForTimeout(300);
+    const d1=await le.evaluate(()=>[document.getElementById('res').scrollTop,document.activeElement.id,app.scrollTop]);ok('Los resultados se deslizan bien con el dedo y se guarda el teclado',z.length===60&&d0[0]&&d0[1]===0&&d1[0]>400&&d1[1]!=='busp',[z.length,d0,d1]);
+    await le.evaluate(()=>{const s=document.documentElement.style;s.setProperty('--vh','430px');});const r1=await le.evaluate(()=>{const r=document.getElementById('res').getBoundingClientRect();return [r.bottom<=431,r.height>250];});ok('Con el teclado abierto, la lista cabe en lo que queda libre',r1[0]&&r1[1],r1);await foto(le,'33-buscar-teclado');await le.evaluate(()=>document.documentElement.style.removeProperty('--vh'));
+    await res('azucar');await le.fill('#busp','chich');await le.waitForTimeout(450);await T(le,'[data-a=agr]').click();ok('Al escogerlo sale la calculadora con el precio',(await hj()).includes('Q11.50 cada uno')&&(await le.locator('.hoja.num').count())===1);await foto(le,'34-calculadora');
+    await T(le,'[data-a=tec][data-v="0"]').click();await T(le,'[data-a=tec][data-v="."]').click();await T(le,'[data-a=tec][data-v="2"]').click();await T(le,'[data-a=tec][data-v="5"]').click();await T(le,'[data-a=nok]').click();await w(300);
+    const fc=()=>f(le,'chicharron'),cl=async()=>(await fc().getAttribute('class')),mb=async()=>(await q("select q,pide from empaque_marcas where nro=101 and codigo='CHICH' and paso='emp'"))[0];
+    ok('Entra en blanco, con su cantidad y precio',!/ ok| pa/.test(await cl())&&(await fc().locator('.q').textContent())==='0.25'&&(await fc().locator('.pr').textContent())==='Q11.50'&&(await mb()).q===null&&+(await mb()).pide===0.25,[await cl(),await mb()]);await foto(le,'35-agregado');
+    ok('Mientras no se marque, no va',!(await le.evaluate(()=>queda(G(S.g),S.p).some(x=>x.c==='CHICH'))));
+    await T(le,'[data-a=mas]').click();await res('chich');await T(le,'[data-a=agr]').click();ok('Si ya está, no lo repite',!(await hj())&&(await le.textContent('#aviso')).includes('Ya está en la lista'));
+    await num(le,'chicharron','1');await w(200);ok('Cambiar la cantidad lo deja en blanco',!/ ok/.test(await cl())&&(await fc().locator('.q').textContent())==='1');
+    { const c=await fc().boundingBox(),y=c.y+c.height/2;await desl(le,120,y,330,y);await w(300);ok('Deslizar lo marca',/ ok/.test(await cl())&&+(await mb()).q===1,[await cl(),await mb()]); }
+    await T(le,'[data-a=des]').click();await w(300);ok('Deshacer: en blanco otra vez',!/ ok/.test(await cl())&&(await mb()).q===null);
+    await T(le,'[data-a=quita]').click();await w(300);ok('Quitar lo saca de la lista',(await fc().count())===0);await T(le,'[data-a=des]').click();await w(300);ok('Y deshacer lo regresa',(await fc().count())===1&&!/ ok/.test(await cl()));
+    await fc().locator('.c').click();await w(200);ok('Agregó chicharrón',/ ok/.test(await cl())&&(await fc().textContent()).includes('Agregado')); }
   // Cuadro de cambios (chiky sin marcar = se elimina)
   await T(le,'[data-a=modi]').click();let h=await hj();ok('Cuadro: elimina chiky, 6→8, 2→0.5, agrega chicharrón',/Se elimina ?galleta chiky/.test(h)&&h.includes('6 → 8')&&h.includes('2 → 0.5')&&/Se agrega ?chicharron/.test(h),h);
   ok('Avisa que chiky sí se sacó y no se marcó',h.includes('Yesi sí lo sacó y no se marcó'),h);await foto(le,'5-cuadro');

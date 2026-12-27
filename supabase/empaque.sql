@@ -61,6 +61,7 @@ create table if not exists public.empaque_notas (
 );
 alter table public.empaque_notas add column if not exists sin_imp boolean not null default false;   -- guardada sin imprimir
 alter table public.empaque_notas add column if not exists lista_en timestamptz;   -- cuándo Monica quedó igual a lo empacado
+alter table public.empaque_notas add column if not exists hecho jsonb;            -- lo ya eliminado o cambiado en Monica desde Empaque [{c,d,de,a}]: no se olvida al "Abrir para corregir" (27/12)
 alter table public.empaque_notas add column if not exists cerrada_por text;       -- quien la empacó de último: sale en "empacó" ("revisó" es quien sacó) · César, 27/12
 alter table public.empaque_notas add column if not exists monica_en timestamptz;  -- después la cambiaron en Monica: vale lo de Monica, no es error
 create table if not exists public.empaque_codigo (     -- quién puede modificar e imprimir, con su propio código (cifrado). Lo da y lo quita César
@@ -377,13 +378,21 @@ begin
 end $$;
 create or replace function public.emp_abrir_nota(p_nro bigint) returns void
 language plpgsql security definer set search_path = public as $$
-declare yo empaque_personas := emp_quien(); g empaque_grupos; e empaque_notas; t timestamptz := clock_timestamp();
+declare yo empaque_personas := emp_quien(); g empaque_grupos; e empaque_notas; hec jsonb; t timestamptz := clock_timestamp();
 begin
   if yo.rol='pc' then raise exception 'No permitido'; end if;
   select x.* into g from empaque_grupos x join empaque_notas y on y.grupo_id=x.id where y.nro=p_nro for update of x;
   select * into e from empaque_notas where nro=p_nro for update;
   if e.cerrada_en is null then return; end if;
   if (e.modif_hecha is not null or e.impresa_en is not null) and not emp_acceso(yo) then raise exception 'Ya se modificó o imprimió. La abre quien tiene el código'; end if;
+  -- Si ya se había modificado, se guarda qué se quitó o cambió contra como venía la nota al principio
+  if e.lista_en is not null or e.modif_hecha is not null then
+    select jsonb_agg(jsonb_build_object('c',c,'d',d,'de',de,'a',a) order by lower(d)) into hec from (
+      select coalesce(f.c,h.c) c,coalesce(f.d,h.d) d,coalesce(h.de,f.de) de,coalesce(f.a,h.a) a
+      from (select x->>'c' c,x->>'d' d,(x->>'de')::numeric de,(x->>'a')::numeric a from jsonb_array_elements(e.final) x) f
+      full join (select x->>'c' c,x->>'d' d,(x->>'de')::numeric de,(x->>'a')::numeric a from jsonb_array_elements(coalesce(e.hecho,'[]')) x) h on h.c=f.c) s where de<>a;
+    update empaque_notas set hecho=hec where nro=p_nro;
+  end if;
   update empaque_notas set final=null,cerrada_en=null,pedida_en=null,tomada_en=null,impresa_en=null,impresa_ok=null,impresa_error=null,modif_en=null,modif_tomada=null,modif_error=null,modif_hecha=null,sin_imp=false,lista_en=null,monica_en=null,upd=t where nro=p_nro;
   update empaque_grupos set estado='empacar',cerrado_en=null,upd=t where id=g.id and estado='cerrado';
   insert into empaque_registro(quien,que,nro) values(yo.nombre,'abrió para corregir',p_nro);
@@ -596,6 +605,14 @@ update public.empaque_pedidos p set codigo=btrim(c.codigo_cliente),cambiado_en=c
 update public.empaque_notas set lista_en=impresa_en where impresa_ok and lista_en is null and final is not null;
 
 update public.empaque_notas n set cerrada_por=(select r.quien from public.empaque_registro r where r.nro=n.nro and r.que='cerró' order by r.id desc limit 1) where cerrada_por is null and final is not null;
+
+-- Las que se abrieron antes de este cambio: se recupera del registro lo que de verdad quedó cambiado en Monica
+update public.empaque_notas n set hecho=s.h,upd=clock_timestamp() from (
+  select r.nro,(select jsonb_agg(jsonb_build_object('c',x->>'c','d',x->>'d','de',(x->>'de')::numeric,'a',(x->>'a')::numeric) order by lower(x->>'d')) from jsonb_array_elements(r.detalle) x
+      where (x->>'de')::numeric<>(x->>'a')::numeric and coalesce((select sum((y->>'q')::numeric) from jsonb_array_elements(p.detalle) y where y->>'c'=x->>'c'),0)=(x->>'a')::numeric) h
+  from (select distinct on (nro) * from public.empaque_registro a where que='autorizó modificar' and jsonb_typeof(detalle)='array'
+      and exists(select 1 from public.empaque_registro b where b.nro=a.nro and b.que='abrió para corregir' and b.id>a.id) order by nro,id desc) r join public.empaque_pedidos p on p.nro=r.nro) s
+  where s.nro=n.nro and s.h is not null and n.hecho is null and n.modif_hecha is null;
 
 -- 12) Permisos: solo con sesión, solo por las funciones
 do $$

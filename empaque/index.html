@@ -140,6 +140,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 .ren{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;min-height:54px;margin-top:10px;font-weight:900}
 .gr{background:var(--card);border:1.5px solid var(--line);border-radius:18px;margin-top:10px;overflow:hidden}.gr .gh{padding:13px 16px 0;font-size:15px;font-weight:900;color:var(--mut)}
 .gr .ren{border:0;border-radius:0;margin:0;background:none;border-top:1px solid #f0eee8}.gr .gh+.ren{border-top:0;padding-top:8px}
+.eli{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f0eee8;color:var(--mut)}.eli>i{min-width:54px;text-align:center;font-style:normal;font-weight:900;font-size:17px;text-decoration:line-through}.eli span{flex:1;font-weight:700;font-size:15.5px;line-height:1.3}.eli s,.li s{text-decoration-thickness:1.5px}.eli small{display:block;font-size:13px;font-weight:700}
 .lista.ro{pointer-events:none}.rem{font-style:normal;font-weight:900;color:var(--ink);white-space:nowrap}
 .codc{color:var(--mut);font-weight:800;font-size:15px;white-space:nowrap}.codc b{font-size:26px;font-weight:900;color:var(--ink);margin-left:6px;vertical-align:-3px}.tit{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.codl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 4px -6px;min-height:44px}
 .dh{display:flex;gap:4px;margin-left:-8px}.dh button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}.dh button:active{background:#eceae4}.dh button:disabled{color:#c9c5bb}
@@ -172,7 +173,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-27.5';
+const VERSION='2026-12-27.6';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -232,6 +233,8 @@ const grupos=e=>Object.values(D.gr).filter(g=>e.includes(g.estado)).sort((a,b)=>
 const ocupadas=()=>{const s=new Set();Object.values(D.gr).forEach(g=>{if(g.estado!=='cancelado')g.notas.forEach(n=>s.add(n));});return s;};
 const libres=()=>{const o=ocupadas();return Object.values(D.ped).filter(p=>!p.an&&!p.sal&&p.l.length&&!o.has(p.n)&&!(p.f<D.desde)).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:a.n-b.n);};
 // Ya cuadró una vez con lo empacado: si después la cambian en Monica, vale lo de Monica y aquí no se modifica
+// Lo ya cambiado en la nota, contra como venía al principio (aunque se haya abierto y cerrado otra vez)
+const cambiado=e=>{const m=new Map((e.hecho||[]).map(i=>[i.c,{c:i.c,d:i.d,de:r2(i.de),a:r2(i.a)}]));(e.final||[]).forEach(i=>{const h=m.get(i.c);if(h)h.a=r2(i.a);else if(r2(i.de)!==r2(i.a))m.set(i.c,{c:i.c,d:i.d,de:r2(i.de),a:r2(i.a)});});return [...m.values()].filter(i=>i.de!==i.a);};
 const cuadro=e=>!!e.lista_en||(!!e.impresa_ok&&!(e.modif_hecha&&seg(e.modif_hecha)<90));
 // Nota cerrada contra Monica: qué falta modificar y si ya se imprimió como quedó
 function cierre(n){const e=D.nt[n]||{},p=Pd(n);if(p.an)return {e,s:'an',d:[]};if(p.sal)return {e,s:'sal',d:[]};const f=e.final||[],d=[];
@@ -355,7 +358,7 @@ const limpiaSel=()=>{if(S.sel.length){const o=new Set(libres().map(p=>p.n));S.se
 function pieSel(){const j=jefa();return S.sel.length?pie(`<button class="btn" data-a="${j?'asignar':'tomar'}">${j?'Asignar':'Sacar'} ${pl(S.sel.length,'pedido','pedidos')}</button><div style="display:flex;justify-content:center;gap:26px">${j?`<button class="link" data-a="fuera">Ya ${S.sel.length===1?'se empacó':'se empacaron'}</button>`:''}<button class="link" data-a="nosel">Quitar selección</button></div>`):'';}
 // Empacados: cada cliente con su estado, para saber que ya lo revisaron e imprimieron
 function hechos(){const l=listos(),E={mon:['Cambió en Monica','var(--mut)'],gua:['✓ Guardado','var(--gr)'],ok:['Impreso','var(--gr)'],sal:['En ruta','var(--gr)'],imp:['Por imprimir','var(--amb)'],pend:['Por modificar','var(--amb)'],mal:['Revisar','var(--bad)'],nada:['No va','var(--bad)'],an:['Anulado','var(--bad)']};
-  pantalla(cima()+`<div class="body">${cab('Empacados','')}<div style="height:6px"></div>${l.map(x=>{const p=paso(x),mo=(x.e.final||[]).some(i=>r2(i.de)!==r2(i.a)),im=x.s==='ok'||(x.s==='sal'&&x.e.impresa_en),[t,c]=p.error?E.mal:p.va?['Modificando…','var(--amb)']:p.imp?['Imprimiendo…','var(--amb)']:im||(x.s==='gua'&&mo)?[mo?'✓ Modificado':'✓ Impreso','var(--gr)']:E[x.s];
+  pantalla(cima()+`<div class="body">${cab('Empacados','')}<div style="height:6px"></div>${l.map(x=>{const p=paso(x),mo=cambiado(x.e).length>0,im=x.s==='ok'||(x.s==='sal'&&x.e.impresa_en),[t,c]=p.error?E.mal:p.va?['Modificando…','var(--amb)']:p.imp?['Imprimiendo…','var(--amb)']:im||(x.s==='gua'&&mo)?[mo?'✓ Modificado':'✓ Impreso','var(--gr)']:E[x.s];
     return `<button class="ren" data-a="nota" data-v="${x.n}"><span>${esc(corto(Pd(x.n).c))}<small>${dg(x.g)}${gn(x.g)} · ${x.n}</small></span><em style="color:${c};text-align:right">${t}${im?`<small>${mo?'Impreso ':''}${hora(x.e.impresa_en)}</small>`:''}</em></button>`;}).join('')||'<div class="vacio"><b>Ninguno todavía</b></div>'}</div>`);}
 const fila=(c,d,q,cl,sub,ax='marca',pr='')=>`<div class="f ${cl}" data-k="${esc(c)}"><button class="q" data-a="num" data-v="${esc(c)}" aria-label="Escribir cantidad de ${esc(d)}">${q}</button><div class="t"><mark>${esc(d)}</mark>${prec(pr)}${sub?`<small>${sub.replace(/^<br>/,'')}</small>`:''}</div><button class="c" data-a="${ax}" data-v="${esc(c)}" aria-label="Marcar ${esc(d)}"><i>${/^(ok|pa)\b/.test(cl)?OK:''}</i></button></div>`;
 function sacar(){
@@ -370,13 +373,14 @@ const DES='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="c
 function empacar(){
   const g=G(S.g);if(!g||g.estado!=='empacar'){S.v='home';return pintar();}
   const v=vivas(g);if(!v.includes(S.p))S.p=v.find(n=>!cerr(n))||v[0]||g.notas[0];
-  const n=S.p,p=Pd(n),L=lineas(g,n),ih=deEste(hist),ul=ih>=0&&hist[ih].des?hist[ih].c:null,todo=v.every(cerr),b=(D.nt[n]||{}).bultos,ce=cerr(n),sig=v.find(x=>x!==n&&!cerr(x));
+  const n=S.p,p=Pd(n),L=lineas(g,n),ih=deEste(hist),ul=ih>=0&&hist[ih].des?hist[ih].c:null,todo=v.every(cerr),b=(D.nt[n]||{}).bultos,hec=cambiado({hecho:(D.nt[n]||{}).hecho}),eli=hec.filter(i=>!i.a&&!L.some(l=>l.c===i.c)),   // eli: lo ya eliminado en Monica, tachado; si se quiere otra vez, se agrega
+    antes=c=>{const h=hec.find(i=>i.c===c&&i.a);return h?(h.de?'Antes '+h.de:'Se agregó'):'';},ce=cerr(n),sig=v.find(x=>x!==n&&!cerr(x));
   pantalla(cima()+`<div class="body">${cab(dg(g)+gn(g),'Sacó '+esc(g.asignado)+(g.remod_en?' · <i class="rem">Modificado '+hora(g.remod_en)+'</i>':''))}
   <div class="chips">${g.notas.map(x=>{const l=lineas(g,x),h=l.filter(y=>mk(g,'emp',x,y.c)).length,f=cerr(x)&&!Pd(x).an;return `<button data-a="ped" data-v="${x}" class="${x===n?'on':''} ${f?(paso({...cierre(x)}).error||(cierre(x).s==='mal'&&!paso(cierre(x)).va)?'rev':'fin'):''} ${Pd(x).an?'an':''}"><b>${esc(corto(Pd(x).c))}</b><small>${Pd(x).an?'Anulada':f?chipE({n:x,...cierre(x)}):h+' de '+l.length}</small><small>${varias(g)?dt(ruta(Pd(x)))+esc(ruta(Pd(x)))+' ':''}${x}</small></button>`;}).join('')}</div>
-  ${p.an?'<div class="vacio"><b>Nota anulada en Monica</b>No se empaca. Lo sacado queda en la mesa.</div>':ce?tarjetaNota({g,n,...cierre(n)}):`<div class="codl"><div class="dh"><button data-a="des" aria-label="Deshacer" ${deEste(hist)<0?'disabled':''}>${DES}</button><button data-a="reh" aria-label="Rehacer" ${deEste(rehace)<0?'disabled':''}>${REH}</button></div>${codc(n)}</div><div class="lista">${L.map(l=>{const m=mk(g,'emp',n,l.c),e=est(m,l.q),s=m?r2(m.q):0,me=mesa(g,l.c),sa=mk(g,'sac',0,l.c),po=pone(g,n,l.c);
+  ${p.an?'<div class="vacio"><b>Nota anulada en Monica</b>No se empaca. Lo sacado queda en la mesa.</div>':ce?tarjetaNota({g,n,...cierre(n)}):`<div class="codl"><div class="dh"><button data-a="des" aria-label="Deshacer" ${deEste(hist)<0?'disabled':''}>${DES}</button><button data-a="reh" aria-label="Rehacer" ${deEste(rehace)<0?'disabled':''}>${REH}</button></div>${codc(n)}</div><div class="lista">${eli.map(i=>`<div class="eli"><i>${i.de}</i><span><s>${esc(i.d)}</s><small>Eliminado</small></span><button class="qui" data-a="reagr" data-v="${esc(i.c)}">Agregar</button></div>`).join('')}${L.map(l=>{const m=mk(g,'emp',n,l.c),e=est(m,l.q),s=m?r2(m.q):0,me=mesa(g,l.c),sa=mk(g,'sac',0,l.c),po=pone(g,n,l.c);
     if(l.ag)return fila(l.c,l.d,l.pi,(m?'ok':'')+(ul===l.c?' ul':''),'Agregado'+(m?'':` · <button class="qui" data-a="quita" data-v="${esc(l.c)}">Quitar</button>`),'marca',l.p);
     if(!l.q&&m)return fila(l.c,l.d,s,'mal','Ya no está en la nota','quitaad');
-    return fila(l.c,l.d,e==='pa'?s:e?l.q:po,(e||(me<=0?'no':me<l.q?'po':''))+(ul===l.c?' ul':''),(e==='mal'?`Monica cambió: ahora ${l.q} · en la caja ${s}`:e==='ok'?'':e==='pa'?(s>l.q?`Van ${s} · la nota pide ${l.q}`:s?`Van ${s} de ${l.q}`:'No va'):me<=0?(!sa?esc(g.asignado)+' no lo marcó':!(sa.q>0)?'No hay, según '+esc(sa.por):'Ya no queda en la mesa'):me<l.q?`Pide ${l.q} · en la mesa hay ${me}`:'')+(l.m?`<br>${esc(l.m)}`:''),'marca',l.p);}).join('')}</div>
+    return fila(l.c,l.d,e==='pa'?s:e?l.q:po,(e||(me<=0?'no':me<l.q?'po':''))+(ul===l.c?' ul':''),(e==='mal'?`Monica cambió: ahora ${l.q} · en la caja ${s}`:e==='ok'?'':e==='pa'?(s>l.q?`Van ${s} · la nota pide ${l.q}`:s?`Van ${s} de ${l.q}`:'No va'):me<=0?(!sa?esc(g.asignado)+' no lo marcó':!(sa.q>0)?'No hay, según '+esc(sa.por):'Ya no queda en la mesa'):me<l.q?`Pide ${l.q} · en la mesa hay ${me}`:'')+(antes(l.c)?'<br>'+antes(l.c):'')+(l.m?`<br>${esc(l.m)}`:''),'marca',l.p);}).join('')}</div>
   <button class="mas" data-a="mas">+ Agregar producto</button>`}${jefa()&&v.some(x=>!cerr(x))?'<button class="link" data-a="devo">Devolver pedidos</button>':''}</div>`
   +pie(todo?'<button class="btn" data-a="cerrar_g">Terminar grupo</button>'
     :p.an||ce?`<button class="btn ${ce&&!p.an&&D.acceso&&cierre(n).s!=='ok'?'sec':''}" data-a="ped" data-v="${sig}">Seguir con ${esc(corto(Pd(sig).c))}</button>`
@@ -394,19 +398,19 @@ const bulTxt=n=>{const b=(D.nt[n]||{}).bultos;if(!b)return '';return [b.bolsa&&p
 const cambio=(de,a)=>!a?'Eliminar':!de?'Agregar '+a:de+' → '+a;
 const EC={mal:'mal',nada:'mal',ok:'ok',gua:'ok',sal:'ok'};
 function tarjetaNota(x){
-  const e=x.e,hechos=(e.final||[]).filter(i=>r2(i.de)!==r2(i.a)&&!x.d.some(d=>d.c===i.c)).map(i=>({c:i.c,d:i.d,mon:r2(i.de),a:r2(i.a),de:r2(i.de),ya:1})),b=bulTxt(x.n);
+  const e=x.e,hechos=cambiado(e).filter(i=>!x.d.some(d=>d.c===i.c)).map(i=>({...i,mon:i.de,ya:1})),b=bulTxt(x.n);
   const p=paso(x),impreso=x.s==='ok'||x.s==='mon',tocada=e.modif_hecha||e.impresa_en,nn=x.n;
   const boton=x.s==='an'||x.s==='sal'?'':x.s==='nada'?'<p>No se empacó ningún producto. La nota la anula César.</p>':p.va?`<p>Modificando en Monica…${p.imp?' Al terminar se imprime sola.':''}</p>`:p.imp&&!p.error?'<p>Imprimiendo…</p>'
     :!D.acceso?`${impreso||x.s==='gua'?'':`<p>Pendiente de ${x.s==='imp'?'imprimir':'modificar e imprimir'} por quien tiene el código.</p>`}<button class="btn sec" data-a="bul" data-v="${nn}">Bolsas, cajas y notas</button>`
     :`${p.error?`<p style="color:var(--bad)">${esc(p.error)}</p>`:''}${x.s==='mal'||x.s==='pend'?`<button class="btn" data-a="modi" data-v="${nn}">Modificar en Monica</button>`:x.mo&&!D.codEmp?'':`<button class="btn ${impreso||x.s==='gua'?'sec':''}" data-a="impr" data-v="${nn}">${impreso&&e.impresa_en?'Volver a imprimir':'Imprimir'}</button>`}`;
   return `<div class="co ${x.s==='mal'||x.s==='nada'||p.error?'mal':''}"><div class="h"><div><b>${esc(corto(Pd(nn).c))}</b><small>${S.v==='cor'?esc(ruta(Pd(nn)))+' · ':'Nota '}${nn}${Pd(nn).k?' · Código '+esc(Pd(nn).k):''}</small>${b?`<small>${b}</small>`:''}</div><span class="est ${p.error?'mal':EC[x.s]||''}">${p.va?'Modificando':EST[x.s]}</span></div>
-  ${x.s==='nada'||x.s==='an'?'':x.mo?monHtml(x):cambiosHtml([...x.d,...hechos])}${!x.d.length&&!hechos.length&&x.s!=='an'&&x.s!=='sal'?'<p>Va completa</p>':''}
-  ${hechos.length&&!x.d.length?`<p>Modificada${e.modif_hecha?' · autorizó '+esc(e.modif_por)+' '+hora(e.modif_hecha):' en la PC'}</p>`:''}${impreso&&e.impresa_en?`<p>Impresa ${hora(e.impresa_en)}${e.pedida_por?' · autorizó '+esc(e.pedida_por):''}</p>`:''}
+  ${x.s==='nada'||x.s==='an'?'':x.mo?monHtml(x):cambiosHtml(x.d)+cambiosHtml(hechos,1)}${!x.d.length&&!hechos.length&&x.s!=='an'&&x.s!=='sal'?'<p>Va completa</p>':''}
+  ${hechos.length&&!x.d.length?`<p>Modificada${e.modif_hecha?' · autorizó '+esc(e.modif_por)+' '+hora(e.modif_hecha):e.hecho?'':' en la PC'}</p>`:''}${impreso&&e.impresa_en?`<p>Impresa ${hora(e.impresa_en)}${e.pedida_por?' · autorizó '+esc(e.pedida_por):''}</p>`:''}
   ${boton}${x.s==='an'||x.s==='sal'||p.va?'':!tocada||D.acceso?`<button class="link" style="margin:0 auto" data-a="abrir_n" data-v="${nn}">Abrir para corregir</button>`:''}</div>`;}
 // La cambiaron en Monica después de empacar: solo se informa qué
 const monHtml=x=>`<h4>En Monica${x.e.monica_en?' a las '+hora(x.e.monica_en):''}</h4>`+x.d.map(i=>`<div class="li sin"><span>${esc(i.d)}</span><b>${!i.mon?'Se quitó '+i.a:!i.a?'Se agregó '+i.mon:i.a+' → '+i.mon}</b></div>`).join('');
 // Cuadro de cambios: se elimina · cambia la cantidad · se agrega
-function cambiosHtml(l){return [['Se elimina',l.filter(i=>!i.a)],['Cambia la cantidad',l.filter(i=>i.a&&i.mon)],['Se agrega',l.filter(i=>i.a&&!i.mon)]].filter(([,k])=>k.length).map(([t,k])=>`<h4>${t}</h4>`+k.map(i=>`<div class="li sin"><span ${i.ya?'style="color:var(--mut)"':''}>${esc(i.d)}${!i.ya&&i.mon!==i.de?`<small class="mal">Empacado ${i.a} · Monica ${i.mon}</small>`:i.av?`<small class="mal">${i.av}</small>`:''}</span><b ${i.ya?'style="color:var(--gr)"':''}>${!i.a?i.mon:i.mon?i.mon+' → '+i.a:i.a}</b></div>`).join('')).join('');}
+function cambiosHtml(l,ya){return [[ya?'Se eliminó':'Se elimina',l.filter(i=>!i.a)],[ya?'Cambió la cantidad':'Cambia la cantidad',l.filter(i=>i.a&&i.mon)],[ya?'Se agregó':'Se agrega',l.filter(i=>i.a&&!i.mon)]].filter(([,k])=>k.length).map(([t,k])=>`<h4>${t}</h4>`+k.map(i=>`<div class="li sin"><span ${i.ya?'style="color:var(--mut)"':''}>${i.ya&&!i.a?`<s>${esc(i.d)}</s>`:esc(i.d)}${!i.ya&&i.mon!==i.de?`<small class="mal">Empacado ${i.a} · Monica ${i.mon}</small>`:i.av?`<small class="mal">${i.av}</small>`:''}</span><b ${i.ya?`style="color:var(${i.a?'--gr':'--mut'})"`:''}>${!i.a?i.mon:i.mon?i.mon+' → '+i.a:i.a}</b></div>`).join('')).join('');}
 function cor(){const O={mal:0,nada:1,pend:2,imp:3},todas=cerradas(),a=todas.filter(x=>x.s in O).sort((p,q)=>O[p.s]-O[q.s]),o=todas.filter(x=>!(x.s in O)&&x.g.fecha===D.hoy);
   pantalla(cima()+`<div class="body">${cab('Modificar e imprimir',a.length?pl(a.length,'pendiente','pendientes'):'Nada pendiente')}<div style="height:14px"></div>${a.map(tarjetaNota).join('')}${a.some(x=>x.s==='mal'||x.s==='pend')?'<button class="link" data-a="copiar">Copiar lista para modificar en la PC</button>':''}${o.length?'<h2>Historial de hoy</h2>'+o.reverse().map(tarjetaNota).join(''):''}</div>`);}
 let arr=null,arrastro=false;
@@ -509,6 +513,7 @@ const A={
    else marca(g,'emp',S.p,c,q,N.nd);
    vibra();hoja('');pintar();if(S.ver){const f=filaDe(S.ver);S.ver=null;if(f){f.scrollIntoView({block:'center'});f.classList.add('fl');}}},
  quita(c){const a=lineas(G(S.g),S.p).find(x=>x.c===c);marca(G(S.g),'emp',S.p,c,null,0,a&&a.d);pintar();},
+ reagr(c){const i=((D.nt[S.p]||{}).hecho||[]).find(x=>x.c===c);if(!i)return;marca(G(S.g),'emp',S.p,c,null,r2(i.de),i.d);vibra();pintar();const f=filaDe(c);if(f){f.scrollIntoView({block:'center'});f.classList.add('fl');}},
  mas(){$('aviso').innerHTML='';hoja(`<div class="bh"><input class="in" id="busp" type="search" name="q" enterkeyhint="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button data-a="cerrar">Cancelar</button></div><div id="res" aria-live="polite"></div>`,'bus');$('busp').focus();},
  agr(c){if(lin(S.p,c)||lineas(G(S.g),S.p).some(x=>x.c===c)){hoja('');const f=filaDe(c);if(f){f.scrollIntoView({block:'center'});f.classList.add('fl');}return toast('Ya está en la lista');}numero(c,NOM[c]);},
  bul(n){const b=(D.nt[n]||{}).bultos||{};N={n:+n,b:{bolsa:'',caja:'',color:'',G:'',M:'',P:'',...JSON.parse(JSON.stringify(b)),ex:JSON.parse(JSON.stringify(b.ex||[]))}};while(N.b.ex.length<2)N.b.ex.push(['','']);pintaB();},

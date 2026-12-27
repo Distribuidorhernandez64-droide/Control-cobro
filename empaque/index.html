@@ -133,6 +133,8 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 .rts .on{background:var(--gr2);border-color:var(--gr)}.rts em{font-style:normal;font-size:14px;color:var(--gr);margin-left:10px;vertical-align:3px}
 .rts b{display:flex;align-items:baseline;font-weight:900;font-size:16px;line-height:1.2}.rts span{font-size:26px;font-weight:900;line-height:1}
 .ren{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;min-height:54px;margin-top:10px;font-weight:900}
+.gr{background:var(--card);border:1.5px solid var(--line);border-radius:18px;margin-top:10px;overflow:hidden}.gr .gh{padding:13px 16px 0;font-size:15px;font-weight:900;color:var(--mut)}
+.gr .ren{border:0;border-radius:0;margin:0;background:none;border-top:1px solid #f0eee8}.gr .gh+.ren{border-top:0;padding-top:8px}
 .codc{color:var(--mut);font-weight:800;font-size:15px;white-space:nowrap}.codc b{font-size:26px;font-weight:900;color:var(--ink);margin-left:6px;vertical-align:-3px}.tit{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.codl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 4px -6px;min-height:44px}
 .dh{display:flex;gap:4px;margin-left:-8px}.dh button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}.dh button:active{background:#eceae4}.dh button:disabled{color:#c9c5bb}
 .pr{display:block;color:var(--mut);font-size:14px;font-weight:700;margin-top:1px}.f.ul{position:relative}.f.ul::before{content:'';position:absolute;left:-9px;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--mint)}.f.fl{animation:fl 1.4s ease-out}@keyframes fl{0%,45%{background:#fdeeb8}100%{background:transparent}}
@@ -164,7 +166,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-27.1';
+const VERSION='2026-12-27.2';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -310,13 +312,15 @@ const gn=g=>esc(rg(g))+(g.fecha!==D.hoy?' · '+diaTxt(g.fecha):'');
 // Inicio: lo mío primero, después las rutas con lo que falta
 // Una línea por grupo: las tiendas, quién sacó y qué sigue
 function tarjeta(g){
-  const otro=g.fecha!==D.hoy?' · '+diaTxt(g.fecha):'',v=vivas(g),fl=t=>`<em class="ir">${t} ›</em>`;
+  const v=vivas(g),fl=t=>`<em class="ir">${t} ›</em>`;
   if(g.estado==='sacar'){const x=Object.values(cons(g)),h=x.filter(y=>mk(g,'sac',0,y.c)).length;
-    return `<button class="ren g" data-a="sacar" data-v="${g.id}"><span>${esc(nom(g))}<small>${dg(g)}${gn(g)}</small>${h?`<div class="bar"><i style="width:${Math.round(h/x.length*100)}%"></i></div>`:''}</span>${!h&&!g.tomo?'<i class="tag" style="font-style:normal">Nuevo</i>':''}${fl(h?'Seguir':'Sacar')}</button>`;}
-  const e=g.estado==='empacar',f=v.filter(cerr).length,sf=sinSacar(g),t=`<span>${esc(nom(g))}<small>${dg(g)}Sacó ${esc(g.asignado)}${otro}${!e&&sf&&(D.acceso||jefa())?` · <i class="fal" style="font-style:normal">${pl(sf,'no encontrado','no encontrados')}</i>`:''}</small></span>`;
+    return `<button class="ren g" data-a="sacar" data-v="${g.id}"><span>${esc(nom(g))}${h?`<div class="bar"><i style="width:${Math.round(h/x.length*100)}%"></i></div>`:''}</span>${!h&&!g.tomo?'<i class="tag" style="font-style:normal">Nuevo</i>':''}${fl(h?'Seguir':'Sacar')}</button>`;}
+  const e=g.estado==='empacar',f=v.filter(cerr).length,sf=sinSacar(g),t=`<span>${esc(nom(g))}<small>Sacó ${esc(g.asignado)}${!e&&sf&&(D.acceso||jefa())?` · <i class="fal" style="font-style:normal">${pl(sf,'no encontrado','no encontrados')}</i>`:''}</small></span>`;
   // Sin código no se empaca: solo ve cómo va lo que sacó
   if(!D.acceso)return `<div class="ren g">${t}<em>${e?esc(g.empaca)+' empaca':'Entregado'}</em></div>`;
   return `<button class="ren g listo" data-a="empacar" data-v="${g.id}">${t}${fl(e?(g.empaca!==D.yo.nombre?esc(g.empaca)+' ':'')+f+' de '+v.length:'Empacar')}</button>`;}
+// Agrupados por vendedor: su nombre una sola vez y debajo sus clientes
+const porVend=(l,f)=>{const m=new Map();l.forEach(g=>{const k=gn(g);m.has(k)?m.get(k).push(g):m.set(k,[g]);});return [...m].map(([k,x])=>`<div class="gr"><div class="gh">${dg(x[0])}${k}</div>${x.map(f).join('')}</div>`).join('');};
 const porRuta=l=>{const m={};l.forEach(p=>{const k=p.f+'|'+ruta(p);m[k]=(m[k]||0)+1;});return Object.entries(m).sort(([a],[b])=>a.slice(11).localeCompare(b.slice(11),'es'));};
 const teja=([k,n])=>{const x=S.sel.filter(m=>{const p=Pd(m);return p.f+'|'+ruta(p)===k;}).length;return `<button data-a="ruta" data-v="${esc(k)}" class="${x?'on':''}"><b>${dt(k.slice(11))}<i style="font-style:normal">${esc(k.slice(11))}</i></b><span>${n}${x?`<em>${pl(x,'escogido','escogidos')}</em>`:''}</span></button>`;};
 function home(){
@@ -324,9 +328,9 @@ function home(){
   const total=hoy.length+gs.reduce((s,g)=>s+vivas(g).length,0),sac=grupos(['sacar']),mias=sac.filter(g=>g.asignado===yo),otras=sac.filter(g=>g.asignado!==yo),emp=grupos(['listo','empacar']).filter(g=>D.acceso||j||g.asignado===yo);
   let h=`<div class="avz"><b>${nf}</b><span>de ${total} empacados</span></div><div class="bar"><i style="width:${total?Math.round(nf/total*100):0}%"></i></div>`;
   if(D.acceso){const a=abiertas(),m=alarmas().length;if(a.length)h+=`<button class="ren ${m?'rj':'am'}" data-a="cor" style="margin-top:16px"><span>${m?'Revisar en Monica':'Por imprimir'}</span><em>${m||a.length} ›</em></button>`;}
-  if(mias.length)h+='<h2>Por sacar</h2>'+mias.map(tarjeta).join('');
-  if(emp.length)h+='<h2>Por empacar</h2>'+emp.map(tarjeta).join('');
-  if(j&&otras.length)h+='<h2>Sacando</h2>'+otras.map(g=>`<button class="ren" data-a="sacar" data-v="${g.id}"><span>${dg(g)}${gn(g)}<small>${esc(nom(g))}</small></span><em>${esc(g.asignado)}</em></button>`).join('');
+  if(mias.length)h+='<h2>Por sacar</h2>'+porVend(mias,tarjeta);
+  if(emp.length)h+='<h2>Por empacar</h2>'+porVend(emp,tarjeta);
+  if(j&&otras.length)h+='<h2>Sacando</h2>'+porVend(otras,g=>`<button class="ren" data-a="sacar" data-v="${g.id}"><span>${esc(nom(g))}</span><em>${esc(g.asignado)}</em></button>`);
   h+=hoy.length?`<h2>Pendientes <span>${hoy.length}</span></h2><div class="rts">${porRuta(hoy).map(teja).join('')}</div>`:an.length||mias.length||emp.length?'':'<div class="vacio"><b>Sin pedidos pendientes</b></div>';
   if(an.length){const f=[...new Set(an.map(p=>p.f))].sort().reverse();h+=`<button class="ren" data-a="ayer" aria-expanded="${!!S.ay}" style="margin-top:16px"><span>${f.map(x=>{const t=diaTxt(x);return t[0].toUpperCase()+t.slice(1);}).join(', ')}</span><em>${an.length} ${S.ay?'⌃':'›'}</em></button>${S.ay?`<div class="rts" style="margin-top:10px">${porRuta(an).map(teja).join('')}</div>`:''}`;}
   const li2=listos();if(li2.length)h+=`<button class="ren" data-a="hechos"><span><i style="color:var(--gr);font-style:normal">✓</i> Empacados</span><em>${li2.length} ›</em></button>`;

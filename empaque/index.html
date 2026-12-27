@@ -172,7 +172,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-27.4';
+const VERSION='2026-12-27.5';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -360,12 +360,12 @@ function hechos(){const l=listos(),E={mon:['Cambió en Monica','var(--mut)'],gua
 const fila=(c,d,q,cl,sub,ax='marca',pr='')=>`<div class="f ${cl}" data-k="${esc(c)}"><button class="q" data-a="num" data-v="${esc(c)}" aria-label="Escribir cantidad de ${esc(d)}">${q}</button><div class="t"><mark>${esc(d)}</mark>${prec(pr)}${sub?`<small>${sub.replace(/^<br>/,'')}</small>`:''}</div><button class="c" data-a="${ax}" data-v="${esc(c)}" aria-label="Marcar ${esc(d)}"><i>${/^(ok|pa)\b/.test(cl)?OK:''}</i></button></div>`;
 function sacar(){
   const g=G(S.g),mia=g&&(g.asignado===D.yo.nombre||jefa()),ya=g&&g.estado!=='sacar';if(!g||(ya&&!(D.sac2&&mia&&['listo','empacar'].includes(g.estado)))){S.v='home';return home();}
-  const t=ord(Object.values(cons(g))),E=t.map(x=>est(mk(g,'sac',0,x.c),x.q)),f=E.filter(e=>!e||e==='mal').length,inc=E.filter(e=>e==='pa').length,puede=mia,ro=ya&&!S.ed;   // ya entregado: solo se ve, hasta tocar Modificar
+  const t=ord(Object.values(cons(g))),E=t.map(x=>est(mk(g,'sac',0,x.c),x.q)),f=E.filter(e=>!e||e==='mal').length,inc=E.filter(e=>e==='pa').length,puede=mia,emp=g.estado==='empacar',ro=ya&&(!S.ed||emp);   // ya entregado: solo se ve, hasta tocar Modificar; si ya lo están empacando, no se modifica
   pantalla(cima()+`<div class="body">${cab(dg(g)+gn(g),esc(nom(g)))}
   <div class="falta ${f?'':'ok'}">${f?'Faltan '+f:'Completo'}</div><div class="seg">${E.map(e=>`<i class="${e&&e!=='mal'?'s':'m'}"></i>`).join('')}</div>
   <div class="lista ${ro?'ro':''}">${t.map((x,i)=>{const m=mk(g,'sac',0,x.c),e=E[i],q=m?r2(m.q):0;return fila(x.c,x.d,e==='pa'?q:x.q,e,(e==='mal'?(x.q?`Ahora van ${x.q} · sacado ${q}`:`Regresar a su lugar ${q}`):e==='pa'?(q?`Sacado ${q} de ${x.q}`:'No hay'):'')+(x.ms.length?`<br>${esc(x.ms.join(' · '))}`:''),'marca',x.p);}).join('')}</div>
   ${puede&&!ya?'<button class="link" data-a="devo">Devolver pedidos</button>':''}</div>`
-  +(!puede?'':pie(ro?'<button class="btn sec" data-a="modsac">Modificar</button>':ya?'<button class="btn" data-a="finsac">Finalizar</button>':'<button class="btn" data-a="listo">Listo</button>')));}
+  +(!puede?'':pie(emp?`<p>${esc(g.empaca)} ya lo está empacando</p>`:ro?'<button class="btn sec" data-a="modsac">Modificar</button>':ya?'<button class="btn" data-a="finsac">Finalizar</button>':'<button class="btn" data-a="listo">Listo</button>')));}
 const DES='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5 4 9.5 8.5 14"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg>',REH=DES.replace('<svg ','<svg style="transform:scaleX(-1)" ');
 function empacar(){
   const g=G(S.g);if(!g||g.estado!=='empacar'){S.v='home';return pintar();}
@@ -420,7 +420,7 @@ const ir=(v,g)=>{S.v=v;S.ed=false;if(g)S.g=g;if(v!=='home')guarda();hoja('');pin
 
 // ---- Marcar y escribir cantidades ----
 const vibra=()=>{try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}};
-function marcar(c,forzar){const g=G(S.g);if(S.v==='sacar'&&g.estado!=='sacar'&&!S.ed)return;
+function marcar(c,forzar){const g=G(S.g);if(S.v==='sacar'&&g.estado!=='sacar'&&!(S.ed&&g.estado==='listo'))return;
   if(S.v==='sacar'){if(!(g.asignado===D.yo.nombre||jefa())){toast('Lo está sacando '+esc(g.asignado));return;}
     const x=cons(g)[c],m=mk(g,'sac',0,c),e=est(m,x.q);if(e&&e!=='mal'){if(forzar)return;marca(g,'sac',0,c,null,x.q);}else marca(g,'sac',0,c,x.q||(m?null:0),x.q);}
   else{const a=lineas(g,S.p).find(x=>x.c===c&&x.ag);if(a){const y=mk(g,'emp',S.p,c);if(y&&forzar)return;marca(g,'emp',S.p,c,y?null:a.pi,a.pi,a.d);vibra();return pintar();}
@@ -494,7 +494,7 @@ const A={
    if(g.estado==='empacar'&&g.empaca===yo){S.p=0;return ir('emp',g.id);}
    const cod=D.codEmp&&D.yo.rol==='empaca',av=g.estado==='empacar'?esc(g.empaca)+' lo está empacando.':g.asignado===yo?'Usted lo sacó. Es mejor que lo revise otra persona.':'';
    if(!cod&&!av)return A.emp2(v);
-   hoja(`<h3>Empacar</h3><p>${esc(nom(g))}</p>${av?`<p style="color:var(--amb)">${av}</p>`:''}${cod?`<label for="cod">Código de ${esc(yo)}</label><input class="cod" id="cod" type="password" inputmode="numeric" maxlength="8" autocomplete="off">`:''}<p id="ce" style="color:var(--bad)"></p><button class="btn" data-a="emp2" data-v="${g.id}">${g.estado==='empacar'?'Seguir yo':'Empacar'}</button>${D.sac2&&g.asignado===yo&&D.yo.rol==='empaca'?`<button class="btn sec" data-a="sacar" data-v="${g.id}">Modificar lo que saqué</button>`:''}<button class="btn sec" data-a="cerrar">Regresar</button>`);if(cod)$('cod').focus();},
+   hoja(`<h3>Empacar</h3><p>${esc(nom(g))}</p>${av?`<p style="color:var(--amb)">${av}</p>`:''}${cod?`<label for="cod">Código de ${esc(yo)}</label><input class="cod" id="cod" type="password" inputmode="numeric" maxlength="8" autocomplete="off">`:''}<p id="ce" style="color:var(--bad)"></p><button class="btn" data-a="emp2" data-v="${g.id}">${g.estado==='empacar'?'Seguir yo':'Empacar'}</button>${D.sac2&&g.estado==='listo'&&g.asignado===yo&&D.yo.rol==='empaca'?`<button class="btn sec" data-a="sacar" data-v="${g.id}">Modificar lo que saqué</button>`:''}<button class="btn sec" data-a="cerrar">Regresar</button>`);if(cod)$('cod').focus();},
  emp2(v){v=+v;const c=$('cod')?$('cod').value.trim():null;if(c===''){$('ce').textContent='Escribir el código';$('cod').focus();return;}
    const va=r=>{if(r&&r.ok===false){if($('ce')){$('ce').textContent=r.msg;$('cod').value='';$('cod').focus();}return;}S.p=0;ir('emp',v);};
    if(D.codEmp)hacer('emp_empacar',{p_grupo:v,p_codigo:c},va);else hacer('emp_grupo',{p_grupo:v,p_accion:'empacar'},()=>va());},

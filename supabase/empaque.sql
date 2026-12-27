@@ -234,8 +234,9 @@ begin
   if g.id is null then raise exception 'Ese grupo ya no existe'; end if;
   if p_q is not null and (p_q<0 or p_q>9999) then raise exception 'Cantidad no válida'; end if;
   if p_paso='sac' then
-    -- Después de Listo se puede corregir ("Modificar") mientras no se termine de empacar; el grupo no regresa ni se detiene
-    if g.estado not in ('sacar','listo','empacar') then raise exception 'Ese pedido ya se terminó de empacar'; end if;
+    -- Después de Listo se puede corregir ("Modificar") solo mientras nadie lo haya empezado a empacar (César, 27/12)
+    if g.estado='empacar' then raise exception 'Ya no se puede modificar: % lo está empacando',coalesce(g.empaca,'alguien'); end if;
+    if g.estado not in ('sacar','listo') then raise exception 'Ese pedido ya se terminó de empacar'; end if;
     if yo.nombre<>g.asignado and yo.rol not in ('encargada','maestro') then raise exception 'Ese grupo es de %',g.asignado; end if;
     p_nro:=0;
     if g.estado<>'sacar' and (select m.q from empaque_marcas m where m.grupo_id=g.id and m.paso='sac' and m.nro=0 and m.codigo=p_codigo) is distinct from round(p_q,2) then

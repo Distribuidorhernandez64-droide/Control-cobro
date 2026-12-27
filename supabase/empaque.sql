@@ -35,6 +35,7 @@ create table if not exists public.empaque_grupos (
   upd       timestamptz not null default now(),
   unique (fecha, num)
 );
+alter table public.empaque_grupos add column if not exists remod_en timestamptz;   -- quien sacó cambió algo después de darle Listo (27/12)
 create table if not exists public.empaque_marcas (
   grupo_id bigint not null references public.empaque_grupos(id) on delete cascade,
   paso     text not null check (paso in ('sac','emp')),
@@ -190,7 +191,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare yo empaque_personas := emp_quien(); d date := emp_desde();
 begin
   if yo.rol = 'pc' then raise exception 'No permitido'; end if;
-  return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'desde',d,'acceso',emp_acceso(yo),'cod_emp',true,'bus2',true,'accesos',case when yo.rol='maestro' then (select coalesce(jsonb_agg(p.nombre),'[]') from empaque_codigo c join empaque_personas p using (correo)) end,
+  return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'desde',d,'acceso',emp_acceso(yo),'cod_emp',true,'bus2',true,'sac2',true,'accesos',case when yo.rol='maestro' then (select coalesce(jsonb_agg(p.nombre),'[]') from empaque_codigo c join empaque_personas p using (correo)) end,
     'extras',case when p_desde is null or exists(select 1 from empaque_extras where upd>p_desde) then (select coalesce(jsonb_agg(nombre order by usos desc,upd desc),'[]') from (select * from empaque_extras where not oculto order by usos desc,upd desc limit 40) x) end,
     'edad',(select extract(epoch from now()-visto_en)::int from puente where id='facturacion'),'yo',jsonb_build_object('nombre',yo.nombre,'rol',yo.rol),
     'personas',(select jsonb_agg(nombre order by case rol when 'encargada' then 1 else 0 end,nombre) from empaque_personas where rol in ('empaca','encargada') and activo),
@@ -233,9 +234,14 @@ begin
   if g.id is null then raise exception 'Ese grupo ya no existe'; end if;
   if p_q is not null and (p_q<0 or p_q>9999) then raise exception 'Cantidad no válida'; end if;
   if p_paso='sac' then
-    if g.estado not in ('sacar','empacar') then raise exception 'El grupo % ya no se está sacando',g.num; end if;   -- al empacar: trajeron lo que faltaba
-    if g.estado='sacar' and yo.nombre<>g.asignado and yo.rol not in ('encargada','maestro') then raise exception 'Ese grupo es de %',g.asignado; end if;
+    -- Después de Listo se puede corregir ("Modificar") mientras no se termine de empacar; el grupo no regresa ni se detiene
+    if g.estado not in ('sacar','listo','empacar') then raise exception 'Ese pedido ya se terminó de empacar'; end if;
+    if yo.nombre<>g.asignado and yo.rol not in ('encargada','maestro') then raise exception 'Ese grupo es de %',g.asignado; end if;
     p_nro:=0;
+    if g.estado<>'sacar' and (select m.q from empaque_marcas m where m.grupo_id=g.id and m.paso='sac' and m.nro=0 and m.codigo=p_codigo) is distinct from round(p_q,2) then
+      update empaque_grupos set remod_en=clock_timestamp(),upd=clock_timestamp() where id=g.id;
+      insert into empaque_registro(quien,que,detalle) values(yo.nombre,'modificó lo que sacó',jsonb_build_object('grupo',g.id,'c',p_codigo,'q',p_q));
+    end if;
   elsif p_paso='emp' then
     if not emp_acceso(yo) then raise exception 'Para empacar se necesita código. Lo da César'; end if;
     if exists(select 1 from empaque_notas where nro=p_nro and cerrada_en is not null) then raise exception 'La nota % ya está cerrada. Abrirla para corregir',p_nro; end if;

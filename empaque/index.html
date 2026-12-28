@@ -51,6 +51,9 @@ h2 span{font-size:14px;color:var(--mut);font-weight:800}
 .ver{max-height:52vh;overflow:auto}.ver div{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 0;border-top:1px solid #f0eee8;font-size:17px;line-height:1.25}.ver div:first-child{border-top:0}.ver b{font-weight:900}.ver small{display:block;color:var(--mut);font-size:14px}
 .ped .on{border-color:var(--gr);background:var(--gr2)}
 #vol{position:fixed;left:0;top:50%;width:44px;height:44px;margin:-22px 0 0 -48px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;z-index:5;opacity:.35;pointer-events:none;transition:transform .15s,opacity .15s}#vol.ya{opacity:1}#vol svg{width:22px;height:22px}
+.lupa{position:sticky;top:10px;height:0;z-index:3;display:flex;justify-content:flex-end;pointer-events:none}.lupa button{pointer-events:auto;flex:none;width:46px;height:46px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);box-shadow:0 2px 8px rgba(28,36,51,.12);display:grid;place-items:center}.lupa+.cab{padding-right:58px}
+#lup{flex:none;background:var(--yel);padding:12px 0}#lup[hidden]{display:none}#lup .bh{max-width:520px;margin:0 auto}#lup .bh button{color:var(--ink)}
+.bq #pie,.bq #app .top,.bq #app .alar,.bq #app .body>:not(.lista):not(#nolu),.bq .lista>:not(.hit){display:none}.bq #app{padding-bottom:50vh}.bq .lista{margin:0;display:flex;flex-direction:column}.bq .lista .ok,.bq .lista .eli{order:1}.bq .lista.nada{display:none}#nolu{margin-top:0}#nolu .btn{margin-top:14px}
 #pie{flex:none}.pie{background:#fbfaf7;border-top:1px solid var(--line)}
 .pie>div{max-width:520px;margin:0 auto;padding:12px 16px 20px;display:grid;gap:8px}
 .pie p{font-size:14px;color:var(--mut);text-align:center}
@@ -179,11 +182,12 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 </head>
 <body>
 <div id="franja" class="franja" hidden></div>
+<div id="lup" hidden><div class="bh"><input class="in" id="lq" type="search" enterkeyhint="done" placeholder="Buscar en el pedido" aria-label="Buscar en el pedido" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button data-a="lcer">Cerrar</button></div></div>
 <main id="app"></main><div id="pie"></div><div id="vol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div id="capa"></div><div id="aviso" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-27.91';
+const VERSION='2026-12-27.92';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -295,7 +299,7 @@ function volverA(de,a,atras){const i=deEste(de);if(i<0)return;const x=de.splice(
   const f=filaDe(x.c);if(f){f.scrollIntoView({block:'nearest',behavior:'smooth'});f.classList.add('fl');}
   toast((v&&v.q!=null?(r2(v.q)?'Marcado: ':'No va: '):!v&&((x.des&&x.des.ag)||(x.ant&&x.ant.ag))?'Quitado: ':'Sin marcar: ')+esc(NOM[x.c]||x.c));}
 function marca(g,paso,nro,c,q,pide,ag){const k=mkK(g.id,paso,nro,c);
-  if(paso==='emp'&&!sinHist){hist.push({g:g.id,n:nro,c,ant:foto(previa||D.mk[k]),des:foto({q,pide,ag})});if(hist.length>300)hist.shift();rehace=rehace.filter(x=>x.g!==g.id||x.n!==nro);}previa=null;
+  if(paso==='emp'&&!sinHist){hist.push({g:g.id,n:nro,c,ant:foto(previa||D.mk[k]),des:foto({q,pide,ag})});if(hist.length>300)hist.shift();rehace=rehace.filter(x=>x.g!==g.id||x.n!==nro);}previa=null;if(Q&&paso==='emp'&&q!=null)Q.ya=(r2(q)?'Marcado: '+r2(q)+' ':'No va: ')+esc(ag||NOM[c]||(Pd(nro).l.find(x=>x.c===c)||{}).d||c);
   D.mk[k]={q,pide,ag:ag||null,por:D.yo.nombre};
   cola=cola.filter(x=>x.k!==k||x.va);cola.push({k,a:{p_grupo:g.id,p_paso:paso,p_nro:nro,p_codigo:c,p_q:q,p_pide:pide,p_agregado:ag||null}});guardaCola();mandar();}
 function mandar(){if(!manda)manda=(async()=>{let bien=true;
@@ -417,7 +421,7 @@ function empacar(){
   const v=vivas(g);if(!v.includes(S.p))S.p=v.find(n=>!cerr(n))||v[0]||g.notas[0];
   const n=S.p,p=Pd(n),L=lineas(g,n),ih=deEste(hist),ul=ih>=0&&hist[ih].des?hist[ih].c:null,todo=v.every(cerr),b=(D.nt[n]||{}).bultos,hec=cambiado({hecho:(D.nt[n]||{}).hecho}),eli=hec.filter(i=>!i.a&&!L.some(l=>l.c===i.c)),   // eli: lo ya eliminado en Monica, tachado; si se quiere otra vez, se agrega
     antes=c=>{const h=hec.find(i=>i.c===c&&i.a);return h?(h.de?'Antes '+h.de:'Se agregó'):'';},ce=cerr(n),sig=v.find(x=>x!==n&&!cerr(x));
-  pantalla(cima()+`<div class="body">${cab(dg(g)+gn(g),'Sacó '+esc(g.asignado)+(g.remod_en?' · <i class="rem">Modificado '+hora(g.remod_en)+'</i>':''))}
+  pantalla(cima()+`<div class="body">${p.an||ce||!L.length?'':`<div class="lupa"><button data-a="lupa" aria-label="Buscar en el pedido"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></div>`}${cab(dg(g)+gn(g),'Sacó '+esc(g.asignado)+(g.remod_en?' · <i class="rem">Modificado '+hora(g.remod_en)+'</i>':''))}
   <div class="chips">${g.notas.map(x=>{const l=lineas(g,x),h=l.filter(y=>mk(g,'emp',x,y.c)).length,f=cerr(x)&&!Pd(x).an;return `<button data-a="ped" data-v="${x}" class="${x===n?'on':''} ${f?(paso({...cierre(x)}).error||(cierre(x).s==='mal'&&!paso(cierre(x)).va)?'rev':'fin'):''} ${Pd(x).an?'an':''}"><b>${esc(corto(Pd(x).c))}</b><small>${Pd(x).an?'Anulada':f?chipE({n:x,...cierre(x)}):h+' de '+l.length}</small><small>${varias(g)?dt(ruta(Pd(x)))+esc(ruta(Pd(x)))+' ':''}${x}</small></button>`;}).join('')}</div>
   ${p.an?'<div class="vacio"><b>Nota anulada en Monica</b>No se empaca. Lo sacado queda en la mesa.</div>':ce?tarjetaNota({g,n,...cierre(n)}):`<div class="codl"><div class="dh"><button data-a="des" aria-label="Deshacer" ${deEste(hist)<0?'disabled':''}>${DES}</button><button data-a="reh" aria-label="Rehacer" ${deEste(rehace)<0?'disabled':''}>${REH}</button></div>${codc(n)}</div><div class="lista">${eli.map(i=>`<div class="eli"><i>${i.de}</i><span><s>${esc(i.d)}</s><small>Eliminado</small></span><button class="qui" data-a="reagr" data-v="${esc(i.c)}">Agregar</button></div>`).join('')}${L.map(l=>{const m=mk(g,'emp',n,l.c),e=est(m,l.q),s=m?r2(m.q):0,me=mesa(g,l.c),sa=mk(g,'sac',0,l.c),po=pone(g,n,l.c);
     if(l.ag)return fila(l.c,l.d,l.pi,(m?'ok':'')+(ul===l.c?' ul':''),'Agregado'+(m?'':` · <button class="qui" data-a="quita" data-v="${esc(l.c)}">Quitar</button>`),'marca',l.p);
@@ -456,9 +460,17 @@ function cambiosHtml(l,ya){return [[ya?'Se eliminó':'Se elimina',l.filter(i=>!i
 function cor(){const O={mal:0,nada:1,pend:2,imp:3},todas=cerradas(),a=todas.filter(x=>x.s in O).sort((p,q)=>O[p.s]-O[q.s]),o=todas.filter(x=>!(x.s in O)&&x.g.fecha===D.hoy);
   pantalla(cima()+`<div class="body">${cab('Modificar e imprimir',a.length?pl(a.length,'pendiente','pendientes'):'Nada pendiente')}<div style="height:14px"></div>${a.map(tarjetaNota).join('')}${a.some(x=>x.s==='mal'||x.s==='pend')?'<button class="link" data-a="copiar">Copiar lista para modificar en la PC</button>':''}${o.length?'<h2>Historial de hoy</h2>'+o.reverse().map(tarjetaNota).join(''):''}</div>`);}
 let arr=null,arrastro=false;
-function pintar(){if(!D||!D.yo)return;if(arr&&arr.on)return;limpiaSel();const f=document.activeElement,b=f&&f.id==='bus'?f.selectionStart:-1,y=app.scrollTop;
+// Lupa al empacar (César, 27/12): ella dicta, él escribe un pedazo del nombre, desliza y la lista regresa a donde estaba.
+// Para que no se trabe: el cuadro vive fuera de la lista (redibujarla no baja el teclado) y al escribir solo se esconden renglones, sin internet y sin redibujar
+let Q=null;
+function filtra(){const z=app.querySelector('.lista');if(!z)return;const R=[...z.children].map(e=>[e,llano((e.querySelector('mark,s')||e).textContent+' '+(e.dataset.k||''))]),p=llano(Q.t).replace(/^[\d.]+\s+(?=\S)/,'').split(/\s+/).filter(Boolean),va=w=>R.filter(r=>w.every(x=>r[1].includes(x)));
+  let l=va(p);if(!l.length){const w=p.map(x=>x.length>4?x.slice(0,4):x);if(w.length)l=va(w);}   // la cantidad de adelante ("2 salsa") no cuenta; sin resultado, basta el inicio de cada palabra
+  const s=new Set(l.map(r=>r[0]));R.forEach(([e])=>e.classList.toggle('hit',s.has(e)));z.classList.toggle('nada',!l.length);
+  let n=$('nolu');if(l.length){if(n)n.remove();}else if(!n){z.insertAdjacentHTML('afterend','<div class="vacio" id="nolu"><b>No está en este pedido</b><button class="btn sec" data-a="lumas">Agregar producto</button></div>');}}
+function cierraLupa(){if(!Q)return;const y=Q.y;Q=null;$('lq').blur();$('lup').hidden=true;document.body.classList.remove('bq');const n=$('nolu');if(n)n.remove();app.querySelectorAll('.hit,.nada').forEach(e=>e.classList.remove('hit','nada'));app.scrollTop=y;}
+function pintar(){if(!D||!D.yo)return;if(arr&&arr.on)return;if(Q&&(Q.ya||S.v!=='emp'||S.g!==Q.g||S.p!==Q.p||cerr(Q.p)||Pd(Q.p).an)){const m=Q.ya;cierraLupa();if(m)toast(m);}limpiaSel();const f=document.activeElement,b=f&&f.id==='bus'?f.selectionStart:-1,y=app.scrollTop;
   S.v==='sacar'?sacar():S.v==='emp'?empacar():S.v==='cor'&&D.acceso?cor():S.v==='nota'?unaNota():S.v==='ruta'?verRuta():S.v==='hechos'?hechos():S.v==='hist'&&D.hist?historial():S.v==='histn'&&D.hist?historialNota():home();
-  if(b>=0&&$('bus')){$('bus').focus();$('bus').setSelectionRange(b,b);}if(app.scrollTop!==y)app.scrollTop=y;}
+  if(Q)filtra();if(b>=0&&$('bus')){$('bus').focus();$('bus').setSelectionRange(b,b);}if(app.scrollTop!==y)app.scrollTop=y;}
 app.addEventListener('scroll',()=>{mov=Date.now();},{passive:true});
 // Al cerrar el teclado, el iPhone a veces deja la pantalla corrida
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName))window.scrollTo(0,0);},60));
@@ -496,17 +508,20 @@ function recientes(){const z=$('rec');if(!z)return;const i=filaEx(),t=i>=0?llano
 const exLimpio=()=>N.b.ex.map(x=>[x[0].trim(),x[1].replace(/\s+/g,' ').trim().toLowerCase()]).filter(x=>x[1]);
 document.addEventListener('focusin',e=>{const d=e.target.dataset;if(N.b&&(d.x||d.y)){N.f=+(d.x||d.y);recientes();}});
 document.addEventListener('change',e=>{if(e.target.id==='hf'&&e.target.value&&e.target.value!==H.dia)verDia(e.target.value);});
-document.addEventListener('input',e=>{const d=e.target.dataset;if(d.b)N.b[d.b]=e.target.value.trim();else if(d.x)N.b.ex[+d.x][0]=e.target.value;else if(d.y){N.b.ex[+d.y][1]=e.target.value;N.f=+d.y;recientes();}else if(e.target.id==='bus'){S.bus=e.target.value;pintar();}else if(e.target.id==='busp')buscar(e.target.value);});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.b)N.b[d.b]=e.target.value.trim();else if(d.x)N.b.ex[+d.x][0]=e.target.value;else if(d.y){N.b.ex[+d.y][1]=e.target.value;N.f=+d.y;recientes();}else if(e.target.id==='bus'){S.bus=e.target.value;pintar();}else if(e.target.id==='busp')buscar(e.target.value);else if(e.target.id==='lq'&&Q){Q.t=e.target.value;filtra();app.scrollTop=0;}});
 let tb;function buscar(t){clearTimeout(tb);tb=setTimeout(async()=>{let r;try{r=await rpc('emp_buscar',D.bus2?{p_txt:t,p_nro:S.p}:{p_txt:t});}catch(e){r=null;}const z=$('res');if(!z||$('busp').value!==t)return;
   z.innerHTML=r===null?'<p>Sin conexión</p>':r.length?r.map(x=>{NOM[x.c]=x.d;if(x.p)PRE[S.p+'|'+x.c]=+x.p;const n=x.va===false,y=lin(S.p,x.c);return `<${n?'div':'button'} class="pro ${n?'no':''}" ${n?'':`data-a="agr" data-v="${esc(x.c)}"`}><span><b>${esc(x.d)}</b><small>${esc(x.c)}${n?' · Va en la carga':y?' · Ya está en la nota':''}</small></span><em>${x.p?pq([+x.p]):''}</em></${n?'div':'button'}>`;}).join('')+(r.length>=60?'<p>Escribir más para ver los demás</p>':''):t.trim().length<2?'':'<p>Sin resultados</p>';z.scrollTop=0;},220);}
 // Al deslizar los resultados se guarda el teclado, y las hojas usan solo lo que el teclado deja libre
+// En la lupa: tocar fuera o bajar la lista guarda el teclado y deja lo buscado; deslizar para marcar no lo mueve
+document.addEventListener('touchmove',e=>{if(Q&&!arr&&!vol&&app.contains(e.target)&&document.activeElement===$('lq'))$('lq').blur();},{passive:true});
 document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('#res')&&document.activeElement===$('busp'))$('busp').blur();},{passive:true});
 {const v=window.visualViewport,f=()=>{const s=document.documentElement.style;if(v.scale>1.05){s.removeProperty('--vh');s.removeProperty('--vt');return;}s.setProperty('--vh',Math.round(v.height)+'px');s.setProperty('--vt',Math.round(v.offsetTop)+'px');};if(v){v.addEventListener('resize',f);v.addEventListener('scroll',f);f();}}
 function cuadre(k,t,m){const g=G(S.g);N={k,t:t+': '+nombre(g,k)};hoja(`<h3>${esc(N.t)}</h3><div class="caja"><b>${m}</b><ul>${vivas(g).filter(n=>pid(n,k)||mk(g,'emp',n,k)).map(n=>{const x=mk(g,'emp',n,k);return `<li>${esc(corto(Pd(n).c))}: debe llevar ${x?r2(x.q):0}</li>`;}).join('')}</ul></div><p>Solo se abren esas cajas.</p><button class="btn" data-a="arreglado">Ya se corrigió</button><button class="btn sec" data-a="cerrar_g">Regresar</button>`);}
 const lista=(t,a)=>hoja(`<h3>${t}</h3>${ord(Object.values(cons(G(S.g)))).map(x=>`<button class="op" data-a="${a}" data-v="${esc(x.c)}">${esc(x.d)}</button>`).join('')}<button class="btn sec" data-a="cerrar_g">Regresar</button>`);
 const terminar=c=>hacer('emp_grupo',{p_grupo:S.g,p_accion:'cerrar',p_cuadre:c||null},()=>{toast('Grupo terminado');ir('home');});
 const A={
- home(){ir('home');},atras(){if(S.v==='ruta')S.bus='';ir(S.v==='nota'&&S.de==='hechos'?'hechos':S.v==='histn'?'hist':'home');if(S.v==='hist')app.scrollTop=S.hy||0;},
+ lupa(){$('aviso').innerHTML='';Q={t:'',y:app.scrollTop,g:S.g,p:S.p};$('lq').value='';$('lup').hidden=false;document.body.classList.add('bq');$('lq').focus({preventScroll:true});filtra();app.scrollTop=0;guarda();},lcer(){cierraLupa();},lumas(){const t=$('lq').value;cierraLupa();A.mas();$('busp').value=t;buscar(t);},
+ home(){ir('home');},atras(){if(Q)return cierraLupa();if(S.v==='ruta')S.bus='';ir(S.v==='nota'&&S.de==='hechos'?'hechos':S.v==='histn'?'hist':'home');if(S.v==='hist')app.scrollTop=S.hy||0;},
  menu(){hoja(`<h3>${esc(D.yo.nombre)}</h3><button class="op" data-a="act">Actualizar</button>${D.hist?'<button class="op" data-a="hist">Historial</button>':''}${D.yo.rol==='maestro'?'<button class="op" data-a="accesos">Personas</button>':''}<button class="op" data-a="salir">Salir</button><button class="btn sec" data-a="cerrar">Cerrar</button>`);},
  hist(){H=null;ir('hist');verDia();},hdia(f){if(f)verDia(f);},hq(p){H.q=p;H.t='';pintar();},ht(k){H.t=H.t===k?'':k;pintar();},hver(n){S.hy=app.scrollTop;S.hn=+n;ir('histn');},hfec(){try{$('hf').showPicker();}catch(e){}},
  ruta(v){const [f,r]=[v.slice(0,10),v.slice(11)];if(S.r!==r||S.f!==f)S.bus='';S.r=r;S.f=f;ir('ruta');},hechos(){ir('hechos');},ayer(){S.ay=!S.ay;pintar();},cerrar(){hoja('');},
@@ -614,8 +629,8 @@ function revisar(bien){if(bien===false&&!sinRed)hoja('');}
 const solo=g=>g&&g.estado==='empacar'&&vivas(g).length===1&&vivas(g).every(cerr)&&!Object.values(cons(g)).some(x=>mesa(g,x.c)>0);
 function sigue(n){const g=G((D.nt[n]||{}).grupo_id);if(solo(g))return hacer('emp_grupo',{p_grupo:g.id,p_accion:'cerrar',p_cuadre:null},()=>{toast('Pedido terminado');if(S.v==='cor'){hoja('');pintar();}else ir('home');});
   if(S.v==='cor'||!g||g.estado!=='empacar'){hoja('');return pintar();}const s=vivas(g).find(x=>!cerr(x));S.g=g.id;if(s){S.p=s;ir('emp');}else{S.p=n;ir('emp');A.cerrar_g();}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||(b.classList.contains('velo')&&e.target!==b))return;if(arrastro){arrastro=false;return;}A[b.dataset.a](b.dataset.v);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hoja('');const d=e.target.dataset;if(e.key==='Enter'&&(d.x||d.y)){e.preventDefault();const s=$(d.x?'y_'+d.x:'x_'+(+d.y+1));if(s)s.focus();else e.target.blur();}});
+document.addEventListener('click',e=>{if(Q&&!arrastro&&!e.target.closest('#lup'))$('lq').blur();const b=e.target.closest('[data-a]');if(!b||(b.classList.contains('velo')&&e.target!==b))return;if(arrastro){arrastro=false;return;}A[b.dataset.a](b.dataset.v);});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lq')e.target.blur();if(e.key==='Escape')hoja('');const d=e.target.dataset;if(e.key==='Enter'&&(d.x||d.y)){e.preventDefault();const s=$(d.x?'y_'+d.x:'x_'+(+d.y+1));if(s)s.focus();else e.target.blur();}});
 // Deslizar a la derecha = regresar a la pantalla anterior. Sobre un producto, deslizar es marcar: ahí solo regresa desde la orilla izquierda
 const BORDE=24;let vol=null;
 const pinVol=dx=>{const v=$('vol');v.style.transform=dx?`translateX(${Math.min(68,dx*.7)}px)`:'';v.classList.toggle('ya',dx>90);};

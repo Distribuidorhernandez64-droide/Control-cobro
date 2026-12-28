@@ -187,7 +187,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-27.92';
+const VERSION='2026-12-28.1';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -448,7 +448,7 @@ function tarjetaNota(x){
   const p=paso(x),impreso=x.s==='ok'||x.s==='mon',tocada=e.modif_hecha||e.impresa_en,nn=x.n;
   const boton=x.s==='an'||x.s==='sal'?'':x.s==='nada'?'<p>No se empacó ningún producto. La nota la anula César.</p>':p.va?`<p>Modificando en Monica…${p.imp?' Al terminar se imprime sola.':''}</p>`:p.imp&&!p.error?'<p>Imprimiendo…</p>'
     :!D.acceso?`${impreso||x.s==='gua'?'':`<p>Pendiente de ${x.s==='imp'?'imprimir':'modificar e imprimir'} por quien tiene el código.</p>`}<button class="btn sec" data-a="bul" data-v="${nn}">Bolsas, cajas y notas</button>`
-    :`${p.error?`<p style="color:var(--bad)">${esc(p.error)}</p>`:''}${x.s==='mal'||x.s==='pend'?`<button class="btn" data-a="modi" data-v="${nn}">Modificar en Monica</button>`:x.mo&&!D.codEmp?'':`<button class="btn ${impreso||x.s==='gua'?'sec':''}" data-a="impr" data-v="${nn}">${impreso&&e.impresa_en?'Volver a imprimir':'Imprimir'}</button>`}`;
+    :`${p.error?`<p style="color:var(--bad)">${esc(p.error)}</p>`:''}${x.s==='mal'||x.s==='pend'?`<button class="btn" data-a="modi" data-v="${nn}">Modificar en Monica</button>`:x.mo&&!D.codEmp?'':`<button class="btn ${impreso||x.s==='gua'?'sec':''}" data-a="impr" data-v="${nn}">${impreso&&e.impresa_en?'Volver a imprimir':'Imprimir'}</button>${x.s==='imp'&&D.codEmp?`<button class="btn sec" data-a="finsin" data-v="${nn}">Finalizar sin imprimir</button>`:''}`}`;
   return `<div class="co ${x.s==='mal'||x.s==='nada'||p.error?'mal':''}"><div class="h"><div><b>${esc(corto(Pd(nn).c))}</b><small>${S.v==='cor'?esc(ruta(Pd(nn)))+' · ':'Nota '}${nn}${Pd(nn).k?' · Código '+esc(Pd(nn).k):''}</small>${b?`<small>${b}</small>`:''}</div><span class="est ${p.error?'mal':EC[x.s]||''}">${p.va?'Modificando':EST[x.s]}</span></div>
   ${x.s==='nada'||x.s==='an'?'':x.mo?monHtml(x):cambiosHtml(x.d)+cambiosHtml(hechos,1)}${!x.d.length&&!hechos.length&&x.s!=='an'&&x.s!=='sal'?'<p>Va completa</p>':''}
   ${hechos.length&&!x.d.length?`<p>Modificada${e.modif_hecha?' · autorizó '+esc(e.modif_por)+' '+hora(e.modif_hecha):e.hecho?'':' en la PC'}</p>`:''}${impreso&&e.impresa_en?`<p>Impresa ${hora(e.impresa_en)}${e.pedida_por?' · autorizó '+esc(e.pedida_por):''}</p>`:''}
@@ -585,6 +585,7 @@ const A={
  bok(){const n=N.n,b={...N.b,ex:exLimpio()};
    if(D.acceso)hacer('emp_imprimir',{p_nro:n,p_bultos:b,p_vio:cerr(n)?null:vio(G(S.g),n)},()=>{toast('Enviada a imprimir');sigue(n);}).then(revisar);
    else hacer('emp_bultos',{p_nro:n,p_bultos:b},()=>sigue(n));},
+ finsin(n){hacer('emp_guardar',{p_nro:+n},()=>{toast('Finalizado');sigue(+n);}).then(revisar);},   // ya la imprimieron en Monica o no hace falta (César, 28/12)
  bsin(){const n=N.n,b={...N.b,ex:exLimpio()};hacer('emp_guardar',{p_nro:n,p_bultos:b,p_vio:cerr(n)?null:vio(G(S.g),n)},()=>{toast('Guardado');sigue(n);}).then(revisar);},
  cerrar_g(){const g=G(S.g),r=ord(Object.values(cons(g))).filter(x=>mesa(g,x.c)>0);
    hoja(`<h3>${dg(g)}${gn(g)}</h3>${r.length?`<div class="caja"><b>En la mesa debe quedar</b><ul>${r.map(x=>`<li>${mesa(g,x.c)} ${esc(x.d)}</li>`).join('')}</ul></div>`:'<p>En la mesa no debe quedar nada.</p>'}

@@ -651,6 +651,15 @@ begin
         left join lateral (select jsonb_agg(jsonb_build_object('d',k.d,'de',k.de,'a',k.a,'q',k.q) order by lower(k.d)) i from k where k.nro=n.nro and k.de<>k.a) c on true));
 end $$;
 
+-- 11b) Cómo va el empaque de una nota, para la tarjeta de "Por entregar" en Cobros (César, 28/12): va pegado a la misma lista que Cobros ya pide (select=*,emp:emp_paso),
+--      no es otra consulta. 1 = sin sacar · 2 = sacado, falta empacar (o falta modificar/imprimir) · 3 = listo · null = no lleva nada de empaque o es de antes de Empaque. SOLO LEE.
+create or replace function public.emp_paso(p public.pendientes_entrega) returns smallint
+language sql stable security definer set search_path = public as $$
+  select (case when d.anulada or coalesce(jsonb_array_length(emp_det(d.detalle)),0)=0 and n.final is null then null
+      when d.fuera or (n.cerrada_en is not null and (n.impresa_ok or n.sin_imp)) then 3
+      when n.cerrada_en is not null or g.estado in ('listo','empacar') then 2 else 1 end)::smallint
+  from empaque_pedidos d left join empaque_notas n on n.nro=d.nro left join empaque_grupos g on g.id=n.grupo_id where d.nro=p.nro $$;
+
 -- 12) Permisos: solo con sesión, solo por las funciones
 do $$
 declare f record;
@@ -663,6 +672,7 @@ begin
 end $$;
 
 -- 13) Revisión: debe salir  personas 5 · tablas_sin_candado 0 · anon_puede 0 · archivos ok
+notify pgrst,'reload schema';
 select (select count(*) from public.empaque_personas where activo) as personas,
   (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relname not like 'empaque\_%'
      and not exists(select 1 from pg_policies p where p.schemaname='public' and p.tablename=c.relname and p.policyname='sin_empaque')) as tablas_sin_candado,

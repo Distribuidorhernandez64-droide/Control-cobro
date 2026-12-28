@@ -37,7 +37,7 @@ function filtrar(filas,sp){
   }
   return out;
 }
-function elegir(f,sel){if(!sel||sel==='*')return JSON.parse(JSON.stringify(f));const o={};sel.split(',').forEach(c=>{c=c.trim();if(c)o[c]=f[c]===undefined?null:JSON.parse(JSON.stringify(f[c]));});return o;}
+function elegir(f,sel){if(!sel||sel==='*')return JSON.parse(JSON.stringify(f));const o=sel.split(',').includes('*')?JSON.parse(JSON.stringify(f)):{};sel.split(',').forEach(c=>{c=c.trim();const al=c.split(':');if(al[1]){o[al[0]]=f[al[1]]===undefined?null:f[al[1]];return;}if(c&&c!=='*')o[c]=f[c]===undefined?null:JSON.parse(JSON.stringify(f[c]));});return o;}
 async function conectar(page,db,opc={}){
   const UMD=fs.readFileSync(require.resolve('@supabase/supabase-js/dist/umd/supabase.js'),'utf8');
   await page.route('**/cdn.jsdelivr.net/npm/@supabase/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:UMD}));
@@ -63,6 +63,7 @@ async function conectar(page,db,opc={}){
     const uno=accept.includes('vnd.pgrst.object');
     db.log.push(M+' '+tabla+u.search);
     if(M==='GET'||M==='HEAD'){
+      if(db.sinEmp&&/emp_paso/.test(sel||''))return json(400,{code:'42703',message:'column pendientes_entrega.emp_paso does not exist',details:null,hint:null});
       let out=filtrar(T,sp);
       const ord=u.searchParams.get('order');
       if(ord){const parts=ord.split(',').map(p=>p.split('.'));out=out.slice().sort((a,b)=>{for(const [c,dir] of parts){const d=cmp(a[c],b[c]);if(d)return dir==='desc'?-d:d;}return 0;});}

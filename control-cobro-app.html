@@ -489,6 +489,8 @@
   .pe-esp svg{width:9px;height:9px}
   .pe-gesp{font-style:normal;color:#d4583e;font-weight:900}
   .pe-csub{font-size:10.5px;color:#868d99;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .pe-cn2{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+  .pe-emp{width:14px;height:14px;flex:none}
   .pe-card .pe-env{font-size:10.5px;margin-top:0;gap:4px}
   .pe-card .pe-env svg{width:11px;height:11px}
   .pe-cpie{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:auto;padding-top:3px}
@@ -3234,6 +3236,9 @@ const ICO_CANDADO=`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" s
 // "brenda (pueblo)" -> "Brenda pueblo"
 function peNombreVend(v){const s=String(v||'Sin vendedor').replace(/[()]/g,' ').replace(/\s+/g,' ').trim();return s.charAt(0).toUpperCase()+s.slice(1);}
 function peColorVend(v){const t=String(v||'');let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return ['#3a7bd5','#c2407a','#1ab5a5','#9b59b6','#2fae74','#d4583e'][h%6];}
+// Cómo va el empaque (app Empaque): círculo vacío = sin sacar · medio = sacado, falta empacar · verde = listo. Sin círculo = no lleva nada de empaque
+const PE_EMP={1:['Sin sacar','<circle cx="8" cy="8" r="6" fill="#fff" stroke="#b9bec8" stroke-width="2"/>'],2:['Sacado, falta empacar','<circle cx="8" cy="8" r="6" fill="#fff" stroke="#e8902a" stroke-width="2"/><path d="M8 2a6 6 0 0 1 0 12z" fill="#e8902a"/>'],3:['Empacado','<circle cx="8" cy="8" r="7" fill="#2f8f63"/><path d="m5 8.3 2.1 2.1L11 6.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>']};
+function peEmp(f){const e=PE_EMP[f.emp];return e?`<svg class="pe-emp" data-emp="${f.emp}" viewBox="0 0 16 16" role="img" aria-label="${e[0]}"><title>${e[0]}</title>${e[1]}</svg>`:'';}
 function peHora(h){if(!h)return '';const m=String(h).match(/^(\d{1,2}):(\d{2})/);if(!m)return esc(h);let H=+m[1];const ap=H<12?'a. m.':'p. m.';H=H%12||12;return H+':'+m[2]+' '+ap;}
 function peVistas(){try{return new Set(JSON.parse(localStorage.getItem('cc_pe_vistas')||'[]'));}catch(e){return new Set();}}
 function peMarcarVistas(){try{const s=peVistas();PE.filas.forEach(f=>s.add(f.nro));localStorage.setItem('cc_pe_vistas',JSON.stringify([...s].slice(-800)));}catch(e){}}
@@ -3260,7 +3265,10 @@ async function peCargar(){
   if(PE.ocupado)return;
   PE.ocupado=true;let camb=false;
   try{
-    const r=await sb.from('pendientes_entrega').select('*').in('estado',['pendiente','asignada']).order('nro');
+    // El paso del empaque viene en la misma respuesta (no es otra consulta). Si la base todavía no lo tiene, se pide como antes
+    const pide=c=>sb.from('pendientes_entrega').select(c).in('estado',['pendiente','asignada']).order('nro');
+    let r=await pide(Date.now()-(PE.sinEmp||0)<300000?'*':'*,emp:emp_paso');
+    if(r.error&&r.error.code&&!(Date.now()-(PE.sinEmp||0)<300000)){PE.sinEmp=Date.now();r=await pide('*');}
     if(r.error)throw r.error;
     const antes=new Set(PE.filas.map(f=>f.nro));
     PE.filas=(r.data||[]).map(f=>({...f,total:Number(f.total)||0}));
@@ -6870,7 +6878,7 @@ function peRenderLista(){
           h+=`<button class="pe-card carga" data-nro="${f.nro}" onclick="peTap(${f.nro})" aria-label="En carga">
           <span class="pe-cand">${ICO_CG_CAND}</span><span class="pe-nueva pe-cnueva pe-encg">en carga</span>
           <span class="pe-cnom">${esc(f.cliente||'Sin nombre')}</span>
-          <span class="pe-csub">Nota ${f.nro}${f.hora?' · '+peHora(f.hora):''}</span>
+          <span class="pe-cn2"><span class="pe-csub">Nota ${f.nro}${f.hora?' · '+peHora(f.hora):''}</span>${peEmp(f)}</span>
           ${(f.envases||[]).length?`<span class="pe-env">${ICO_CAJA_S}${esc(peEnvTexto(f.envases))}</span>`:''}
           <span class="pe-cpie"><span class="pe-csub">${f.codigo_cliente?'Cód. '+esc(f.codigo_cliente):''}</span><span class="pe-ctot">${q(f.total)}</span></span></button>`;
           return;
@@ -6881,7 +6889,7 @@ function peRenderLista(){
         h+=`<button class="pe-card${on?' on':''}${enM?' manana':''}${reg?' reg':''}${enCons?' cons':''}" data-nro="${f.nro}" onclick="peTap(${f.nro})" aria-pressed="${on}">
           ${on?`<span class="pe-cok">${ICO_OK_S}</span>`:reg?`<span class="pe-nueva pe-cnueva pe-regb">regresó${f.regreso_rutero?' · '+esc(f.regreso_rutero):''}</span>`:(ayer?'<span class="pe-nueva pe-cnueva pe-ayer">de ayer</span>':(vistas.has(f.nro)||enM?'':'<span class="pe-nueva pe-cnueva">nueva</span>'))}
           <span class="pe-cnom">${esc(f.cliente||'Sin nombre')}</span>
-          <span class="pe-csub">Nota ${f.nro}${f.hora?' · '+peHora(f.hora):''}</span>
+          <span class="pe-cn2"><span class="pe-csub">Nota ${f.nro}${f.hora?' · '+peHora(f.hora):''}</span>${peEmp(f)}</span>
           ${(f.envases||[]).length?`<span class="pe-env">${ICO_CAJA_S}${esc(peEnvTexto(f.envases))}</span>`:''}
           <span class="pe-cpie"><span class="pe-csub">${f.codigo_cliente?'Cód. '+esc(f.codigo_cliente):''}</span>${reg?'':(()=>{const em=enM?null:peEsperaMin(f);return em===null?'':`<span class="pe-esp${em>=60?' roja':''}" title="En espera desde que se facturó">${ICO_RELOJ}${peEsperaTxt(em)}</span>`;})()}<span class="pe-ctot">${q(f.total)}</span></span></button>`;
       });
@@ -7154,7 +7162,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-26.1';
+const VERSION='2026-12-28.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

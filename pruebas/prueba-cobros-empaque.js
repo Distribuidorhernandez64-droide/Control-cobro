@@ -1,0 +1,21 @@
+// Tarjetas de "Por entregar" con el paso del empaque (28/12/2026). Nube simulada en memoria.
+const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');const nube=require('./nube-simulada');
+const ROOT=path.join(__dirname,'..'),SHOTS=path.join(__dirname,'capturas');
+const srv=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(fs.readFileSync(path.join(ROOT,'control-cobro-app.html')));}).listen(8894);
+let fallas=0;const ok=(n,c,x)=>{console.log((c?'✅ ':'❌ ')+n+(c||x===undefined?'':'  → '+JSON.stringify(x)));if(!c)fallas++;};
+const hoy=new Date().toLocaleDateString('en-CA'),CJ=q=>({n:'cajas',u:'caja',v:'cajas',q});
+const nota=(nro,cliente,vendedor,hora,total,emp,env)=>({nro,fecha:hoy,hora,cliente,codigo_cliente:String(nro%300),vendedor,vendedor_id:48,total,lineas:4,envases:env||[],detalle:[],estado:'pendiente',anulada:false,regresada:false,pospuesta_hasta:null,monica_cambio:false,emp_paso:emp});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'});
+  for(const sin of [false,true]){const db=nube.nueva();db.sinEmp=sin;db.tablas.puente.push({id:'facturacion',latido:1});
+    db.tablas.pendientes_entrega.push(nota(90001,'TIENDA EJEMPLO UNO','ruta a (norte)','06:09',1500.5,3,[CJ(1),{n:'q',u:'caja Quezalteca',v:'cajas Quezalteca',q:1}]),nota(90002,'CLIENTE DOS','ruta a (norte)','08:24',820,1,[CJ(2)]),nota(90003,'CLIENTE TRES','ruta c','07:17',300.25,2,[CJ(2)]),nota(90004,'TIENDA CUATRO','ruta b (sur)','07:36',410,null),nota(90005,'TIENDA CINCO DE LA ESQUINA','ruta b (sur)','08:17',95.75,2));
+    const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await nube.conectar(p,db);await p.goto('http://localhost:8894/',{waitUntil:'load'});await p.waitForTimeout(1200);await nube.entrar(p);db.log.length=0;
+    await p.evaluate(()=>peCargar());await p.waitForTimeout(400);await p.evaluate(()=>{const b=document.getElementById('btnPE');if(b)b.click();});await p.waitForTimeout(700);
+    const c=await p.$$eval('.pe-card',a=>a.map(x=>[+x.dataset.nro,(x.querySelector('.pe-emp')||{dataset:{}}).dataset.emp||'-',Math.round(x.getBoundingClientRect().height)]));const m=Object.fromEntries(c.map(x=>[x[0],x[1]]));
+    if(!sin){ok('Cada tarjeta con su paso; la que no lleva empaque, sin nada',m[90001]==='3'&&m[90002]==='1'&&m[90003]==='2'&&m[90004]==='-'&&m[90005]==='2',c);await p.screenshot({path:SHOTS+'/ce1-tarjetas.png'});
+      const n=db.log.filter(x=>x.startsWith('GET pendientes_entrega')&&/emp_paso/.test(decodeURIComponent(x))).length,t=db.log.filter(x=>x.startsWith('GET pendientes_entrega')&&/estado=in/.test(x)).length;ok('No agrega consultas: va en la misma lista',n===t&&n>0,[n,t]);
+      ok('El círculo queda a la derecha, dentro de la tarjeta',await p.$$eval('.pe-card',a=>a.every(x=>{const e=x.querySelector('.pe-emp');if(!e)return true;const r=e.getBoundingClientRect(),k=x.getBoundingClientRect();return r.right<k.right&&k.right-r.right<14&&r.width>12;})));
+      const h1=c.map(x=>x[2]);await p.evaluate(()=>document.querySelectorAll('.pe-emp').forEach(e=>e.remove()));const h2=await p.$$eval('.pe-card',a=>a.map(x=>Math.round(x.getBoundingClientRect().height)));ok('La tarjeta no crece',h1.every((x,i)=>x-h2[i]<=1),[h1,h2]);
+      await p.evaluate(()=>{const f=PE.filas.find(x=>x.nro===90003);});}
+    else{ok('Si la base todavía no lo tiene: todo sigue igual, sin círculos',c.length===5&&c.every(x=>x[1]==='-')&&(await p.evaluate(()=>PE.error))==='',c);const n0=db.log.length;await p.evaluate(()=>peCargar());await p.waitForTimeout(300);ok('Y no pregunta dos veces cada vez',db.log.slice(n0).filter(x=>/estado=in/.test(x)&&x.startsWith('GET pendientes')).length===1,db.log.slice(n0));}
+    ok('Sin errores',!errs.length&&(await p.evaluate(()=>document.documentElement.scrollWidth))===390,errs);await p.close();}
+  await b.close();srv.close();console.log(fallas?fallas+' fallas':'Todo bien');process.exit(fallas?1:0);})().catch(e=>{console.log('❌',e.message);process.exit(1);});

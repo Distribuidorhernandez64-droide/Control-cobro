@@ -42,7 +42,7 @@ h2 span{font-size:14px;color:var(--mut);font-weight:800}
 .g p{font-size:14px;color:var(--mut)}
 .g .go{display:grid;place-items:center;margin-top:12px}
 .btn{display:block;width:100%;min-height:52px;border-radius:16px;background:var(--gr);color:#fff;text-align:center;font-weight:900;font-size:17px;padding:8px 12px}
-.btn.sec{background:#eceae4;color:var(--ink)}.btn.mal{background:var(--bad)}
+.btn.sec{background:#eceae4;color:var(--ink)}.btn.mal{background:var(--bad)}.btn.mal2{background:var(--bad2);color:var(--bad)}
 .btn:disabled{background:#dcd9d1;color:#6b7380;cursor:default}
 .ped{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ped button{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;min-height:84px}
@@ -128,7 +128,15 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 .chips .an b{text-decoration:line-through}
 .ped .v{color:var(--mut)}
 .link{display:block;margin:14px auto 0;min-height:44px;text-decoration:underline;color:var(--mut);font-size:15px}
-.toast{top:9px}
+.toast{left:50%;right:auto;top:72px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 48px);margin:0;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border-radius:22px;padding:8px 16px 8px 12px;font-size:14.5px;font-weight:800;line-height:1.25;text-align:left;box-shadow:0 1px 2px rgba(28,36,51,.08),0 8px 24px rgba(28,36,51,.16);pointer-events:none;animation:tin .18s ease-out}
+.toast svg,.toast>i{flex:none}.toast>i{width:16px;height:16px;border-radius:50%;border:2.5px solid #dcd9d1;border-top-color:var(--gr);animation:gira .7s linear infinite}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}}@keyframes gira{to{transform:rotate(1turn)}}
+.mios{background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden}.mios .ren{border:0;border-radius:0;margin:0;background:none;padding:15px 16px;border-top:1px solid #f0eee8}.mios .ren:first-child{border-top:0}.mios .ren>span{font-size:18px;line-height:1.25}.mios small{margin-top:2px}
+.eq{margin-top:2px}.eq .ren{background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:10px 2px;min-height:48px;font-size:15px;font-weight:800;color:var(--mut)}.eq .ren:first-child{border-top:0}.eq small{font-size:13.5px}
+.hd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin:14px 0 12px}.hd button{width:44px;height:44px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);display:grid;place-items:center}.hd button:disabled{opacity:.35}.hd label{position:relative;text-align:center;font-size:18px;font-weight:900;min-height:44px;display:grid;place-items:center}.hd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;-webkit-appearance:none;appearance:none}
+.fil{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}.fil::-webkit-scrollbar{display:none}.fil button{flex:none;min-height:40px;padding:0 16px;border-radius:20px;background:#eceae4;font-size:15px;font-weight:800}.fil .on{background:var(--ink);color:#fff}
+.his em{font-size:14px;text-align:right;line-height:1.35}.his em i{display:block;font-style:normal}.his .x{color:var(--bad)}.his .m{color:var(--gr)}.his .k{color:var(--amb)}
+.dat{display:grid;gap:8px}.dat div{display:flex;justify-content:space-between;gap:12px}.dat span{color:var(--mut)}.dat b{font-weight:900;text-align:right}.dat b small{display:inline;font-weight:700;margin-left:6px}
 .yo .men{text-decoration:none;font-weight:900;font-size:15px;background:rgba(28,36,51,.09);border-radius:20px;padding:0 14px;min-height:38px;display:flex;align-items:center;gap:6px}
 .dt+.dt{margin-left:-3px}.dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:1px;flex:none}
 .avz{display:flex;align-items:baseline;gap:8px}.avz b{font-size:30px;font-weight:900;line-height:1}.avz span{color:var(--mut);font-size:16px}
@@ -173,7 +181,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-27.6';
+const VERSION='2026-12-27.7';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -259,7 +267,7 @@ const deRed=e=>!e.code||/fetch|network|load failed|timeout/i.test(String(e.messa
 async function rpc(fn,args){let r;try{r=await sb.rpc(fn,args||{});}catch(e){r={error:{message:String(e&&e.message||e)}};}
   if(r.error){const e=r.error;if(/JWT|PGRST30/i.test((e.code||'')+(e.message||''))){salir(true);}throw {red:deRed(e),msg:e.message||'Error'};}sinRed=false;return r.data;}
 function mezclar(d){
-  let c=false;D.ahora=d.ahora;if(D.hoy!==d.hoy){D.hoy=d.hoy;c=true;}D.desde=d.desde;D.codEmp=!!d.cod_emp;D.bus2=!!d.bus2;D.sac2=!!d.sac2;D.yo=d.yo;D.personas=d.personas||[];D.edad=d.edad;if(D.acceso!==d.acceso||JSON.stringify(D.accesos)!==JSON.stringify(d.accesos)){D.acceso=d.acceso;D.accesos=d.accesos;c=true;}if(d.extras)D.extras=d.extras;if(d.gente&&JSON.stringify(D.gente)!==JSON.stringify(d.gente)){D.gente=d.gente;c=true;}
+  let c=false;D.ahora=d.ahora;if(D.hoy!==d.hoy){D.hoy=d.hoy;c=true;}D.desde=d.desde;D.codEmp=!!d.cod_emp;D.bus2=!!d.bus2;D.sac2=!!d.sac2;D.hist=!!d.hist;D.yo=d.yo;D.personas=d.personas||[];D.edad=d.edad;if(D.acceso!==d.acceso||JSON.stringify(D.accesos)!==JSON.stringify(d.accesos)){D.acceso=d.acceso;D.accesos=d.accesos;c=true;}if(d.extras)D.extras=d.extras;if(d.gente&&JSON.stringify(D.gente)!==JSON.stringify(d.gente)){D.gente=d.gente;c=true;}
   (d.pedidos||[]).forEach(p=>{p.l=(p.l||[]).map(l=>({...l,q:r2(l.q)}));p.l.forEach(l=>NOM[l.c]=l.d);if(JSON.stringify(D.ped[p.n])!==JSON.stringify(p)){D.ped[p.n]=p;c=true;}});
   (d.grupos||[]).forEach(g=>{if(D.lista&&!D.gr[g.id]&&!g.tomo&&g.estado==='sacar'&&g.asignado===D.yo.nombre){toast('Pedidos nuevos para sacar');vibra();}if(JSON.stringify(D.gr[g.id])!==JSON.stringify(g)){D.gr[g.id]=g;c=true;}});
   (d.notas||[]).forEach(n=>{if(JSON.stringify(D.nt[n.nro])!==JSON.stringify(n)){D.nt[n.nro]=n;c=true;}});
@@ -271,7 +279,7 @@ async function traer(todo){
   try{const nuevo=todo||!D.ahora;const d=await rpc('emp_leer',{p_desde:nuevo?null:new Date(new Date(D.ahora)-8000).toISOString()});
     if(nuevo){const y=D.yo,ge=D.gente;D=nuevoD();D.yo=y;D.gente=ge;}
     if(mezclar(d)||nuevo||franja()||cerradas().some(x=>x.e.pedida_en||(x.s==='pend'&&x.e.modif_en)))pintarFondo();}
-  catch(e){if(e.red){sinRed=true;}else toast(esc(e.msg));}
+  catch(e){if(e.red){sinRed=true;}else toast(esc(e.msg),'mal');}
   sinc=false;franja();if(otra){otra=false;traer();}}
 // Las marcas se ven al instante y se mandan en orden; si se va el internet, esperan aquí y se mandan solas.
 // Deshacer y rehacer (27/12): lo que uno marcó en este teléfono, pedido por pedido
@@ -280,7 +288,7 @@ const foto=m=>m&&(m.q!=null||(m.ag&&m.pide>0))?{q:m.q,pide:m.pide,ag:m.ag||null}
 const deEste=l=>{for(let i=l.length-1;i>=0;i--)if(l[i].g===S.g&&l[i].n===S.p)return i;return -1;};
 const filaDe=c=>[...app.querySelectorAll('.f')].find(e=>e.dataset.k===c);
 function volverA(de,a,atras){const i=deEste(de);if(i<0)return;const x=de.splice(i,1)[0],g=G(x.g),k=mkK(x.g,'emp',x.n,x.c),hoy=foto(D.mk[k]);
-  if(!igualM(hoy,atras?x.des:x.ant)){toast('Otra persona ya lo cambió');return pintar();}
+  if(!igualM(hoy,atras?x.des:x.ant)){toast('Otra persona ya lo cambió','mal');return pintar();}
   const v=atras?x.ant:x.des;a.push(x);sinHist=true;marca(g,'emp',x.n,x.c,v?v.q:null,v?v.pide:(x.des&&x.des.ag)||(x.ant&&x.ant.ag)?0:lin(x.n,x.c),v?v.ag:(x.des&&x.des.ag)||(x.ant&&x.ant.ag));sinHist=false;vibra();pintar();
   const f=filaDe(x.c);if(f){f.scrollIntoView({block:'nearest',behavior:'smooth'});f.classList.add('fl');}
   toast((v&&v.q!=null?(r2(v.q)?'Marcado: ':'No va: '):!v&&((x.des&&x.des.ag)||(x.ant&&x.ant.ag))?'Quitado: ':'Sin marcar: ')+esc(NOM[x.c]||x.c));}
@@ -291,17 +299,18 @@ function marca(g,paso,nro,c,q,pide,ag){const k=mkK(g.id,paso,nro,c);
 function mandar(){if(!manda)manda=(async()=>{let bien=true;
   while(cola.length){const x=cola[0];x.va=1;
     try{await rpc('emp_marcar',x.a);}
-    catch(e){delete x.va;if(e.red){sinRed=true;bien=false;break;}toast(esc(e.msg));cola=[];guardaCola();manda=null;await traer(true);return false;}
+    catch(e){delete x.va;if(e.red){sinRed=true;bien=false;break;}toast(esc(e.msg),'mal');cola=[];guardaCola();manda=null;await traer(true);return false;}
     cola=cola.filter(y=>y!==x);guardaCola();}
   franja();return bien;})().finally(()=>{manda=null;});return manda;}
 let ocupado=false;
 async function hacer(fn,args,bien){if(ocupado)return null;ocupado=true;
   try{while(cola.length){if(!await mandar()&&cola.length)throw {red:true};}const r=await rpc(fn,args);await traer();ocupado=false;if(bien)bien(r);return true;}
-  catch(e){ocupado=false;if(e.red){sinRed=true;franja();toast('Sin conexión. Intente de nuevo');}else{toast(esc(e.msg));traer();}return false;}}
+  catch(e){ocupado=false;if(e.red){sinRed=true;franja();toast('Sin conexión. Intente de nuevo','mal');}else{toast(esc(e.msg),'mal');traer();}return false;}}
 function franja(){const t=sinRed?'Sin conexión'+(cola.length?' · '+pl(cola.length,'marca por enviar','marcas por enviar'):''):D&&D.edad>90?'Monica sin conexión: los pedidos nuevos y cambios no llegan':'';const f=$('franja'),c=f.textContent!==t;f.textContent=t;f.hidden=!t;return c;}
 
 // ---- Pantallas ----
-let tt;const toast=t=>{$('aviso').innerHTML=`<div class="toast">${t}</div>`;clearTimeout(tt);tt=setTimeout(()=>$('aviso').innerHTML='',3200);};
+// Aviso corto: pastilla blanca. k: nada = bien (✓) · 'mal' = problema · 'va' = trabajando
+let tt;const ICO={ok:['#1f6b4e','<path d="m7.5 12.5 3 3 6-6.5"/>'],mal:['#b03a22','<path d="M12 7.5v5.5M12 16.4v.1"/>']},toast=(t,k)=>{const i=ICO[k||'ok'];$('aviso').innerHTML=`<div class="toast">${i?`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="11" fill="${i[0]}" stroke="none"/>${i[1]}</svg>`:'<i></i>'}<span>${t}</span></div>`;clearTimeout(tt);tt=setTimeout(()=>$('aviso').innerHTML='',k==='va'?9000:k||t.length>28?3200:1700);};
 const hoja=(h,cl)=>{if(h)guarda();$('capa').innerHTML=h?`<div class="velo" data-a="cerrar"><div class="hoja ${cl||''}" role="dialog">${h}</div></div>`:'';};
 // Pinta solo lo que cambió: la lista y el botón de abajo van aparte
 const CORTE='\u0001';let pinA='',pinP='';
@@ -332,6 +341,13 @@ function tarjeta(g){
   // Sin código no se empaca: ve cómo va lo que sacó y, al tocarlo, lo puede corregir
   if(!D.acceso){const y=(e?esc(g.empaca)+' empaca':'Entregado');return D.sac2?`<button class="ren g" data-a="sacar" data-v="${g.id}">${t}<em>${y} ›</em></button>`:`<div class="ren g">${t}<em>${y}</em></div>`;}
   return `<button class="ren g listo" data-a="empacar" data-v="${g.id}">${t}${fl(e?(g.empaca!==D.yo.nombre?esc(g.empaca)+' ':'')+f+' de '+v.length:'Empacar')}</button>`;}
+// Lo de quien saca: cliente grande, de qué ruta y en qué va
+function mio(g){const v=vivas(g),x=Object.values(cons(g)),h=x.filter(y=>mk(g,'sac',0,y.c)).length,s=g.estado==='sacar',e=g.estado==='empacar',emp=!s&&D.acceso,f=v.filter(cerr).length;
+  const [t,c]=s?[h?'Seguir ›':'Sacar ›','ir']:emp?[e?(g.empaca!==D.yo.nombre?esc(g.empaca)+' ':'')+f+' de '+v.length+' ›':'Empacar ›','ir']:e?[esc(g.empaca)+' empaca ›','']:['✓ Listo ›','ir'],ac=s||!emp?(s||D.sac2?'sacar':''):'empacar';
+  return `<button class="ren g mio" ${ac?`data-a="${ac}" data-v="${g.id}"`:''}><span>${esc(nom(g))}<small>${dg(g)}${gn(g)} · ${s&&h?h+' de ':''}${pl(x.length,'producto','productos').replace(' ','&nbsp;')}</small></span>${s&&!h&&!g.tomo?'<i class="tag" style="font-style:normal">Nuevo</i>':''}<em class="${c}">${t}</em></button>`;}
+// Lo de las demás: solo para saber; con código, lo que ya está listo se puede empacar
+function delEquipo(g){const s=g.estado==='sacar',e=g.estado==='empacar',ab=!s&&D.acceso,t=`<span>${esc(nom(g))}<small>${s?esc(g.asignado)+' lo está sacando':'Sacó '+esc(g.asignado)}</small></span><em ${ab?'class="ir"':''}>${ab?(e&&g.empaca!==D.yo.nombre?esc(g.empaca)+' empaca ›':e?'Seguir ›':'Empacar ›'):s?'':e?esc(g.empaca)+' empaca':'✓ Listo'}</em>`;
+  return ab?`<button class="ren" data-a="empacar" data-v="${g.id}">${t}</button>`:`<div class="ren">${t}</div>`;}
 // Agrupados por vendedor: su nombre una sola vez y debajo sus clientes
 const porVend=(l,f)=>{const m=new Map();l.forEach(g=>{const k=gn(g);m.has(k)?m.get(k).push(g):m.set(k,[g]);});return [...m].map(([k,x])=>`<div class="gr"><div class="gh">${dg(x[0])}${k}</div>${x.map(f).join('')}</div>`).join('');};
 const porRuta=l=>{const m={};l.forEach(p=>{const k=p.f+'|'+ruta(p);m[k]=(m[k]||0)+1;});return Object.entries(m).sort(([a],[b])=>a.slice(11).localeCompare(b.slice(11),'es'));};
@@ -341,8 +357,12 @@ function home(){
   const total=hoy.length+gs.reduce((s,g)=>s+vivas(g).length,0),sac=grupos(['sacar']),mias=sac.filter(g=>g.asignado===yo),otras=sac.filter(g=>g.asignado!==yo),emp=grupos(['listo','empacar']).filter(g=>D.acceso||j||g.asignado===yo);
   let h=`<div class="avz"><b>${nf}</b><span>de ${total} empacados</span></div><div class="bar"><i style="width:${total?Math.round(nf/total*100):0}%"></i></div>`;
   if(D.acceso){const a=abiertas(),m=alarmas().length;if(a.length)h+=`<button class="ren ${m?'rj':'am'}" data-a="cor" style="margin-top:16px"><span>${m?'Revisar en Monica':'Por imprimir'}</span><em>${m||a.length} ›</em></button>`;}
-  if(mias.length)h+='<h2>Por sacar</h2>'+porVend(mias,tarjeta);
-  if(emp.length)h+='<h2>Por empacar</h2>'+porVend(emp,tarjeta);
+  // Quien saca: primero sus pedidos, grandes; lo de las demás abajo, discreto (César, 27/12)
+  if(!j){const O={sacar:0,listo:1,empacar:2},l=[...act].sort((a,b)=>O[a.estado]-O[b.estado]),mis=l.filter(g=>g.asignado===yo),eq=l.filter(g=>g.asignado!==yo),cu=x=>x.reduce((s,g)=>s+vivas(g).filter(n=>!cerr(n)).length,0);
+    if(mis.length)h+=`<h2>Mis pedidos <span>${cu(mis)}</span></h2><div class="mios">${mis.map(mio).join('')}</div>`;
+    if(eq.length)h+=`<h2>Equipo <span>${cu(eq)}</span></h2><div class="eq">${eq.map(delEquipo).join('')}</div>`;}
+  if(j&&mias.length)h+='<h2>Por sacar</h2>'+porVend(mias,tarjeta);
+  if(j&&emp.length)h+='<h2>Por empacar</h2>'+porVend(emp,tarjeta);
   if(j&&otras.length)h+='<h2>Sacando</h2>'+porVend(otras,g=>`<button class="ren" data-a="sacar" data-v="${g.id}"><span>${esc(nom(g))}</span><em>${esc(g.asignado)}</em></button>`);
   h+=hoy.length?`<h2>Pendientes <span>${hoy.length}</span></h2><div class="rts">${porRuta(hoy).map(teja).join('')}</div>`:an.length||mias.length||emp.length?'':'<div class="vacio"><b>Sin pedidos pendientes</b></div>';
   if(an.length){const f=[...new Set(an.map(p=>p.f))].sort().reverse();h+=`<button class="ren" data-a="ayer" aria-expanded="${!!S.ay}" style="margin-top:16px"><span>${f.map(x=>{const t=diaTxt(x);return t[0].toUpperCase()+t.slice(1);}).join(', ')}</span><em>${an.length} ${S.ay?'⌃':'›'}</em></button>${S.ay?`<div class="rts" style="margin-top:10px">${porRuta(an).map(teja).join('')}</div>`:''}`;}
@@ -356,6 +376,20 @@ function verRuta(){const l=libres().filter(p=>p.f===S.f&&ruta(p)===S.r),j=jefa()
   +pieSel());}
 const limpiaSel=()=>{if(S.sel.length){const o=new Set(libres().map(p=>p.n));S.sel=S.sel.filter(n=>o.has(n));}};
 function pieSel(){const j=jefa();return S.sel.length?pie(`<button class="btn" data-a="${j?'asignar':'tomar'}">${j?'Asignar':'Sacar'} ${pl(S.sel.length,'pedido','pedidos')}</button><div style="display:flex;justify-content:center;gap:26px">${j?`<button class="link" data-a="fuera">Ya ${S.sel.length===1?'se empacó':'se empacaron'}</button>`:''}<button class="link" data-a="nosel">Quitar selección</button></div>`):'';}
+// Historial (solo César): un día, quién empacó cada pedido y qué cambió
+let H=null;const diaCorto=f=>new Date(f+'T12:00').toLocaleDateString('es-GT',{weekday:'short',day:'numeric',month:'short',...(f.slice(0,4)!==D.hoy.slice(0,4)?{year:'numeric'}:{})}).replace(/\./g,''),diaH=f=>{const t=diaTxt(f);return t==='Hoy'||t==='Ayer'?t+' · '+new Date(f+'T12:00').toLocaleDateString('es-GT',{day:'numeric',month:'short'}).replace('.',''):diaCorto(f)[0].toUpperCase()+diaCorto(f).slice(1);};
+const quienes=x=>[...new Set(x.v.map(v=>v[0]))];
+async function verDia(f){try{const d=await rpc('emp_historial',{p_dia:f||null});H={...d,q:H&&d.l.some(x=>quienes(x).includes(H.q))?H.q:''};}catch(e){toast(e.red?'Sin conexión':esc(e.msg||'No se pudo abrir'),'mal');if(!H&&S.v==='hist')ir('home');return;}if(S.v==='hist'){pintar();app.scrollTop=0;}}
+function historial(){if(!H)return pantalla(cima()+`<div class="body">${cab('Historial','Cargando…')}</div>`);
+  const ps=[...new Set(H.l.flatMap(quienes))].sort((a,b)=>a.localeCompare(b,'es')),l=H.l.filter(x=>!H.q||quienes(x).includes(H.q)),con=l.filter(x=>x.i.length).length,fl=(d,f,t)=>`<button data-a="hdia" data-v="${f||''}" ${f?'':'disabled'} aria-label="${t}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></button>`;
+  const re=x=>{const e=x.i.filter(i=>!i.a).length,g=x.i.filter(i=>!i.de).length,c=x.i.length-e-g;return x.an?'<i>Anulada</i>':x.falta?'<i class="x">Sin modificar</i>':!x.i.length?'<i>Completo</i>':(e?`<i class="x">${pl(e,'eliminado','eliminados')}</i>`:'')+(g?`<i class="m">${pl(g,'agregado','agregados')}</i>`:'')+(c?`<i class="k">${pl(c,'cambiado','cambiados')}</i>`:'');};
+  pantalla(cima()+`<div class="body">${cab('Historial',l.length?pl(l.length,'empacado','empacados')+' · '+(con?con+' con cambios':'sin cambios'):'Nada empacado')}
+  <div class="hd">${fl('M15 5l-7 7 7 7',H.antes,'Día anterior')}<label>${diaH(H.dia)}<input type="date" id="hf" data-a="hfec" value="${H.dia}" min="${H.primero||H.dia}" max="${H.hoy}" aria-label="Escoger fecha"></label>${fl('M9 5l7 7-7 7',H.despues,'Día siguiente')}</div>
+  ${ps.length>1?`<div class="fil">${['',...ps].map(p=>`<button data-a="hq" data-v="${esc(p)}" class="${H.q===p?'on':''}" aria-pressed="${H.q===p}">${esc(p||'Todos')}</button>`).join('')}</div>`:''}
+  ${l.length?`<div class="mios his">${l.map(x=>`<button class="ren" data-a="hver" data-v="${x.n}"><span style="font-size:16px">${esc(corto(x.c))}<small>${esc(quienes(x).join(' y '))} · ${hora(x.h)}</small></span><em>${re(x)}</em></button>`).join('')}</div>`:'<div class="vacio"><b>Nada empacado este día</b></div>'}</div>`);}
+function historialNota(){const x=H&&H.l.find(y=>y.n===S.hn);if(!x){S.v='hist';return historial();}const va=quienes(x).length>1,fi=(t,q,h)=>`<div><span>${t}</span><b>${esc(q)}${h?`<small>${hora(h)}</small>`:''}</b></div>`;
+  pantalla(cima()+`<div class="body">${cab(esc(corto(x.c)),'Nota '+x.n+' · '+diaH(H.dia))}<div class="co" style="margin-top:14px"><div class="dat">${x.sac?fi('Sacó',x.sac):''}${x.v.map((v,i)=>fi(i?'Corrigió':'Empacó',v[0],v[1])).join('')}${x.imp?fi('Impresa','',x.imp):''}${x.mon?fi('Cambió en Monica','',x.mon):''}</div></div>
+  <div class="co">${x.an?'<p>La nota está anulada</p>':''}${x.falta?'<p style="color:var(--bad)">Estos cambios todavía no están en Monica</p>':''}${x.i.length?cambiosHtml(x.i.map(i=>({d:i.d,mon:r2(i.de),de:r2(i.de),a:r2(i.a),ya:1,por:va?i.q:''})),1):'<p>Completo, sin cambios</p>'}</div></div>`);}
 // Empacados: cada cliente con su estado, para saber que ya lo revisaron e imprimieron
 function hechos(){const l=listos(),E={mon:['Cambió en Monica','var(--mut)'],gua:['✓ Guardado','var(--gr)'],ok:['Impreso','var(--gr)'],sal:['En ruta','var(--gr)'],imp:['Por imprimir','var(--amb)'],pend:['Por modificar','var(--amb)'],mal:['Revisar','var(--bad)'],nada:['No va','var(--bad)'],an:['Anulado','var(--bad)']};
   pantalla(cima()+`<div class="body">${cab('Empacados','')}<div style="height:6px"></div>${l.map(x=>{const p=paso(x),mo=cambiado(x.e).length>0,im=x.s==='ok'||(x.s==='sal'&&x.e.impresa_en),[t,c]=p.error?E.mal:p.va?['Modificando…','var(--amb)']:p.imp?['Imprimiendo…','var(--amb)']:im||(x.s==='gua'&&mo)?[mo?'✓ Modificado':'✓ Impreso','var(--gr)']:E[x.s];
@@ -410,12 +444,12 @@ function tarjetaNota(x){
 // La cambiaron en Monica después de empacar: solo se informa qué
 const monHtml=x=>`<h4>En Monica${x.e.monica_en?' a las '+hora(x.e.monica_en):''}</h4>`+x.d.map(i=>`<div class="li sin"><span>${esc(i.d)}</span><b>${!i.mon?'Se quitó '+i.a:!i.a?'Se agregó '+i.mon:i.a+' → '+i.mon}</b></div>`).join('');
 // Cuadro de cambios: se elimina · cambia la cantidad · se agrega
-function cambiosHtml(l,ya){return [[ya?'Se eliminó':'Se elimina',l.filter(i=>!i.a)],[ya?'Cambió la cantidad':'Cambia la cantidad',l.filter(i=>i.a&&i.mon)],[ya?'Se agregó':'Se agrega',l.filter(i=>i.a&&!i.mon)]].filter(([,k])=>k.length).map(([t,k])=>`<h4>${t}</h4>`+k.map(i=>`<div class="li sin"><span ${i.ya?'style="color:var(--mut)"':''}>${i.ya&&!i.a?`<s>${esc(i.d)}</s>`:esc(i.d)}${!i.ya&&i.mon!==i.de?`<small class="mal">Empacado ${i.a} · Monica ${i.mon}</small>`:i.av?`<small class="mal">${i.av}</small>`:''}</span><b ${i.ya?`style="color:var(${i.a?'--gr':'--mut'})"`:''}>${!i.a?i.mon:i.mon?i.mon+' → '+i.a:i.a}</b></div>`).join('')).join('');}
+function cambiosHtml(l,ya){return [[ya?'Se eliminó':'Se elimina',l.filter(i=>!i.a)],[ya?'Cambió la cantidad':'Cambia la cantidad',l.filter(i=>i.a&&i.mon)],[ya?'Se agregó':'Se agrega',l.filter(i=>i.a&&!i.mon)]].filter(([,k])=>k.length).map(([t,k])=>`<h4>${t}</h4>`+k.map(i=>`<div class="li sin"><span ${i.ya?'style="color:var(--mut)"':''}>${i.ya&&!i.a?`<s>${esc(i.d)}</s>`:esc(i.d)}${!i.ya&&i.mon!==i.de?`<small class="mal">Empacado ${i.a} · Monica ${i.mon}</small>`:i.av?`<small class="mal">${i.av}</small>`:i.por?`<small>${esc(i.por)}</small>`:''}</span><b ${i.ya?`style="color:var(${i.a?'--gr':'--mut'})"`:''}>${!i.a?i.mon:i.mon?i.mon+' → '+i.a:i.a}</b></div>`).join('')).join('');}
 function cor(){const O={mal:0,nada:1,pend:2,imp:3},todas=cerradas(),a=todas.filter(x=>x.s in O).sort((p,q)=>O[p.s]-O[q.s]),o=todas.filter(x=>!(x.s in O)&&x.g.fecha===D.hoy);
   pantalla(cima()+`<div class="body">${cab('Modificar e imprimir',a.length?pl(a.length,'pendiente','pendientes'):'Nada pendiente')}<div style="height:14px"></div>${a.map(tarjetaNota).join('')}${a.some(x=>x.s==='mal'||x.s==='pend')?'<button class="link" data-a="copiar">Copiar lista para modificar en la PC</button>':''}${o.length?'<h2>Historial de hoy</h2>'+o.reverse().map(tarjetaNota).join(''):''}</div>`);}
 let arr=null,arrastro=false;
 function pintar(){if(!D||!D.yo)return;if(arr&&arr.on)return;limpiaSel();const f=document.activeElement,b=f&&f.id==='bus'?f.selectionStart:-1,y=app.scrollTop;
-  S.v==='sacar'?sacar():S.v==='emp'?empacar():S.v==='cor'&&D.acceso?cor():S.v==='nota'?unaNota():S.v==='ruta'?verRuta():S.v==='hechos'?hechos():home();
+  S.v==='sacar'?sacar():S.v==='emp'?empacar():S.v==='cor'&&D.acceso?cor():S.v==='nota'?unaNota():S.v==='ruta'?verRuta():S.v==='hechos'?hechos():S.v==='hist'&&D.hist?historial():S.v==='histn'&&D.hist?historialNota():home();
   if(b>=0&&$('bus')){$('bus').focus();$('bus').setSelectionRange(b,b);}if(app.scrollTop!==y)app.scrollTop=y;}
 app.addEventListener('scroll',()=>{mov=Date.now();},{passive:true});
 // Al cerrar el teclado, el iPhone a veces deja la pantalla corrida
@@ -425,14 +459,14 @@ const ir=(v,g)=>{S.v=v;S.ed=false;if(g)S.g=g;if(v!=='home')guarda();hoja('');pin
 // ---- Marcar y escribir cantidades ----
 const vibra=()=>{try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}};
 function marcar(c,forzar){const g=G(S.g);if(S.v==='sacar'&&g.estado!=='sacar'&&!(S.ed&&g.estado==='listo'))return;
-  if(S.v==='sacar'){if(!(g.asignado===D.yo.nombre||jefa())){toast('Lo está sacando '+esc(g.asignado));return;}
+  if(S.v==='sacar'){if(!(g.asignado===D.yo.nombre||jefa())){toast('Lo está sacando '+esc(g.asignado),'mal');return;}
     const x=cons(g)[c],m=mk(g,'sac',0,c),e=est(m,x.q);if(e&&e!=='mal'){if(forzar)return;marca(g,'sac',0,c,null,x.q);}else marca(g,'sac',0,c,x.q||(m?null:0),x.q);}
   else{const a=lineas(g,S.p).find(x=>x.c===c&&x.ag);if(a){const y=mk(g,'emp',S.p,c);if(y&&forzar)return;marca(g,'emp',S.p,c,y?null:a.pi,a.pi,a.d);vibra();return pintar();}
     const pide=lin(S.p,c),m=mk(g,'emp',S.p,c),e=est(m,pide);if(e&&e!=='mal'){if(forzar)return;marca(g,'emp',S.p,c,null,pide);}
     else{if(m){previa={...m};m.q=null;}marca(g,'emp',S.p,c,pone(g,S.p,c),pide);}}
   vibra();pintar();}
 function numero(c,d){const g=G(S.g),sac=S.v==='sacar',nd=sac?(cons(g)[c]||{q:0}).q:lin(S.p,c),m=mk(g,sac?'sac':'emp',sac?0:S.p,c),ad=!sac&&!nd,ya=ad&&lineas(g,S.p).find(x=>x.c===c);
-  if(sac&&!(g.asignado===D.yo.nombre||jefa())){toast('Lo está sacando '+esc(g.asignado));return;}
+  if(sac&&!(g.asignado===D.yo.nombre||jefa())){toast('Lo está sacando '+esc(g.asignado),'mal');return;}
   N={c,d:d||(ya&&ya.d)||NOM[c]||c,p:ad?PRE[S.p+'|'+c]:0,t:String(ad?(ya?ya.pi:1):m?r2(m.q):sac?nd:pone(g,S.p,c)),nd,ad,sac,nuevo:1};pintaN();}
 // Teclado: solo números, borrar y listo. Lo primero que se toca reemplaza el número.
 const BO='<svg width="38" height="26" viewBox="0 0 38 26" fill="none"><path d="M12 2h22a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H12L2 13z" fill="currentColor"/><path d="m17 9 8 8m0-8-8 8" stroke="#0b1a2b" stroke-width="2.6" stroke-linecap="round"/></svg>',SI='<svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -453,6 +487,7 @@ function recientes(){const z=$('rec');if(!z)return;const i=filaEx(),t=i>=0?llano
   z.innerHTML=l.map(v=>`<span><button class="n" data-a="exm" data-v="${esc(v)}">${esc(v)}</button><button class="z" data-a="exz" data-v="${esc(v)}" aria-label="Borrar ${esc(v)} de la lista">×</button></span>`).join('');z.scrollLeft=0;}
 const exLimpio=()=>N.b.ex.map(x=>[x[0].trim(),x[1].replace(/\s+/g,' ').trim().toLowerCase()]).filter(x=>x[1]);
 document.addEventListener('focusin',e=>{const d=e.target.dataset;if(N.b&&(d.x||d.y)){N.f=+(d.x||d.y);recientes();}});
+document.addEventListener('change',e=>{if(e.target.id==='hf'&&e.target.value&&e.target.value!==H.dia)verDia(e.target.value);});
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.b)N.b[d.b]=e.target.value.trim();else if(d.x)N.b.ex[+d.x][0]=e.target.value;else if(d.y){N.b.ex[+d.y][1]=e.target.value;N.f=+d.y;recientes();}else if(e.target.id==='bus'){S.bus=e.target.value;pintar();}else if(e.target.id==='busp')buscar(e.target.value);});
 let tb;function buscar(t){clearTimeout(tb);tb=setTimeout(async()=>{let r;try{r=await rpc('emp_buscar',D.bus2?{p_txt:t,p_nro:S.p}:{p_txt:t});}catch(e){r=null;}const z=$('res');if(!z||$('busp').value!==t)return;
   z.innerHTML=r===null?'<p>Sin conexión</p>':r.length?r.map(x=>{NOM[x.c]=x.d;if(x.p)PRE[S.p+'|'+x.c]=+x.p;const n=x.va===false,y=lin(S.p,x.c);return `<${n?'div':'button'} class="pro ${n?'no':''}" ${n?'':`data-a="agr" data-v="${esc(x.c)}"`}><span><b>${esc(x.d)}</b><small>${esc(x.c)}${n?' · Va en la carga':y?' · Ya está en la nota':''}</small></span><em>${x.p?pq([+x.p]):''}</em></${n?'div':'button'}>`;}).join('')+(r.length>=60?'<p>Escribir más para ver los demás</p>':''):t.trim().length<2?'':'<p>Sin resultados</p>';z.scrollTop=0;},220);}
@@ -463,15 +498,16 @@ function cuadre(k,t,m){const g=G(S.g);N={k,t:t+': '+nombre(g,k)};hoja(`<h3>${esc
 const lista=(t,a)=>hoja(`<h3>${t}</h3>${ord(Object.values(cons(G(S.g)))).map(x=>`<button class="op" data-a="${a}" data-v="${esc(x.c)}">${esc(x.d)}</button>`).join('')}<button class="btn sec" data-a="cerrar_g">Regresar</button>`);
 const terminar=c=>hacer('emp_grupo',{p_grupo:S.g,p_accion:'cerrar',p_cuadre:c||null},()=>{toast('Grupo terminado');ir('home');});
 const A={
- home(){ir('home');},atras(){if(S.v==='ruta')S.bus='';ir(S.v==='nota'&&S.de==='hechos'?'hechos':'home');},
- menu(){hoja(`<h3>${esc(D.yo.nombre)}</h3><button class="op" data-a="act">Actualizar</button>${D.yo.rol==='maestro'?'<button class="op" data-a="accesos">Personas</button>':''}<button class="op" data-a="salir">Salir</button><button class="btn sec" data-a="cerrar">Cerrar</button>`);},
+ home(){ir('home');},atras(){if(S.v==='ruta')S.bus='';ir(S.v==='nota'&&S.de==='hechos'?'hechos':S.v==='histn'?'hist':'home');if(S.v==='hist')app.scrollTop=S.hy||0;},
+ menu(){hoja(`<h3>${esc(D.yo.nombre)}</h3><button class="op" data-a="act">Actualizar</button>${D.hist?'<button class="op" data-a="hist">Historial</button>':''}${D.yo.rol==='maestro'?'<button class="op" data-a="accesos">Personas</button>':''}<button class="op" data-a="salir">Salir</button><button class="btn sec" data-a="cerrar">Cerrar</button>`);},
+ hist(){H=null;ir('hist');verDia();},hdia(f){if(f)verDia(f);},hq(p){H.q=p;pintar();},hver(n){S.hy=app.scrollTop;S.hn=+n;ir('histn');},hfec(){try{$('hf').showPicker();}catch(e){}},
  ruta(v){const [f,r]=[v.slice(0,10),v.slice(11)];if(S.r!==r||S.f!==f)S.bus='';S.r=r;S.f=f;ir('ruta');},hechos(){ir('hechos');},ayer(){S.ay=!S.ay;pintar();},cerrar(){hoja('');},
  salir(){hoja(`<h3>¿Salir de Empaque?</h3>${cola.length?`<p>Hay ${pl(cola.length,'marca','marcas')} sin enviar. Esperar a tener conexión.</p>`:`<button class="btn" data-a="salir2">Salir</button>`}<button class="btn sec" data-a="cerrar">Cancelar</button>`);},
  salir2(){salir();},
  nosel(){S.sel=[];pintar();},
  sel(v){v=+v;S.sel=S.sel.includes(v)?S.sel.filter(x=>x!==v):[...S.sel,v];pintar();},
  asignar(){hoja(`<h3>¿Quién saca?</h3><p>${esc(S.sel.map(n=>corto(Pd(n).c)).join(', '))}</p>${D.personas.map(w=>{const c=grupos(['sacar']).filter(g=>g.asignado===w).length;return `<button class="op" data-a="dar" data-v="${esc(w)}">${esc(w)}<small>${c?'Sacando '+pl(c,'grupo','grupos'):'Libre'}</small></button>`;}).join('')}${D.yo.rol==='maestro'?'<button class="masf" data-a="nueva">+ Agregar persona</button>':''}<button class="btn sec" data-a="cerrar">Cancelar</button>`);},
- act(){hoja('');toast('Actualizando…');traer(true).then(()=>toast(sinRed?'Sin conexión':'Actualizado'));},
+ act(){hoja('');toast('Actualizando','va');traer(true).then(()=>sinRed?toast('Sin conexión','mal'):toast('Actualizado'));},
  tomar(){hacer('emp_asignar',{p_notas:S.sel,p_para:D.yo.nombre},id=>{S.sel=[];ir('sacar',+id);}).then(b=>{if(b===false)pintar();});},
  dar(w){hacer('emp_asignar',{p_notas:S.sel,p_para:w},()=>{S.sel=[];ir(libres().some(p=>S.v==='ruta'&&ruta(p)===S.r&&p.f===S.f)?'ruta':'home');toast('Asignado a '+esc(w));});},
  sacar(v){ir('sacar',+v);},
@@ -491,7 +527,7 @@ const A={
    for(const n of g.notas.filter(x=>!cerr(x)))if(!await hacer('emp_devolver',{p_nro:n,p_para:null}))return pintar();
    const q=G(id);if(q&&q.estado==='empacar'&&q.notas.every(cerr))await hacer('emp_grupo',{p_grupo:id,p_accion:'cerrar'});ir('home');toast('De regreso en pendientes');},
  listo(){const g=G(S.g),f=ord(Object.values(cons(g))).filter(x=>{const e=est(mk(g,'sac',0,x.c),x.q);return !e||e==='mal';});if(!f.length)return A.listo2();
-   hoja(`<h3>${pl(f.length,'producto sin marcar','productos sin marcar')}</h3><p>Leslie los ve en rojo al empacar y decide.</p>${f.map(x=>`<div class="op"><span>${esc(x.d)}</span><small>${x.q}</small></div>`).join('')}<button class="btn" data-a="listo2">Terminar así</button><button class="btn sec" data-a="cerrar">Seguir buscando</button>`);},
+   hoja(`<h3>${pl(f.length,'producto sin marcar','productos sin marcar')}</h3><p>Salen en rojo al empacar.</p>${f.map(x=>`<div class="op"><span>${esc(x.d)}</span><small>${x.q}</small></div>`).join('')}<button class="btn" data-a="listo2">Terminar así</button><button class="btn sec" data-a="cerrar">Seguir buscando</button>`);},
  listo2(){hacer('emp_grupo',{p_grupo:S.g,p_accion:'listo'},()=>{ir('home');toast('Listo');});},
  // Empezar a empacar: con código solo quien saca (a César y a Leslie no se les pide). Si ya lo venía empacando la misma persona, entra directo
  empacar(v){const g=G(+v),yo=D.yo.nombre;
@@ -542,12 +578,14 @@ const A={
  accesos(){hoja(`<h3>Personas</h3>${(D.gente||[]).map(x=>`<button class="op" data-a="pers" data-v="${esc(x.n)}"><span>${esc(x.n)}</span><small>${x.clave?(x.jefa||x.codigo?'Saca y empaca':'Solo saca'):'<span class="ro">Falta contraseña</span>'}</small></button>`).join('')}<button class="masf" data-a="nueva">+ Agregar persona</button><button class="btn sec" data-a="cerrar">Cerrar</button>`);},
  pers(w){const x=(D.gente||[]).find(y=>y.n===w);if(!x)return A.accesos();N={w};hoja(`<h3>${esc(w)}</h3><p>Usuario para entrar: <b style="color:var(--ink)">${esc(x.u)}</b></p>
    <button class="op" data-a="clave"><span>Contraseña</span><small>${x.clave?'Cambiar':'<span class="ro">Poner</span>'}</small></button>${x.jefa&&D.codEmp?'':`<button class="op" data-a="cod" data-v="${esc(w)}"><span>Código para empacar</span><small>${x.codigo?'Con código':'Sin código'}</small></button>`}
-   ${x.clave?'<button class="btn" data-a="link">Mandar el link</button>':''}${x.jefa?'':'<button class="link" style="margin:0 auto" data-a="quitap">Quitar persona</button>'}<button class="btn sec" data-a="accesos">Regresar</button>`);},
+   ${D.hist?`<button class="op" data-a="jefa"><span>Encargada<small style="display:block;text-align:left">Saca, reparte y empaca sin código</small></span><small>${x.jefa?'Sí':'No'}</small></button>`:''}
+   ${x.clave?'<button class="btn" data-a="link">Mandar el link</button>':''}${x.jefa&&!D.hist?'':'<button class="btn mal2" data-a="quitap">Eliminar persona</button>'}<button class="btn sec" data-a="accesos">Regresar</button>`);},
  nueva(){N={nueva:1};hoja(`<h3>Agregar persona</h3><input class="in" id="pn" maxlength="20" placeholder="Nombre" autocomplete="off"><input class="in" id="pc" maxlength="60" placeholder="Contraseña para entrar" autocomplete="off" autocapitalize="none"><p>La contraseña lleva 6 letras o números, o más.</p><button class="btn" data-a="pok">Agregar</button><button class="btn sec" data-a="accesos">Regresar</button>`);$('pn').focus();},
  clave(){const w=N.w;N={w};hoja(`<h3>Contraseña de ${esc(w)}</h3><input class="in" id="pc" maxlength="60" placeholder="Contraseña para entrar" autocomplete="off" autocapitalize="none"><p>6 letras o números, o más. Se escribe una vez en su teléfono.</p><button class="btn" data-a="pok">Guardar</button><button class="btn sec" data-a="pers" data-v="${esc(w)}">Regresar</button>`);$('pc').focus();},
  pok(){const n=N.nueva?$('pn').value.trim().replace(/\s+/g,' ').replace(/(^|\s)\S/g,c=>c.toUpperCase()):N.w;hacer('emp_persona',{p_nombre:n,p_clave:$('pc').value.trim(),p_nueva:!!N.nueva},()=>{A.pers(n);toast(N.nueva?'Agregada':'Contraseña guardada');});},
- quitap(){hoja(`<h3>¿Quitar a ${esc(N.w)}?</h3><p>Ya no puede entrar. Lo que hizo queda en el historial.</p><button class="btn mal" data-a="quitap2">Quitar</button><button class="btn sec" data-a="pers" data-v="${esc(N.w)}">Regresar</button>`);},
- quitap2(){hacer('emp_persona_quitar',{p_nombre:N.w},()=>{A.accesos();toast('Persona quitada');});},
+ jefa(){const w=N.w,x=D.gente.find(y=>y.n===w);hacer('emp_encargada',{p_nombre:w,p_si:!x.jefa},()=>{A.pers(w);toast(x.jefa?esc(w)+' ya no es encargada':esc(w)+' es encargada');});},
+ quitap(){hoja(`<h3>¿Eliminar a ${esc(N.w)}?</h3><p>Ya no puede entrar. Lo que hizo queda en el historial.</p><button class="btn mal" data-a="quitap2">Eliminar</button><button class="btn sec" data-a="pers" data-v="${esc(N.w)}">Regresar</button>`);},
+ quitap2(){hacer('emp_persona_quitar',{p_nombre:N.w},()=>{A.accesos();toast('Persona eliminada');});},
  async link(){const x=D.gente.find(y=>y.n===N.w),t=`Empaque\n${location.origin+location.pathname}\nUsuario: ${x.u}\nGuardarlo: tocar Compartir (o los 3 puntos) y "Agregar a inicio".`;
    try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('Copiado. Pegarlo en WhatsApp');}}catch(e){if(e.name!=='AbortError')hoja(`<h3>Link para ${esc(x.n)}</h3><textarea class="in" style="height:170px;font-size:15px;padding:12px" readonly>${esc(t)}</textarea><button class="btn sec" data-a="cerrar">Cerrar</button>`);}},
  modi(n){n=+n;const g=G((D.nt[n]||{}).grupo_id),ce=cerr(n),q=ce?cierre(n).d:queda(g,n).filter(x=>x.a!==x.mon),nada=!ce&&!Pd(n).o&&queda(g,n).every(x=>!x.a),ac=D.acceso&&!nada,cod=ac&&!D.codEmp&&D.yo.rol!=='maestro';if(ce&&!q.length)return pintar();S.visto=ce?null:vio(g,n);   // se aprueba lo que se ve en este cuadro, aunque Monica cambie mientras tanto

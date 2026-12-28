@@ -74,6 +74,8 @@ insert into public.empaque_extras(nombre) values ('sal'),('papel'),('maíz'),('d
 create table if not exists public.empaque_registro (   -- quién autorizó qué
   id bigint generated always as identity primary key, en timestamptz not null default now(), quien text not null, que text not null, nro bigint, detalle jsonb
 );
+alter table public.empaque_registro add column if not exists cliente text;   -- nombre de la tienda: queda para el historial cuando la nota se borra (20 días)
+create index if not exists empaque_registro_en on public.empaque_registro(en) where que='cerró';
 create table if not exists public.empaque_catalogo (   -- productos de Monica (sin precios) para "Agregar producto"
   codigo text primary key, d text not null
 );
@@ -192,7 +194,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare yo empaque_personas := emp_quien(); d date := emp_desde();
 begin
   if yo.rol = 'pc' then raise exception 'No permitido'; end if;
-  return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'desde',d,'acceso',emp_acceso(yo),'cod_emp',true,'bus2',true,'sac2',true,'accesos',case when yo.rol='maestro' then (select coalesce(jsonb_agg(p.nombre),'[]') from empaque_codigo c join empaque_personas p using (correo)) end,
+  return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'desde',d,'acceso',emp_acceso(yo),'cod_emp',true,'bus2',true,'sac2',true,'hist',yo.rol='maestro','accesos',case when yo.rol='maestro' then (select coalesce(jsonb_agg(p.nombre),'[]') from empaque_codigo c join empaque_personas p using (correo)) end,
     'extras',case when p_desde is null or exists(select 1 from empaque_extras where upd>p_desde) then (select coalesce(jsonb_agg(nombre order by usos desc,upd desc),'[]') from (select * from empaque_extras where not oculto order by usos desc,upd desc limit 40) x) end,
     'edad',(select extract(epoch from now()-visto_en)::int from puente where id='facturacion'),'yo',jsonb_build_object('nombre',yo.nombre,'rol',yo.rol),
     'personas',(select jsonb_agg(nombre order by case rol when 'encargada' then 1 else 0 end,nombre) from empaque_personas where rol in ('empaca','encargada') and activo),
@@ -529,12 +531,22 @@ language plpgsql security definer set search_path = public as $$
 declare yo empaque_personas := emp_quien(); q empaque_personas;
 begin
   if yo.rol<>'maestro' then raise exception 'Solo César quita personas'; end if;
-  select * into q from empaque_personas where nombre=p_nombre and activo and rol='empaca';
-  if q.correo is null then raise exception 'Esa persona no se puede quitar'; end if;
-  if exists(select 1 from empaque_grupos where estado='sacar' and asignado=q.nombre and fecha>=emp_hoy()-1) then raise exception '% tiene pedidos por sacar. Primero quitarle la asignación',q.nombre; end if;
+  select * into q from empaque_personas where nombre=p_nombre and activo and rol in ('empaca','encargada');
+  if q.correo is null then raise exception 'Esa persona no se puede eliminar'; end if;
+  if exists(select 1 from empaque_grupos where estado='sacar' and asignado=q.nombre and fecha>=emp_hoy()-1) then raise exception '% tiene pedidos por sacar. Primero devolverlos o pasarlos a otra persona',q.nombre; end if;
   update empaque_personas set activo=false where correo=q.correo; delete from empaque_codigo where correo=q.correo;
   delete from auth.users where email=q.correo and email like '%@empaque.local';
   insert into empaque_registro(quien,que,detalle) values(yo.nombre,'quitó persona',to_jsonb(q.nombre));
+end $$;
+-- Encargada: ve y reparte todo, empaca y no se le pide código. La pone o la quita César
+create or replace function public.emp_encargada(p_nombre text, p_si boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien();
+begin
+  if yo.rol<>'maestro' then raise exception 'Solo César escoge a la encargada'; end if;
+  update empaque_personas set rol=case when p_si then 'encargada' else 'empaca' end where nombre=p_nombre and activo and rol in ('empaca','encargada');
+  if not found then raise exception 'Persona desconocida'; end if;
+  insert into empaque_registro(quien,que,detalle) values(yo.nombre,case when p_si then 'puso de encargada' else 'quitó de encargada' end,to_jsonb(p_nombre));
 end $$;
 
 -- 11) Para la PC (usuario facturacion)
@@ -582,6 +594,7 @@ declare n integer; t timestamptz := clock_timestamp(); begin perform emp_pc();
     and (select jsonb_object_agg(x->>'c',(x->>'q')::numeric) from jsonb_array_elements(emp_det_nota(e.nro)) x) is distinct from
         (select (select jsonb_object_agg(x->>'c',(x->>'q')::numeric) from jsonb_array_elements(r.detalle) x) from empaque_registro r where r.nro=e.nro and r.quien='Monica' and jsonb_typeof(r.detalle)='array' order by r.id desc limit 1) returning e.nro)
   insert into empaque_registro(quien,que,nro,detalle) select 'Monica','la cambiaron en Monica después de empacar',nro,emp_det_nota(nro) from c;
+  update empaque_registro r set cliente=p.cliente from empaque_pedidos p where p.fecha<emp_hoy()-20 and r.nro=p.nro and r.que='cerró' and r.cliente is null;
   delete from empaque_pedidos where fecha<emp_hoy()-20;
   return n; end $$;
 create or replace function public.emp_pc_catalogo(p_productos jsonb) returns integer language plpgsql security definer set search_path = public as $$
@@ -613,6 +626,29 @@ update public.empaque_notas n set hecho=s.h,upd=clock_timestamp() from (
   from (select distinct on (nro) * from public.empaque_registro a where que='autorizó modificar' and jsonb_typeof(detalle)='array'
       and exists(select 1 from public.empaque_registro b where b.nro=a.nro and b.que='abrió para corregir' and b.id>a.id) order by nro,id desc) r join public.empaque_pedidos p on p.nro=r.nro) s
   where s.nro=n.nro and s.h is not null and n.hecho is null and n.modif_hecha is null;
+
+-- 11) Historial (solo César): lo que empacó cada quien en un día. Sale del registro, que nadie puede cambiar ni borrar desde la app.
+-- Si una nota se cerró varias veces ese día: cómo venía la primera vez contra cómo quedó la última, y quién hizo cada cambio.
+create or replace function public.emp_historial(p_dia date default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare yo empaque_personas := emp_quien(); z constant text := 'America/Guatemala'; d date; a timestamptz; b timestamptz;
+begin
+  if yo.rol<>'maestro' then raise exception 'Solo César ve el historial'; end if;
+  d := coalesce(p_dia,(select (max(en) at time zone z)::date from empaque_registro where que='cerró'),emp_hoy());
+  a := d::timestamp at time zone z; b := (d+1)::timestamp at time zone z;
+  return jsonb_build_object('dia',d,'hoy',emp_hoy(),
+    'antes',(select (max(en) at time zone z)::date from empaque_registro where que='cerró' and en<a),
+    'despues',(select (min(en) at time zone z)::date from empaque_registro where que='cerró' and en>=b),
+    'primero',(select (min(en) at time zone z)::date from empaque_registro where que='cerró'),
+    'l',(with r as (select * from empaque_registro where que='cerró' and en>=a and en<b and nro is not null),
+      x as (select r.id,r.nro,r.quien,i->>'c' c,i->>'d' d,(i->>'de')::numeric de,(i->>'a')::numeric a from r cross join lateral jsonb_array_elements(case when jsonb_typeof(r.detalle)='array' then r.detalle else '[]' end) i),
+      k as (select nro,c,(array_agg(x.d order by id desc))[1] d,(array_agg(de order by id))[1] de,(array_agg(x.a order by id desc))[1] a,(array_agg(quien order by id desc) filter (where de<>x.a))[1] q from x group by nro,c),
+      n as (select nro,max(en) en,max(cliente) cliente,jsonb_agg(jsonb_build_array(quien,en) order by id) v from r group by nro)
+      select coalesce(jsonb_agg(jsonb_build_object('n',n.nro,'c',coalesce(p.cliente,n.cliente,'Nota '||n.nro),'r',p.vendedor,'v',n.v,'h',n.en,'sac',g.asignado,'imp',e.impresa_en,'mon',e.monica_en,'an',coalesce(p.anulada,false),
+          'i',coalesce(c.i,'[]'),'falta',coalesce(c.i is not null and e.cerrada_en is not null and e.lista_en is null and e.modif_hecha is null and not p.anulada,false)) order by n.en desc),'[]')
+      from n left join empaque_pedidos p on p.nro=n.nro left join empaque_notas e on e.nro=n.nro left join empaque_grupos g on g.id=e.grupo_id
+        left join lateral (select jsonb_agg(jsonb_build_object('d',k.d,'de',k.de,'a',k.a,'q',k.q) order by lower(k.d)) i from k where k.nro=n.nro and k.de<>k.a) c on true));
+end $$;
 
 -- 12) Permisos: solo con sesión, solo por las funciones
 do $$

@@ -74,6 +74,7 @@ insert into public.empaque_extras(nombre) values ('sal'),('papel'),('maíz'),('d
 create table if not exists public.empaque_registro (   -- quién autorizó qué
   id bigint generated always as identity primary key, en timestamptz not null default now(), quien text not null, que text not null, nro bigint, detalle jsonb
 );
+alter table public.empaque_registro add column if not exists vendedor text;
 alter table public.empaque_registro add column if not exists cliente text;   -- nombre de la tienda: queda para el historial cuando la nota se borra (20 días)
 create index if not exists empaque_registro_en on public.empaque_registro(en) where que='cerró';
 create table if not exists public.empaque_catalogo (   -- productos de Monica (sin precios) para "Agregar producto"
@@ -594,7 +595,7 @@ declare n integer; t timestamptz := clock_timestamp(); begin perform emp_pc();
     and (select jsonb_object_agg(x->>'c',(x->>'q')::numeric) from jsonb_array_elements(emp_det_nota(e.nro)) x) is distinct from
         (select (select jsonb_object_agg(x->>'c',(x->>'q')::numeric) from jsonb_array_elements(r.detalle) x) from empaque_registro r where r.nro=e.nro and r.quien='Monica' and jsonb_typeof(r.detalle)='array' order by r.id desc limit 1) returning e.nro)
   insert into empaque_registro(quien,que,nro,detalle) select 'Monica','la cambiaron en Monica después de empacar',nro,emp_det_nota(nro) from c;
-  update empaque_registro r set cliente=p.cliente from empaque_pedidos p where p.fecha<emp_hoy()-20 and r.nro=p.nro and r.que='cerró' and r.cliente is null;
+  update empaque_registro r set cliente=p.cliente,vendedor=p.vendedor from empaque_pedidos p where p.fecha<emp_hoy()-20 and r.nro=p.nro and r.que='cerró' and r.cliente is null;
   delete from empaque_pedidos where fecha<emp_hoy()-20;
   return n; end $$;
 create or replace function public.emp_pc_catalogo(p_productos jsonb) returns integer language plpgsql security definer set search_path = public as $$
@@ -643,8 +644,8 @@ begin
     'l',(with r as (select * from empaque_registro where que='cerró' and en>=a and en<b and nro is not null),
       x as (select r.id,r.nro,r.quien,i->>'c' c,i->>'d' d,(i->>'de')::numeric de,(i->>'a')::numeric a from r cross join lateral jsonb_array_elements(case when jsonb_typeof(r.detalle)='array' then r.detalle else '[]' end) i),
       k as (select nro,c,(array_agg(x.d order by id desc))[1] d,(array_agg(de order by id))[1] de,(array_agg(x.a order by id desc))[1] a,(array_agg(quien order by id desc) filter (where de<>x.a))[1] q from x group by nro,c),
-      n as (select nro,max(en) en,max(cliente) cliente,jsonb_agg(jsonb_build_array(quien,en) order by id) v from r group by nro)
-      select coalesce(jsonb_agg(jsonb_build_object('n',n.nro,'c',coalesce(p.cliente,n.cliente,'Nota '||n.nro),'r',p.vendedor,'v',n.v,'h',n.en,'sac',g.asignado,'imp',e.impresa_en,'mon',e.monica_en,'an',coalesce(p.anulada,false),
+      n as (select nro,max(en) en,max(cliente) cliente,max(vendedor) vendedor,jsonb_agg(jsonb_build_array(quien,en) order by id) v from r group by nro)
+      select coalesce(jsonb_agg(jsonb_build_object('n',n.nro,'c',coalesce(p.cliente,n.cliente,'Nota '||n.nro),'r',coalesce(p.vendedor,n.vendedor),'v',n.v,'h',n.en,'sac',g.asignado,'imp',e.impresa_en,'mon',e.monica_en,'an',coalesce(p.anulada,false),
           'i',coalesce(c.i,'[]'),'falta',coalesce(c.i is not null and e.cerrada_en is not null and e.lista_en is null and e.modif_hecha is null and not p.anulada,false)) order by n.en desc),'[]')
       from n left join empaque_pedidos p on p.nro=n.nro left join empaque_notas e on e.nro=n.nro left join empaque_grupos g on g.id=e.grupo_id
         left join lateral (select jsonb_agg(jsonb_build_object('d',k.d,'de',k.de,'a',k.a,'q',k.q) order by lower(k.d)) i from k where k.nro=n.nro and k.de<>k.a) c on true));

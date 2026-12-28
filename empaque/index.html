@@ -183,7 +183,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-27.9';
+const VERSION='2026-12-27.91';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -359,16 +359,16 @@ function home(){
   const total=hoy.length+gs.reduce((s,g)=>s+vivas(g).length,0),sac=grupos(['sacar']),mias=sac.filter(g=>g.asignado===yo),otras=sac.filter(g=>g.asignado!==yo),emp=grupos(['listo','empacar']).filter(g=>D.acceso||j||g.asignado===yo);
   let h=`<div class="avz"><b>${nf}</b><span>de ${total} empacados</span></div><div class="bar"><i style="width:${total?Math.round(nf/total*100):0}%"></i></div>`;
   if(D.acceso){const a=abiertas(),m=alarmas().length;if(a.length)h+=`<button class="ren ${m?'rj':'am'}" data-a="cor" style="margin-top:16px"><span>${m?'Revisar en Monica':'Por imprimir'}</span><em>${m||a.length} ›</em></button>`;}
-  // Quien saca: primero sus pedidos, grandes; lo de las demás abajo, discreto (César, 27/12)
-  if(!j){const O={sacar:0,listo:1,empacar:2},l=[...act].sort((a,b)=>O[a.estado]-O[b.estado]),mis=l.filter(g=>g.asignado===yo),eq=l.filter(g=>g.asignado!==yo),cu=x=>x.reduce((s,g)=>s+vivas(g).filter(n=>!cerr(n)).length,0);
+  // Quien saca: sus pedidos, luego los pendientes y abajo, discreto, lo de las demás (César, 27/12)
+  let equipo='';if(!j){const O={sacar:0,listo:1,empacar:2},l=[...act].sort((a,b)=>O[a.estado]-O[b.estado]),mis=l.filter(g=>g.asignado===yo),eq=l.filter(g=>g.asignado!==yo),cu=x=>x.reduce((s,g)=>s+vivas(g).filter(n=>!cerr(n)).length,0);
     if(mis.length)h+=`<h2>Mis pedidos <span>${cu(mis)}</span></h2><div class="mios">${mis.map(mio).join('')}</div>`;
-    if(eq.length)h+=`<h2>Equipo <span>${cu(eq)}</span></h2><div class="eq">${eq.map(delEquipo).join('')}</div>`;}
+    if(eq.length)equipo=`<h2>Equipo <span>${cu(eq)}</span></h2><div class="eq">${eq.map(delEquipo).join('')}</div>`;}
   if(j&&mias.length)h+='<h2>Por sacar</h2>'+porVend(mias,tarjeta);
   if(j&&emp.length)h+='<h2>Por empacar</h2>'+porVend(emp,tarjeta);
   if(j&&otras.length)h+='<h2>Sacando</h2>'+porVend(otras,g=>`<button class="ren" data-a="sacar" data-v="${g.id}"><span>${esc(nom(g))}</span><em>${esc(g.asignado)}</em></button>`);
   h+=hoy.length?`<h2>Pendientes <span>${hoy.length}</span></h2><div class="rts">${porRuta(hoy).map(teja).join('')}</div>`:an.length||mias.length||emp.length?'':'<div class="vacio"><b>Sin pedidos pendientes</b></div>';
   if(an.length){const f=[...new Set(an.map(p=>p.f))].sort().reverse();h+=`<button class="ren" data-a="ayer" aria-expanded="${!!S.ay}" style="margin-top:16px"><span>${f.map(x=>{const t=diaTxt(x);return t[0].toUpperCase()+t.slice(1);}).join(', ')}</span><em>${an.length} ${S.ay?'⌃':'›'}</em></button>${S.ay?`<div class="rts" style="margin-top:10px">${porRuta(an).map(teja).join('')}</div>`:''}`;}
-  const li2=listos();if(li2.length)h+=`<button class="ren" data-a="hechos"><span><i style="color:var(--gr);font-style:normal">✓</i> Empacados</span><em>${li2.length} ›</em></button>`;
+  h+=equipo;const li2=listos();if(li2.length)h+=`<button class="ren" data-a="hechos"><span><i style="color:var(--gr);font-style:normal">✓</i> Empacados</span><em>${li2.length} ›</em></button>`;
   pantalla(cima()+`<div class="body">${h}</div>`+pieSel());}
 // Una ruta: escoger clientes para sacar
 function verRuta(){const l=libres().filter(p=>p.f===S.f&&ruta(p)===S.r),j=jefa();if(!l.length){S.v='home';return home();}

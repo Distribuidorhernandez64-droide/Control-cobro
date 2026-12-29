@@ -20,7 +20,7 @@ const N={101:['CLTE GCO. juana',[L('chi','galleta chiky 12ud',1,9),L('can','gall
  102:['TIENDA DON MATEO',[L('chi','galleta chiky 12ud',2,9),L('soy','salsa soya ina 5oz ud',6,5.5),L('SALARROBA','---sal x arroba (25lb)',1,29)]],
  103:['charuc',[L('chi','galleta chiky 12ud',1,9),L('tor','tortrix surtido 12un',2,21,'1 limon 1 barbacoa')]],
  104:['PEDRO',[L('can','galleta can can extra 12ud',2,10),L('azu','---azucar caña real 500g ud',12,4.5)]],
- 105:['SOLO GASEOSA',[L('coc','----coca cola 1lt 12ud',3,72),L('hue','---huevos medianos',1,30)]],
+ 105:['SOLO GASEOSA',[L('coc','----coca cola 1lt 12ud',3,72),L('cal','---Cal horcalsa saco',1,30)]],
  106:['IRMA',[L('soy','salsa soya ina 5oz ud',3,5.5)]],107:['ANULADO',[L('soy','salsa soya ina 5oz ud',1,5.5)]],108:['MIXTO',[L('coc','----coca cola 1lt 12ud',3,72),L('soy','salsa soya ina 5oz ud',1,5.5)]]};
 const V={101:'silvia (quizache)',102:'silvia (quizache)',103:'silvia (quizache)',104:'brenda (pueblo)',105:'brenda (pueblo)',106:'evelin (pueblo)',107:'evelin (pueblo)',108:'edwin (morelia)'},ANU={};
 const HOY=new Date().toLocaleDateString('en-CA',{timeZone:'America/Guatemala'});
@@ -48,7 +48,7 @@ const monica=(n,f)=>{f(N[n][1]);return sube(n);};
   ok('Llegan las notas de las rutas que no están en Cobros',todo.pedidos.length===8&&(await pool.query('select count(*) n from pendientes_entrega')).rows[0].n==='2');
   ok('Mandar lo mismo no cuenta como cambio',(await sube(101))===0);ok('Solo la PC puede subir notas',await niega('leslie@empaque.local',"select emp_pc_pedidos('[]')"));
   const l101=todo.pedidos.find(p=>p.n===101).l.map(x=>x.c).sort();
-  ok('Laky, azúcar y sal sí van; coca y huevos no',JSON.stringify(l101)==='["azu","can","chi","lak"]'&&todo.pedidos.find(p=>p.n===102).l.some(x=>x.c==='SALARROBA')&&todo.pedidos.find(p=>p.n===105).l.length===0,l101);
+  ok('Laky, azúcar, sal y huevos sí van; coca y cal no',JSON.stringify(l101)==='["azu","can","chi","lak"]'&&todo.pedidos.find(p=>p.n===102).l.some(x=>x.c==='SALARROBA')&&todo.pedidos.find(p=>p.n===105).l.length===0&&(await pool.query("select emp_va('---carton de huevo blanco 30ud') and emp_va('---canasto de huevo') and not emp_va('---Cal horcalsa saco') r")).rows[0].r,l101);
   ok('Yesi no puede asignarle a otra persona',await (async()=>{try{await rpc('yesi@empaque.local','emp_asignar',{p_notas:[101],p_para:'Brenda'});return false;}catch(e){return /encargada/.test(e.message);}})());
   await rpc(PC,'emp_pc_catalogo',{p_productos:[['CHICH','chicharron bolsa 12ud',[12,11.5,11,0]],['ACH','achiote',[3,3,3,3]],['TR1','chicle trident menta 40ud',[36,35.5,35,34]],['TR2','chicle trident menta ud',[1,1,1,1]],['TR3','trident de yerbabuena',[36,35.5,35,34]],['01','---coca cola trident lata 24ud',[90,90,90,90]],['VIEJO','trident sin precio'],...Array.from({length:70},(_,i)=>['Z'+i,'zapato modelo '+String(i).padStart(2,'0')+' 12ud',[1,2,3,4]]),...Array.from({length:120},(_,i)=>['X'+i,'relleno '+i])]});
 

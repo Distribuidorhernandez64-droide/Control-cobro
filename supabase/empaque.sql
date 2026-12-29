@@ -140,7 +140,7 @@ create or replace function public.emp_hoy() returns date language sql stable as 
 -- consolidado de carga (CS_EXCLUIR de Cobros y CONS_EXCLUIR de Facturación rápida) aparece aquí. Al cambiar allá, cambiar aquí
 -- (pruebas/prueba-areas.js lo revisa con todo el catálogo).
 create or replace function public.emp_va(d text) returns boolean language sql immutable as $$
-  select not (ltrim(coalesce(d,'')) like '-%' and not (k ~ 'laky|azucar|acticlor|cloro|ilgua|detergente' or k ~ '^sal\y.*\yarroba\y'))
+  select not (ltrim(coalesce(d,'')) like '-%' and not (k ~ 'laky|azucar|acticlor|cloro|ilgua|detergente|huevo' or k ~ '^sal\y.*\yarroba\y'))
   from (select regexp_replace(translate(lower(coalesce(d,'')),'áéíóúüñ','aeiouun'),'^[\s\-_.*]+','') as k) x $$;
 -- ¿Puede empacar, modificar e imprimir? César y la encargada siempre; quien saca, solo si César le puso código
 create or replace function public.emp_acceso(p empaque_personas) returns boolean language sql stable security definer set search_path = public as $$

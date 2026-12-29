@@ -35,7 +35,7 @@ const D3=[L('900','---bonificacion pepsi 1/2lt',1,0),L('333','----pepsi 1/2lt 24
   await p.screenshot({path:SHOTS+'/rv1-viaje-boton.png'});
   await p.click('.vhead-open .vc-b');await p.waitForTimeout(900);
   const filas=await p.$$eval('#peVista .cs-l',a=>a.map(x=>x.querySelector('.cs-q').textContent+' '+x.querySelector('.cs-n').textContent));
-  ok('Consolidado del viaje: mismas reglas (solo guiones, sin Nachos)', JSON.stringify(filas)===JSON.stringify(['3.00 coca cola 1lt 12ud','1.00 pepsi 1/2lt 24ud','1.00 huevo 30ud','1.00 jugo de la granja 500ml 12ud']),filas);
+  ok('Consolidado del viaje: mismas reglas (solo guiones, sin Nachos ni huevos)', JSON.stringify(filas)===JSON.stringify(['3.00 coca cola 1lt 12ud','1.00 pepsi 1/2lt 24ud','1.00 jugo de la granja 500ml 12ud']),filas);
   ok('Título con el viaje y el rutero', (await p.textContent('#peVista .pv-tit b'))==='Viaje 1 · Milton');
   await p.screenshot({path:SHOTS+'/rv2-consolidado.png'});
   const rc1=await p.evaluate(()=>{const v=viajes.find(x=>x.rutero==='Milton');return (v.rcs||[]).length;});

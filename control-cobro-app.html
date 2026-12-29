@@ -3503,7 +3503,7 @@ function peAvisoPedido(v,p){
 // sabor en su renglón y Bonificaciones aparte al final. Los productos vienen de Monica (los sube Facturación rápida).
 // 24/12/2026: tampoco la arroba de sal ("---sal x arroba (25lb)", SALARROBA). Las demás sales no llevan guiones.
 const CS_SAL=/^sal\b.*\barroba\b/;
-const CS_EXCLUIR=[/laky/,/azucar/,/acticlor/,/cloro/,/ilgua/,/detergente/,CS_SAL];
+const CS_EXCLUIR=[/laky/,/azucar/,/acticlor/,/cloro/,/ilgua/,/detergente/,/huevo/,CS_SAL];   // 29/12/2026: huevos van en Empaque
 // Productos que van JUNTOS (en la parte alfabética), en este orden, donde cae el primero de la lista que venga.
 // Igual que Facturación rápida (CONS_JUNTOS): 7/11/2026 Tiky jumbo con Orange jumbo; 16/11/2026 latas, La Granja, boopi/agua bolsa/iso max.
 const CS_JUNTOS=[
@@ -7162,7 +7162,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-28.1';
+const VERSION='2026-12-29.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

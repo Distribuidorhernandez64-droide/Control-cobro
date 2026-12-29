@@ -187,7 +187,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-28.1';
+const VERSION='2026-12-28.2';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -381,7 +381,7 @@ function verRuta(){const l=libres().filter(p=>p.f===S.f&&ruta(p)===S.r),j=jefa()
   <div class="ped">${ver.map(p=>`<button data-a="sel" data-v="${p.n}" class="${S.sel.includes(p.n)?'on':''}" aria-pressed="${S.sel.includes(p.n)}"><b>${esc(corto(p.c))}</b><small>${p.n} · ${pl(p.l.length,'producto','productos')}</small></button>`).join('')}</div></div>`
   +pieSel());}
 const limpiaSel=()=>{if(S.sel.length){const o=new Set(libres().map(p=>p.n));S.sel=S.sel.filter(n=>o.has(n));}};
-function pieSel(){const j=jefa();return S.sel.length?pie(`<button class="btn" data-a="${j?'asignar':'tomar'}">${j?'Asignar':'Sacar'} ${pl(S.sel.length,'pedido','pedidos')}</button><div style="display:flex;justify-content:center;gap:26px">${j?`<button class="link" data-a="fuera">Ya ${S.sel.length===1?'se empacó':'se empacaron'}</button>`:''}<button class="link" data-a="nosel">Quitar selección</button></div>`):'';}
+function pieSel(){const j=jefa();return S.sel.length?pie(`<button class="btn" data-a="${j?'asignar':'tomar'}">${j?'Asignar':'Sacar'} ${pl(S.sel.length,'pedido','pedidos')}</button>${j?`<div style="display:flex;justify-content:center"><button class="link" data-a="fuera">Ya ${S.sel.length===1?'se empacó':'se empacaron'}</button></div>`:''}`):'';}
 // Historial (solo César): los cambios de un día, de todos o de una persona. Sin lista de pedidos completos: César la quitó (27/12 19:22)
 let H=null;const diaCorto=f=>new Date(f+'T12:00').toLocaleDateString('es-GT',{weekday:'short',day:'numeric',month:'short',...(f.slice(0,4)!==D.hoy.slice(0,4)?{year:'numeric'}:{})}).replace(/\./g,''),diaH=f=>{const t=diaTxt(f);return t==='Hoy'||t==='Ayer'?t+' · '+new Date(f+'T12:00').toLocaleDateString('es-GT',{day:'numeric',month:'short'}).replace('.',''):diaCorto(f)[0].toUpperCase()+diaCorto(f).slice(1);};
 const quienes=x=>[...new Set(x.v.map(v=>v[0]))];
@@ -527,7 +527,7 @@ const A={
  ruta(v){const [f,r]=[v.slice(0,10),v.slice(11)];if(S.r!==r||S.f!==f)S.bus='';S.r=r;S.f=f;ir('ruta');},hechos(){ir('hechos');},ayer(){S.ay=!S.ay;pintar();},cerrar(){hoja('');},
  salir(){hoja(`<h3>¿Salir de Empaque?</h3>${cola.length?`<p>Hay ${pl(cola.length,'marca','marcas')} sin enviar. Esperar a tener conexión.</p>`:`<button class="btn" data-a="salir2">Salir</button>`}<button class="btn sec" data-a="cerrar">Cancelar</button>`);},
  salir2(){salir();},
- nosel(){S.sel=[];pintar();},
+
  sel(v){v=+v;S.sel=S.sel.includes(v)?S.sel.filter(x=>x!==v):[...S.sel,v];pintar();},
  asignar(){hoja(`<h3>¿Quién saca?</h3><p>${esc(S.sel.map(n=>corto(Pd(n).c)).join(', '))}</p>${D.personas.map(w=>{const c=grupos(['sacar']).filter(g=>g.asignado===w).length;return `<button class="op" data-a="dar" data-v="${esc(w)}">${esc(w)}<small>${c?'Sacando '+pl(c,'grupo','grupos'):'Libre'}</small></button>`;}).join('')}${D.yo.rol==='maestro'?'<button class="masf" data-a="nueva">+ Agregar persona</button>':''}<button class="btn sec" data-a="cerrar">Cancelar</button>`);},
  act(){hoja('');toast('Actualizando','va');traer(true).then(()=>sinRed?toast('Sin conexión','mal'):toast('Actualizado'));},

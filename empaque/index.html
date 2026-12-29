@@ -223,7 +223,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-29.9';
+const VERSION='2026-12-29.91';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -835,12 +835,12 @@ const txB=b=>[b.bolsa&&`${esc(b.bolsa)} ${b.bolsa==1?'bolsa':'bolsas'}${b.color?
 // Cuánto pidió, cuánto se quita y cuánto va (César, 29/12)
 const camHtml=(c,ya)=>c.map(([p,s,a,v,nt])=>`<div class="ch pqv"><div>${esc(PN[p]||p)}${s?` <em>${esc(ver(s))}</em>`:''}${nt&&nt!==s?`<br><small>Nota: ${esc(nt)}</small>`:''}</div><p><span>Pidió <b>${F(a)}</b></span><span class="q">${ya?'Se quitó':'Se quita'} <b>${F(a-v)}</b></span><span class="v">Va <b>${F(v)}</b></span></p></div>`).join('');
 const deNt=e=>(e.cambios||[]).map(i=>{PN[i.c]=PN[i.c]||i.d;return[i.c,i.m,i.a,i.v,i.nt||''];});
-const estNt=e=>{const n=e.nro;if(e.impresa_error)return[`No se imprimió: ${esc(e.impresa_error)}`,'mal',1];if(!e.imprimir)return['Modificada · se imprime al empacarla','ok'];if(e.impresa_en)return['Modificada e impresa','ok'];if(e.pedida_en&&segs(e.pedida_en)<75)return['Modificada · imprimiendo…',''];return['Modificada. No se confirmó la impresión','mal',1];};
+const estNt=e=>{const n=e.nro;if(e.impresa_error)return[`No se imprimió: ${esc(e.impresa_error)}`,'mal',1];if(!e.imprimir)return['Modificada · se imprime al empacarla','ok',1];if(e.pedida_en&&segs(e.pedida_en)<75)return['Modificada · imprimiendo…',''];if(e.impresa_en&&!e.pedida_en)return[`Modificada e impresa ${hora(e.impresa_en)}`,'ok',2];return['Modificada. No se confirmó la impresión','mal',1];};
 // Sin marcar nada: no deja modificar ni terminar hasta decidirlo. Lo que va a medias ya está decidido: lo que no se marcó no va (César, 29/12)
 const decHtml=p=>{return`<div class="no2 dec"><b>${esc(PN[p])}</b><small>Sin marcar. Piden ${F(ped(p))}:</small>${pend(p).map(x=>`<div class="ch"><div>${esc(x.n.c)}${x.s?` <em>${esc(ver(x.s))}</em>`:''}</div><span>${F(x.a)}</span></div>`).join('')}<div class="db"><button class="btn" data-g="dec" data-v="${esc(p)}">Poner cuánto va a cada uno</button><button class="btn sec" data-g="aldia" data-v="${esc(p)}">Va completo</button><button class="btn sec" data-g="nova" data-v="${esc(p)}">No va</button></div></div>`;};
 const pcie=()=>{const mal=malos(),sm=prods().filter(p=>['','me'].includes(est(p))),M=modi(),va=M.filter(n=>enPC(n.n)==='va'),falta=M.filter(n=>enPC(n.n)!=='va'),fin=Object.values(R.nt).filter(e=>e.modif_hecha&&!M.some(n=>n.n===e.nro)).sort((a,b)=>a.modif_hecha<b.modif_hecha?1:-1),nD=e=>R.N.find(n=>n.n===e.nro)||{n:e.nro,c:'Nota '+e.nro,pk:[]};
   const av=[...M,...fin.map(nD)].filter(pideB);
-  const T=(n,c,x,ya)=>`<div class="no2"><b>${esc(n.c)}</b><small>Nota ${n.n}</small>${camHtml(c,ya)}${x?`<span class="est ${x[1]}">${x[0]}</span>`:n.e==='mesa'?'<span class="est">Falta empacar · se imprime al empacarla</span>':bulto(n.b)?`<small class="bb">${txB(n.b)}</small>`:''}${x&&x[2]?`<button class="rei" data-g="imp1" data-v="${n.n}">Imprimir</button>`:''}</div>`;
+  const T=(n,c,x,ya)=>`<div class="no2"><b>${esc(n.c)}</b><small>Nota ${n.n}</small>${camHtml(c,ya)}${x?`<span class="est ${x[1]}">${x[0]}</span>`:n.e==='mesa'?'<span class="est">Falta empacar · se imprime al empacarla</span>':bulto(n.b)?`<small class="bb">${txB(n.b)}</small>`:''}${x&&x[2]?`<button class="rei" data-g="imp1" data-v="${n.n}">${x[2]===2?'Imprimir otra vez':'Imprimir'}</button>`:''}</div>`;
   const xM=n=>{const s=enPC(n.n),e=R.nt[n.n];return s==='va'?['Modificando en Monica…','']:s==='err'?['No se modificó: '+esc(e.modif_error),'mal']:s==='sin'?['No se confirmó el cambio. Revisar que Facturación rápida esté abierta en la PC','mal']:null;};
   hd.innerHTML=cab('hoja','Revisar',R.info?nomR(R.info):'');
   app.innerHTML=`<div class="body">${mal.length?`<button class="avi" data-g="hoja"><span>Falta cuadrar: ${esc(mal.map(p=>PN[p]).join(', '))}</span><span>Ver</span></button>`:''}${sm.length?`<h2>Falta decidir <span>${sm.length}</span></h2>${sm.map(decHtml).join('')}`:''}

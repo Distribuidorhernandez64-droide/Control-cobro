@@ -203,3 +203,9 @@ que se quite o agregue algo en CS_EXCLUIR, CONS_EXCLUIR o emp_va.
 `prueba-dia-al-dia.js` — dos teléfonos (26/12/2026, v2026-12-26.1): el dinero recibido en uno sale solo en el otro en
 unos 10 s aunque ahí se esté armando otra ruta; sin cambios no se repinta nada ni se baja el día completo; mientras se
 desliza no se repinta ("temblor"); lo que se está escribiendo no se borra. Usa `nube-simulada.js`.
+
+## Carga (28/12/2026)
+
+`prueba-carga.js` — la pestaña Carga de Empaque: el teléfono de César y el de la encargada contra un Postgres local (correr antes `empaque.sql` y
+`carga.sql`), con una PC de mentira que guarda recuentos, modifica notas e imprime. Permisos, orden del recuento, marcar por producto y por nota de
+sabor, repartir lo que hay, corregir la nota, lupa, dos teléfonos, sin internet, agregados, errores de Monica y de la impresora, terminar e historial.

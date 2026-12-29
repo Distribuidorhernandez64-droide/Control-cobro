@@ -195,7 +195,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare yo empaque_personas := emp_quien(); d date := emp_desde();
 begin
   if yo.rol = 'pc' then raise exception 'No permitido'; end if;
-  return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'desde',d,'acceso',emp_acceso(yo),'cod_emp',true,'bus2',true,'sac2',true,'hist',yo.rol='maestro','accesos',case when yo.rol='maestro' then (select coalesce(jsonb_agg(p.nombre),'[]') from empaque_codigo c join empaque_personas p using (correo)) end,
+  return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'desde',d,'acceso',emp_acceso(yo),'cod_emp',true,'bus2',true,'sac2',true,'hist',yo.rol='maestro','carga',yo.rol in ('maestro','encargada') and to_regclass('public.empaque_cargas') is not null,'accesos',case when yo.rol='maestro' then (select coalesce(jsonb_agg(p.nombre),'[]') from empaque_codigo c join empaque_personas p using (correo)) end,
     'extras',case when p_desde is null or exists(select 1 from empaque_extras where upd>p_desde) then (select coalesce(jsonb_agg(nombre order by usos desc,upd desc),'[]') from (select * from empaque_extras where not oculto order by usos desc,upd desc limit 40) x) end,
     'edad',(select extract(epoch from now()-visto_en)::int from puente where id='facturacion'),'yo',jsonb_build_object('nombre',yo.nombre,'rol',yo.rol),
     'personas',(select jsonb_agg(nombre order by case rol when 'encargada' then 1 else 0 end,nombre) from empaque_personas where rol in ('empaca','encargada') and activo),
@@ -558,7 +558,7 @@ declare yo empaque_personas := emp_quien(); begin if yo.rol<>'pc' then raise exc
 drop function if exists public.emp_pc_cola();
 drop function if exists public.emp_pc_nota(bigint);
 create or replace function public.emp_pc_cola(p_desde timestamptz default null) returns jsonb language plpgsql security definer set search_path = public as $$
-declare c jsonb; n jsonb; m jsonb; ahora timestamptz := clock_timestamp(); begin perform emp_pc(); perform empaque_salieron();
+declare c jsonb; n jsonb; m jsonb; k jsonb; ahora timestamptz := clock_timestamp(); begin perform emp_pc(); perform empaque_salieron();
   select coalesce(jsonb_agg(jsonb_build_object('n',e.nro,'cerrada',e.final is not null,'bultos',e.bultos,'empaco',coalesce(e.cerrada_por,g.empaca),
       'reviso',g.asignado)),'[]') into n
     from empaque_notas e join empaque_grupos g on g.id=e.grupo_id where g.fecha>=emp_hoy()-5 and (p_desde is null or e.upd>p_desde) and (e.final is not null or p_desde is not null);
@@ -567,12 +567,16 @@ declare c jsonb; n jsonb; m jsonb; ahora timestamptz := clock_timestamp(); begin
   select coalesce(jsonb_agg(nro order by nro),'[]') into c from t;
   with t as (update empaque_notas set modif_tomada=ahora where modif_en is not null and modif_tomada is null and modif_en>now()-interval '2 minutes' returning nro,final,modif_por)
   select coalesce(jsonb_agg(jsonb_build_object('n',nro,'final',final,'por',modif_por) order by nro),'[]') into m from t;
-  return jsonb_build_object('ahora',ahora,'desde',ahora-interval '3 seconds','imprimir',c,'modificar',m,'notas',n); end $$;
+  if to_regprocedure('public.empaque_carga_cola()') is not null then   -- Carga (carga.sql, 28/12). Si algo falla ahí, Empaque sigue igual
+    begin k:=empaque_carga_cola(); c:=c||(k->'imprimir'); exception when others then k:=null; raise warning 'Carga: %',sqlerrm; end; end if;
+  return jsonb_build_object('ahora',ahora,'desde',ahora-interval '3 seconds','imprimir',c,'modificar',m,'notas',n,'carga',k-'imprimir'); end $$;
 create or replace function public.emp_pc_modificada(p_nro bigint, p_error text default null) returns void language plpgsql security definer set search_path = public as $$
 begin perform emp_pc();
   update empaque_notas set modif_error=left(p_error,200),modif_hecha=case when p_error is null then clock_timestamp() end,pedida_en=case when p_error is null then pedida_en end,upd=clock_timestamp() where nro=p_nro; end $$;
 create or replace function public.emp_pc_impresa(p_nro bigint, p_det jsonb, p_error text default null) returns void language plpgsql security definer set search_path = public as $$
 begin perform emp_pc();
+  if to_regprocedure('public.empaque_carga_impresa(bigint,text)') is not null then
+    begin perform empaque_carga_impresa(p_nro,p_error); exception when others then raise warning 'Carga: %',sqlerrm; end; end if;
   if p_error is not null then update empaque_notas set impresa_error=left(p_error,200),pedida_en=null,upd=clock_timestamp() where nro=p_nro; return; end if;
   update empaque_notas e set impresa_en=clock_timestamp(),impresa_ok=emp_coincide(emp_det(p_det),final)
       or (emp_lista(e) and emp_coincide(emp_det(p_det),(select jsonb_agg(jsonb_build_object('c',x->'c','a',x->'q')) from jsonb_array_elements(emp_det_nota(p_nro)) x))),pedida_en=null,impresa_error=null,upd=clock_timestamp() where nro=p_nro and final is not null; end $$;

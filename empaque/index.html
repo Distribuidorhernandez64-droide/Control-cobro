@@ -219,7 +219,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-29.1';
+const VERSION='2026-12-29.2';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -438,7 +438,7 @@ function historialNota(){const x=H&&H.l.find(y=>y.n===S.hn);if(!x){S.v='hist';re
 function hechos(){const l=listos(),E={mon:['Cambió en Monica','var(--mut)'],gua:['✓ Guardado','var(--gr)'],ok:['Impreso','var(--gr)'],sal:['En ruta','var(--gr)'],imp:['Por imprimir','var(--amb)'],pend:['Por modificar','var(--amb)'],mal:['Revisar','var(--bad)'],nada:['No va','var(--bad)'],an:['Anulado','var(--bad)']};
   pantalla(cima()+`<div class="body">${cab('Empacados','')}<div style="height:6px"></div>${l.map(x=>{const p=paso(x),mo=cambiado(x.e).length>0,im=x.s==='ok'||(x.s==='sal'&&x.e.impresa_en),[t,c]=p.error?E.mal:p.va?['Modificando…','var(--amb)']:p.imp?['Imprimiendo…','var(--amb)']:im||(x.s==='gua'&&mo)?[mo?'✓ Modificado':'✓ Impreso','var(--gr)']:E[x.s];
     return `<button class="ren" data-a="nota" data-v="${x.n}"><span>${esc(corto(Pd(x.n).c))}<small>${dg(x.g)}${gn(x.g)} · ${x.n}</small></span><em style="color:${c};text-align:right">${t}${im?`<small>${mo?'Impreso ':''}${hora(x.e.impresa_en)}</small>`:''}</em></button>`;}).join('')||'<div class="vacio"><b>Ninguno todavía</b></div>'}</div>`);}
-const fila=(c,d,q,cl,sub,ax='marca',pr='')=>`<div class="f ${cl}" data-k="${esc(c)}"><button class="q" data-a="num" data-v="${esc(c)}" aria-label="Escribir cantidad de ${esc(d)}">${q}</button><div class="t"><mark>${esc(d)}</mark>${prec(pr)}${sub?`<small>${sub.replace(/^<br>/,'')}</small>`:''}</div><button class="c" data-a="${ax}" data-v="${esc(c)}" aria-label="Marcar ${esc(d)}"><i>${/^(ok|pa)\b/.test(cl)?OK:''}</i></button></div>`;
+const fila=(c,d,q,cl,sub,ax='marca',pr='')=>`<div class="f ${cl}" data-k="${esc(c)}"><button class="q" data-a="num" data-v="${esc(c)}" aria-label="Escribir cantidad de ${esc(d)}">${q}</button><div class="t"><mark>${esc(d)}</mark>${prec(pr)}${sub?`<small>${sub.replace(/^<br>/,'')}</small>`:''}</div><button class="c" data-a="${ax}" data-v="${esc(c)}" aria-label="Quitar la marca de ${esc(d)}"><i>${/^(ok|pa)\b/.test(cl)?OK:''}</i></button></div>`;
 function sacar(){
   const g=G(S.g),mia=g&&(g.asignado===D.yo.nombre||jefa()),ya=g&&g.estado!=='sacar';if(!g||(ya&&!(D.sac2&&mia&&['listo','empacar'].includes(g.estado)))){S.v='home';return home();}
   const t=ord(Object.values(cons(g))),E=t.map(x=>est(mk(g,'sac',0,x.c),x.q)),f=E.filter(e=>!e||e==='mal').length,inc=E.filter(e=>e==='pa').length,puede=mia,emp=g.estado==='empacar',ro=ya&&(!S.ed||emp);   // ya entregado: solo se ve, hasta tocar Modificar; si ya lo están empacando, no se modifica
@@ -512,11 +512,13 @@ const ir=(v,g)=>{S.v=v;S.ed=false;if(g)S.g=g;if(v!=='home')guarda();hoja('');pin
 
 // ---- Marcar y escribir cantidades ----
 const vibra=()=>{try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}};
-function marcar(c,forzar){const g=G(S.g);if(S.v==='sacar'&&g.estado!=='sacar'&&!(S.ed&&g.estado==='listo'))return;
+// Igual que la Hoja de carga de Cobros (César, 13/12 y 29/12): se marca deslizando; un toque en el círculo solo quita la marca
+const DESL='Para marcar, deslizar a la derecha';
+function marcar(c,desl){const g=G(S.g);if(S.v==='sacar'&&g.estado!=='sacar'&&!(S.ed&&g.estado==='listo'))return;
   if(S.v==='sacar'){if(!(g.asignado===D.yo.nombre||jefa())){toast('Lo está sacando '+esc(g.asignado),'mal');return;}
-    const x=cons(g)[c],m=mk(g,'sac',0,c),e=est(m,x.q);if(e&&e!=='mal'){if(forzar)return;marca(g,'sac',0,c,null,x.q);}else marca(g,'sac',0,c,x.q||(m?null:0),x.q);}
-  else{const a=lineas(g,S.p).find(x=>x.c===c&&x.ag);if(a){const y=mk(g,'emp',S.p,c);if(y&&forzar)return;marca(g,'emp',S.p,c,y?null:a.pi,a.pi,a.d);vibra();return pintar();}
-    const pide=lin(S.p,c),m=mk(g,'emp',S.p,c),e=est(m,pide);if(e&&e!=='mal'){if(forzar)return;marca(g,'emp',S.p,c,null,pide);}
+    const x=cons(g)[c],m=mk(g,'sac',0,c),e=est(m,x.q);if(!desl){if(!e||e==='mal')return toast(DESL);marca(g,'sac',0,c,null,x.q);}else if(e&&e!=='mal')return;else marca(g,'sac',0,c,x.q||(m?null:0),x.q);}
+  else{const a=lineas(g,S.p).find(x=>x.c===c&&x.ag);if(a){const y=mk(g,'emp',S.p,c);if(!desl&&!y)return toast(DESL);if(desl&&y)return;marca(g,'emp',S.p,c,y?null:a.pi,a.pi,a.d);vibra();return pintar();}
+    const pide=lin(S.p,c),m=mk(g,'emp',S.p,c),e=est(m,pide);if(!desl){if(!e||e==='mal')return toast(DESL);marca(g,'emp',S.p,c,null,pide);}else if(e&&e!=='mal')return;
     else{if(m){previa={...m};m.q=null;}marca(g,'emp',S.p,c,pone(g,S.p,c),pide);}}
   vibra();pintar();}
 function numero(c,d){const g=G(S.g),sac=S.v==='sacar',nd=sac?(cons(g)[c]||{q:0}).q:lin(S.p,c),m=mk(g,sac?'sac':'emp',sac?0:S.p,c),ad=!sac&&!nd,ya=ad&&lineas(g,S.p).find(x=>x.c===c);
@@ -801,7 +803,7 @@ const fila=o=>{const p=o.c,e=est(p),t=ped(p),v=van(p);let q=F(t),cl=e,sub='';
   if(e==='me'){cl='';sub=v?`<small>Lleva ${F(v)} de ${F(t)}</small>`:'';}
   if(e==='cam'||e==='dec'){cl='cmb';sub=cambios(p).map(x=>`<small class="r">${x.r?`Pide ${F(Math.abs(x.d))} ${x.d>0?'más':'menos'}`:mov1(x)}${sab(x.s)}</small><small>${quienN(x)}</small>`).join('');}
   if(e==='rep'){cl='cmb';const f=r3(R.T[p]-v);sub=`<small class="r">Van ${F(R.T[p])} de ${F(t)} · ${f>0?'faltan '+F(f):'sobra '+F(-f)}</small>`;}
-  return`<div class="f ${cl}${o.gap?' gap':''}" data-k="${esc(p)}"><button class="q" data-g="num" data-v="${esc(p)}" aria-label="Cantidad de ${esc(PN[p])}">${q}</button><div class="t"><mark>${esc(PN[p])}</mark>${sub}${chips(p)}</div><button class="c" data-g="fil" data-v="${esc(p)}" aria-label="Marcar ${esc(PN[p])}"><i>${/ok|pa/.test(cl)?OK:cl==='cmb'?'!':''}</i></button></div>`;};
+  return`<div class="f ${cl}${o.gap?' gap':''}" data-k="${esc(p)}"><button class="q" data-g="num" data-v="${esc(p)}" aria-label="Cantidad de ${esc(PN[p])}">${q}</button><div class="t"><mark>${esc(PN[p])}</mark>${sub}${chips(p)}</div><button class="c" data-g="fil" data-v="${esc(p)}" aria-label="Quitar la marca de ${esc(PN[p])}"><i>${/ok|pa/.test(cl)?OK:cl==='cmb'?'!':''}</i></button></div>`;};
 let cache={},sg='';
 const phoja=()=>{const P=prods(),h=P.filter(listo).length,nv=novs(),g=R.id+JSON.stringify(PO),i=R.info||{};
   hd.innerHTML=cab('lista',i.vendedor?nomR(i):'Carga',R.ahora?`${recT(i.rec,i.pide)} · ${h} de ${P.length}`:'',`<div class="her"><button class="x" data-g="des" aria-label="Deshacer" ${R.U.length?'':'disabled'}>${DES}</button><button class="x" data-g="reh" aria-label="Rehacer" ${R.Y.length?'':'disabled'}>${REH}</button><button class="x lu" data-g="lupa" aria-label="Buscar producto">${LUPA}</button></div>`)+`<div class="bar"><i style="width:${P.length?h/P.length*100:0}%"></i></div>`;
@@ -883,7 +885,8 @@ const A={emp(){cerrar();},menu(){H={t:'menu'};},act(){H=null;L=null;leeLista();}
  hver(v){HV=null;R=nuevaR(+v);ir('hver');rpc('emp_carga_ver',{p_id:+v}).then(d=>{if(!R||R.id!==+v)return;for(const x of d.notas){const l={};for(const i of x.l){PN[i.c]=i.d;(l[i.c]??={})[i.m]=+i.q;}R.N.push({n:x.n,c:corto(x.c),l,pk:[]});}R.T={};for(const [n,p,s,v,a,nt] of d.marcas)if(v!=null)pon1(llave(n,p,s),JSON.stringify([+v,+a,nt||null]));R.ahora=d.ahora;recalcula();HV=d;pinta();}).catch(e=>toast(esc(e.msg||'Sin conexión'),'mal'));},
  lupa(){abreLupa();},lcer(){cierraLupa();},lbor(){lq.value='';filtra();app.scrollTop=0;lq.focus({preventScroll:true});},
  des(){vuelve(R.U,R.Y,true);},reh(){vuelve(R.Y,R.U,false);},
- fil(p){const e=est(p);if(['','me','cam'].includes(e))completo(p);else if(e==='ok')hace(()=>{delete R.V[p];delete R.C[p];});else abreP(p);},
+ // El círculo nunca marca: quita lo marcado. Con "!" (cambió o falta cuadrar) solo abre el producto, para no perder lo que ya va en el carro
+ fil(p){const e=est(p);if(!e)toast('Para marcar, deslizar a la derecha');else if(['cam','dec','rep'].includes(e))abreP(p);else{vibra();hace(()=>{delete R.V[p];delete R.C[p];});}},
  num(p){H=null;abreP(p);},aldia(p){completo(p);},novs(){H={t:'novs'};},
  fo(v,b){H.f={n:+b.dataset.n,s:b.dataset.s};H.x=null;H.ver=1;},ft(){H.f='tot';H.x=null;},oc(){H.f=null;H.x=null;},
  t(k){let v=H.x===null?'':H.x;if(k==='←')v=v.slice(0,-1);else if(k==='.')v=v.includes('.')?v:(v||'0')+'.';else if(!/\.\d\d$/.test(v)&&v.length<6)v=(v==='0'?'':v)+k;const p=H.p;H.x=v;

@@ -209,3 +209,6 @@ desliza no se repinta ("temblor"); lo que se está escribiendo no se borra. Usa 
 `prueba-carga.js` — la pestaña Carga de Empaque: el teléfono de César y el de la encargada contra un Postgres local (correr antes `empaque.sql` y
 `carga.sql`), con una PC de mentira que guarda recuentos, modifica notas e imprime. Permisos, orden del recuento, marcar por producto y por nota de
 sabor, repartir lo que hay, corregir la nota, lupa, dos teléfonos, sin internet, agregados, errores de Monica y de la impresora, terminar e historial.
+
+Marcar en Empaque y en Carga (César, 29/12/2026, v2026-12-29.2): igual que la Hoja de carga de Cobros, se marca **deslizando a la derecha**; un toque en el
+círculo solo quita la marca (en uno sin marcar sale "Para marcar, deslizar a la derecha"). En Carga, el círculo con "!" solo abre el producto.

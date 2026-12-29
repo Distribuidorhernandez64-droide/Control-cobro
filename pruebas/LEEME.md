@@ -212,3 +212,6 @@ sabor, repartir lo que hay, corregir la nota, lupa, dos teléfonos, sin internet
 
 Marcar en Empaque y en Carga (César, 29/12/2026, v2026-12-29.2): igual que la Hoja de carga de Cobros, se marca **deslizando a la derecha**; un toque en el
 círculo solo quita la marca (en uno sin marcar sale "Para marcar, deslizar a la derecha"). En Carga, el círculo con "!" solo abre el producto.
+
+Carga, "Hay cambios · Ver" (César, 29/12/2026, v2026-12-29.3): en la lista y dentro de la hoja; dice qué se agregó o quitó y de qué cliente, desde el último recuento
+hasta ahora y entre los recuentos anteriores. Lo contesta la PC con el pedido `rc: vista` (tabla `reportes_pedidos`); solo lee. La prueba usa una PC de mentira.

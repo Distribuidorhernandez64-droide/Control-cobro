@@ -98,7 +98,8 @@ create or replace function public.emp_carga_leer(p_id bigint, p_desde timestampt
 declare yo empaque_personas := empaque_carga_yo(); c empaque_cargas; begin
   select * into c from empaque_cargas where id=p_id; if c.id is null then raise exception 'Esa carga ya no existe'; end if;
   return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'edad',(select extract(epoch from now()-visto_en)::int from puente where id='facturacion'),
-    'carga',to_jsonb(c)-'resumen'||jsonb_build_object('rec',greatest(c.rec,coalesce((select q.n from empaque_carga_cuadros() q where q.vendedor_id=c.vendedor_id and q.desde=c.desde and c.estado='abierta'),0))),
+    'carga',to_jsonb(c)-'resumen'||jsonb_build_object('rec',greatest(c.rec,coalesce((select q.n from empaque_carga_cuadros() q where q.vendedor_id=c.vendedor_id and q.desde=c.desde and c.estado='abierta'),0)),
+      'cambio',c.estado='abierta' and exists(select 1 from empaque_carga_cuadros() q where q.vendedor_id=c.vendedor_id and q.desde=c.desde and q.cambio and (c.rec_en is null or q.at>c.rec_en))),
     'vivos',(select coalesce(jsonb_agg(nro order by nro),'[]') from empaque_pedidos where vendedor_id=c.vendedor_id and fecha>=c.desde and not anulada),
     'notas',empaque_carga_notas_de(c,p_desde),
     -- cómo va cada una en Empaque: mesa = la están sacando o empacando · ok = ya se empacó (con sus bolsas y cajas)
@@ -206,7 +207,29 @@ declare r record; begin
   for r in update empaque_carga_notas set impresa_en=case when p_error is null then clock_timestamp() else impresa_en end,impresa_error=left(p_error,200),pedida_en=null,upd=clock_timestamp() where nro=p_nro and pedida_en is not null returning carga_id loop
     perform empaque_carga_anota(r.carga_id,'Impresora',case when p_error is null then 'impresa' else 'no se imprimió' end,jsonb_build_object('n',p_nro,'error',p_error)); end loop; end $$;
 
--- 10) Permisos: solo con sesión y solo por las funciones emp_*
+-- 10) Ver cambios (César, 29/12): qué se agregó o quitó contra el último recuento y entre los anteriores. No guarda nada.
+-- Usa el pedido "vista" que la PC ya atiende para Cobros (tabla reportes_pedidos, monica_recuentos_cobros.py). Contesta en 1 a 5 segundos
+create or replace function public.emp_carga_cambios(p_vendedor int, p_desde date) returns bigint language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := empaque_carga_yo(); v_id bigint; d jsonb := jsonb_build_object('rc','vista','vendedor',p_vendedor,'desde',p_desde,'hasta',emp_hoy(),'carga',true); begin
+  if not exists(select 1 from empaque_carga_cuadros() q where q.vendedor_id=p_vendedor and q.desde=p_desde and empaque_carga_ruta(q.vendedor)) then raise exception 'Todavía no hay un recuento guardado'; end if;
+  select id into v_id from reportes_pedidos where tipo='mg_ficha' and datos=d and estado in ('pedido','tomado') and creado_en>now()-interval '10 seconds' order by id desc limit 1;
+  if v_id is null then insert into reportes_pedidos(tipo,datos,pedido_por) values('mg_ficha',d,yo.nombre) returning id into v_id; end if;
+  return v_id; end $$;
+-- r = recuentos [n, fecha] del primero al último · f = [paso, nota, cliente, código, producto, comentario, antes, ahora, 'nueva' | 'fuera' | '']. Paso i = del recuento i al siguiente; el último paso llega a lo que hay ahora en Monica
+create or replace function public.emp_carga_cambios_lee(p_id bigint) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare yo empaque_personas := empaque_carga_yo(); r reportes_pedidos; begin
+  select * into r from reportes_pedidos where id=p_id and tipo='mg_ficha' and datos->>'carga'='true'; if r.id is null then raise exception 'Ese pedido ya no existe'; end if;
+  if r.estado<>'listo' or r.resultado is null then return jsonb_build_object('estado',case when r.estado='listo' then 'error' else r.estado end,'error',r.error); end if;
+  return (with f as (select o::int i,x->'n' n,x->>'fecha' fe,x->'docs' docs from jsonb_array_elements(r.resultado->'registros') with ordinality t(x,o)
+      union all select jsonb_array_length(r.resultado->'registros')+1,null,null,r.resultado->'docs' where jsonb_typeof(r.resultado->'docs')='array'),
+    nt as (select i,d->>'nro' nro,d->>'cliente' c,(select jsonb_agg(jsonb_build_object('c',l->>'codigo','d',l->>'descripcion','q',l->'cantidad','m',l->>'comentario') order by o) from jsonb_array_elements(d->'lineas') with ordinality y(l,o)) l from f,jsonb_array_elements(f.docs) d),
+    re as (select i,nro,nt.c cl,z->>'c' c,z->>'d' d,z->>'m' m,(z->>'q')::numeric q from nt,jsonb_array_elements(empaque_carga_det(nt.l)) z),
+    df as (select s.i,re.nro,max(re.cl) cl,re.c,max(re.d) d,re.m,coalesce(sum(re.q) filter (where re.i=s.i),0) qa,coalesce(sum(re.q) filter (where re.i=s.i+1),0) qb
+      from f s join re on re.i in (s.i,s.i+1) where s.i<(select max(i) from f) group by s.i,re.nro,re.c,re.m)
+    select jsonb_build_object('estado','listo','ahora',jsonb_typeof(r.resultado->'docs')='array','r',(select coalesce(jsonb_agg(jsonb_build_array(n,fe) order by i) filter (where fe is not null),'[]') from f),
+      'f',(select coalesce(jsonb_agg(jsonb_build_array(i,nro,cl,c,d,m,qa,qb,case when not exists(select 1 from nt where nt.i=df.i and nt.nro=df.nro) then 'nueva' when not exists(select 1 from nt where nt.i=df.i+1 and nt.nro=df.nro) then 'fuera' else '' end) order by i,cl,nro),'[]') from df where qa<>qb))); end $$;
+
+-- 11) Permisos: solo con sesión y solo por las funciones emp_*
 do $$ declare f record; begin
   for f in select p.oid::regprocedure sig,p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like 'emp\_carga%' or p.proname like 'emp\_pc\_carga%' or p.proname like 'empaque\_carga%') loop
     execute format('revoke execute on function %s from public, anon, authenticated',f.sig);

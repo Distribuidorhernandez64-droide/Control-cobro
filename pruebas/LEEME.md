@@ -218,3 +218,6 @@ hasta ahora y entre los recuentos anteriores. Lo contesta la PC con el pedido `r
 
 Carga, descuentos y totales (César, 29/12/2026, v2026-12-29.4): debajo del producto "−Q2 por caja" o "4 con −Q2 por caja", y "4 a Q100 · 1 a Q102" si va a dos precios;
 al final "Estos productos" (neto) y "Toda la ruta · N notas", solo para el maestro y solo cuando ya están los totales de todas las notas (los manda la PC: `total` y `x` en `emp_pc_pedidos`).
+
+Carga (César, 29/12/2026, v2026-12-29.9): "Terminar carga" solo lo anota (`fin_en`, `emp_carga_terminar`) y el cuadro se queda en la lista con "Terminada 9:50"; se quita con × o al cerrarlo
+en Facturación rápida (la PC manda `cerrados` en `puente`; disparador `empaque_carga_puente`), y ahí pasa al Historial. En Revisar: "Pidió · Se quita · Va" y "Poner bolsa y caja" con nota y código.

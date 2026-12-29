@@ -13,6 +13,7 @@ create table if not exists public.empaque_cargas (
   resumen jsonb,                                                                   -- las notas como estaban al cerrar (para el historial)
   upd timestamptz not null default now()
 );
+alter table public.empaque_cargas add column if not exists fin_en timestamptz;   -- terminó de cargar (César, 29/12): el cuadro se queda en la lista hasta que lo quiten aquí o en la PC
 create unique index if not exists empaque_cargas_abierta on public.empaque_cargas(vendedor_id,desde) where estado='abierta';
 create table if not exists public.empaque_carga_marcas (
   carga_id bigint not null references public.empaque_cargas(id) on delete cascade,
@@ -72,7 +73,8 @@ create or replace function public.emp_carga_lista() returns jsonb language plpgs
 declare yo empaque_personas := empaque_carga_yo(); begin
   return jsonb_build_object('ahora',now(),'hoy',emp_hoy(),'edad',(select extract(epoch from now()-visto_en)::int from puente where id='facturacion'),
     'l',(select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'vid',coalesce(c.vendedor_id,t.vendedor_id),'v',coalesce(c.vendedor,t.vendedor),'desde',coalesce(c.desde,t.desde),
-          'rec',greatest(coalesce(c.rec,0),coalesce(t.n,0)),'pide',c.pide,'error',c.pide_error,'por',c.creada_por,'cambio',coalesce(t.cambio and (c.rec_en is null or t.at>c.rec_en),false),
+          'rec',greatest(coalesce(c.rec,0),coalesce(t.n,0)),'pide',c.pide,'error',c.pide_error,'por',c.creada_por,
+          'fin',case when not exists(select 1 from empaque_carga_marcas m where m.carga_id=c.id and m.upd>c.fin_en+interval '2 seconds') then c.fin_en end,'cambio',coalesce(t.cambio and (c.rec_en is null or t.at>c.rec_en),false),
           'notas',(select count(*) from empaque_pedidos p where p.vendedor_id=coalesce(c.vendedor_id,t.vendedor_id) and p.fecha>=coalesce(c.desde,t.desde) and not p.anulada),
           'hechos',(select count(*) from empaque_carga_marcas m where m.carga_id=c.id and m.nro=0 and m.v is not null)) order by coalesce(c.desde,t.desde),coalesce(c.vendedor,t.vendedor)),'[]')
       from (select * from empaque_cargas where estado='abierta') c full join (select q.* from empaque_carga_cuadros() q where empaque_carga_ruta(q.vendedor) and q.desde>=emp_hoy()-15
@@ -153,12 +155,18 @@ declare yo empaque_personas := empaque_carga_yo(); begin
   update empaque_carga_notas set imprimir=true,pedida_en=clock_timestamp(),tomada_en=null,impresa_error=null,upd=clock_timestamp() where carga_id=p_id and nro=p_nro and modif_hecha is not null;
   if not found then raise exception 'Esa nota todavía no se modificó'; end if; end $$;
 -- 7) Terminar (o quitar de la lista): queda en el historial 60 días y se cierra también en Facturación rápida
+-- Terminar: solo queda anotado. El cuadro sigue abierto, aquí y en Facturación rápida, hasta quitarlo (emp_carga_cerrar, o cerrarlo en la PC)
+create or replace function public.emp_carga_terminar(p_id bigint) returns void language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := empaque_carga_yo(); begin
+  if exists(select 1 from empaque_carga_notas where carga_id=p_id and modif_en>now()-interval '60 seconds' and modif_hecha is null and modif_error is null) then raise exception 'Todavía se está modificando en Monica. Esperar unos segundos'; end if;
+  update empaque_cargas set fin_en=clock_timestamp(),upd=clock_timestamp() where id=p_id and estado='abierta'; if not found then raise exception 'Esta carga ya se cerró'; end if;
+  perform empaque_carga_anota(p_id,yo.nombre,'terminó'); end $$;
 create or replace function public.emp_carga_cerrar(p_id bigint, p_borrar boolean default false) returns void language plpgsql security definer set search_path = public as $$
 declare yo empaque_personas := empaque_carga_yo(); c empaque_cargas; begin
   select * into c from empaque_cargas where id=p_id for update; if c.id is null or c.estado='cerrada' then return; end if;
   if exists(select 1 from empaque_carga_notas where carga_id=p_id and modif_en>now()-interval '60 seconds' and modif_hecha is null and modif_error is null) then raise exception 'Todavía se está modificando en Monica. Esperar unos segundos'; end if;
-  update empaque_cargas set estado='cerrada',cerrada_por=yo.nombre,cerrada_en=clock_timestamp(),borrada=p_borrar,resumen=empaque_carga_notas_de(c),pide='cerrar',pide_en=now(),pide_tomada=null,pide_error=null,upd=clock_timestamp() where id=p_id;
-  perform empaque_carga_anota(p_id,yo.nombre,case when p_borrar then 'quitó de la lista' else 'terminó' end);
+  update empaque_cargas set estado='cerrada',cerrada_por=yo.nombre,cerrada_en=clock_timestamp(),borrada=p_borrar and fin_en is null,resumen=empaque_carga_notas_de(c),pide='cerrar',pide_en=now(),pide_tomada=null,pide_error=null,upd=clock_timestamp() where id=p_id;
+  perform empaque_carga_anota(p_id,yo.nombre,case when p_borrar and c.fin_en is null then 'quitó de la lista sin terminar' else 'cerró el recuento' end);
   delete from empaque_cargas where estado='cerrada' and cerrada_en<now()-interval '60 days'; end $$;
 -- 7b) Volver a abrir una ya terminada (César, 29/12): sigue con todo lo marcado y la PC abre otra vez el cuadro del recuento
 create or replace function public.emp_carga_reabrir(p_id bigint) returns bigint language plpgsql security definer set search_path = public as $$
@@ -168,7 +176,7 @@ declare yo empaque_personas := empaque_carga_yo(); c empaque_cargas; begin
   if c.estado='abierta' then return c.id; end if;
   if c.desde<emp_hoy()-4 then raise exception 'Solo se pueden abrir las de los últimos 4 días'; end if;
   if exists(select 1 from empaque_cargas z where z.vendedor_id=c.vendedor_id and z.estado='abierta') then raise exception 'Esa ruta ya tiene una carga abierta'; end if;
-  update empaque_cargas set estado='abierta',cerrada_por=null,cerrada_en=null,borrada=false,resumen=null,pide='guardar',pide_en=now(),pide_tomada=null,pide_error=null,upd=clock_timestamp() where id=p_id;
+  update empaque_cargas set estado='abierta',cerrada_por=null,cerrada_en=null,fin_en=null,borrada=false,resumen=null,pide='guardar',pide_en=now(),pide_tomada=null,pide_error=null,upd=clock_timestamp() where id=p_id;
   perform empaque_carga_anota(p_id,yo.nombre,'volvió a abrir la carga'); return c.id; end $$;
 -- 8) Historial
 create or replace function public.emp_carga_historial() returns jsonb language plpgsql stable security definer set search_path = public as $$
@@ -244,6 +252,25 @@ declare yo empaque_personas := empaque_carga_yo(); r reportes_pedidos; begin
       from f s join re on re.i in (s.i,s.i+1) where s.i<(select max(i) from f) group by s.i,re.nro,re.c,re.m)
     select jsonb_build_object('estado','listo','ahora',jsonb_typeof(r.resultado->'docs')='array','r',(select coalesce(jsonb_agg(jsonb_build_array(n,fe) order by i) filter (where fe is not null),'[]') from f),
       'f',(select coalesce(jsonb_agg(jsonb_build_array(i,nro,cl,c,d,m,qa,qb,case when not exists(select 1 from nt where nt.i=df.i and nt.nro=df.nro) then 'nueva' when not exists(select 1 from nt where nt.i=df.i+1 and nt.nro=df.nro) then 'fuera' else '' end) order by i,cl,nro),'[]') from df where qa<>qb))); end $$;
+
+-- 10b) Si cierran el recuento en Facturación rápida, la carga se cierra aquí y queda en el Historial (César, 29/12).
+-- Solo con lo que la PC dice que cerró (info.cerrados); que falte en la lista no basta. Nunca estorba a la PC: si algo falla, solo avisa
+create or replace function public.empaque_carga_puente() returns trigger language plpgsql security definer set search_path = public as $$
+declare c empaque_cargas; v_at timestamptz; begin
+  if jsonb_typeof(new.info->'cerrados') is distinct from 'array' then return null; end if;
+  begin
+    v_at:=(new.info->>'at')::timestamp at time zone 'America/Guatemala';
+    for c in select * from empaque_cargas z where z.estado='abierta' and z.pide is null and z.pide_error is null and z.rec_en is not null and v_at>z.rec_en+interval '20 seconds'
+        and exists(select 1 from jsonb_array_elements(new.info->'cerrados') x where (x->>'v')::int=z.vendedor_id and (x->>'desde')::date=z.desde)
+        and not exists(select 1 from jsonb_array_elements(coalesce(new.info->'tableros','[]')) x where (x->>'vendedor_id')::int=z.vendedor_id and (x->>'desde')::date=z.desde)
+        and not exists(select 1 from empaque_carga_notas n where n.carga_id=z.id and n.modif_en>now()-interval '2 minutes' and n.modif_hecha is null and n.modif_error is null) for update loop
+      update empaque_cargas set estado='cerrada',cerrada_por='Facturación rápida',cerrada_en=clock_timestamp(),borrada=c.fin_en is null,resumen=empaque_carga_notas_de(c),upd=clock_timestamp() where id=c.id;
+      perform empaque_carga_anota(c.id,'Facturación rápida','cerró el recuento');
+    end loop;
+  exception when others then raise warning 'Carga: %',sqlerrm; end;
+  return null; end $$;
+drop trigger if exists empaque_carga_puente on public.puente;
+create trigger empaque_carga_puente after insert or update on public.puente for each row when (new.id='recuentos') execute function public.empaque_carga_puente();
 
 -- 11) Permisos: solo con sesión y solo por las funciones emp_*
 do $$ declare f record; begin

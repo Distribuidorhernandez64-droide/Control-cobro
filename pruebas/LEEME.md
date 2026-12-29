@@ -221,3 +221,5 @@ al final "Estos productos" (neto) y "Toda la ruta · N notas", solo para el maes
 
 Carga (César, 29/12/2026, v2026-12-29.9): "Terminar carga" solo lo anota (`fin_en`, `emp_carga_terminar`) y el cuadro se queda en la lista con "Terminada 9:50"; se quita con × o al cerrarlo
 en Facturación rápida (la PC manda `cerrados` en `puente`; disparador `empaque_carga_puente`), y ahí pasa al Historial. En Revisar: "Pidió · Se quita · Va" y "Poner bolsa y caja" con nota y código.
+
+Barra de Carga (César, 29/12/2026, v2026-12-29.92): verde = completo, naranja = va menos de lo que piden, rojo = falta; "44 de 45" cuenta solo los completos.

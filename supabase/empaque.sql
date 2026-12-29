@@ -659,10 +659,10 @@ begin
 end $$;
 
 -- 11b) Cómo va el empaque de una nota, para la tarjeta de "Por entregar" en Cobros (César, 28/12): va pegado a la misma lista que Cobros ya pide (select=*,emp:emp_paso),
---      no es otra consulta. 1 = sin sacar · 2 = sacado, falta empacar (o falta modificar/imprimir) · 3 = listo · null = no lleva nada de empaque o es de antes de Empaque. SOLO LEE.
+--      no es otra consulta. 1 = sin sacar · 2 = sacado, falta empacar (o falta modificar/imprimir) · 3 = listo, o no lleva nada de empaque: solo cajas (César, 29/12) · null = anulada o de antes de Empaque. SOLO LEE.
 create or replace function public.emp_paso(p public.pendientes_entrega) returns smallint
 language sql stable security definer set search_path = public as $$
-  select (case when d.anulada or coalesce(jsonb_array_length(emp_det(d.detalle)),0)=0 and n.final is null then null
+  select (case when d.anulada then null when coalesce(jsonb_array_length(emp_det(d.detalle)),0)=0 and n.final is null then 3
       when d.fuera or (n.cerrada_en is not null and (n.impresa_ok or n.sin_imp)) then 3
       when n.cerrada_en is not null or g.estado in ('listo','empacar') then 2 else 1 end)::smallint
   from empaque_pedidos d left join empaque_notas n on n.nro=d.nro left join empaque_grupos g on g.id=n.grupo_id where d.nro=p.nro $$;

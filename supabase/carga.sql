@@ -160,6 +160,16 @@ declare yo empaque_personas := empaque_carga_yo(); c empaque_cargas; begin
   update empaque_cargas set estado='cerrada',cerrada_por=yo.nombre,cerrada_en=clock_timestamp(),borrada=p_borrar,resumen=empaque_carga_notas_de(c),pide='cerrar',pide_en=now(),pide_tomada=null,pide_error=null,upd=clock_timestamp() where id=p_id;
   perform empaque_carga_anota(p_id,yo.nombre,case when p_borrar then 'quitó de la lista' else 'terminó' end);
   delete from empaque_cargas where estado='cerrada' and cerrada_en<now()-interval '60 days'; end $$;
+-- 7b) Volver a abrir una ya terminada (César, 29/12): sigue con todo lo marcado y la PC abre otra vez el cuadro del recuento
+create or replace function public.emp_carga_reabrir(p_id bigint) returns bigint language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := empaque_carga_yo(); c empaque_cargas; begin
+  perform pg_advisory_xact_lock(20261228);
+  select * into c from empaque_cargas where id=p_id for update; if c.id is null then raise exception 'Esa carga ya no existe'; end if;
+  if c.estado='abierta' then return c.id; end if;
+  if c.desde<emp_hoy()-4 then raise exception 'Solo se pueden abrir las de los últimos 4 días'; end if;
+  if exists(select 1 from empaque_cargas z where z.vendedor_id=c.vendedor_id and z.estado='abierta') then raise exception 'Esa ruta ya tiene una carga abierta'; end if;
+  update empaque_cargas set estado='abierta',cerrada_por=null,cerrada_en=null,borrada=false,resumen=null,pide='guardar',pide_en=now(),pide_tomada=null,pide_error=null,upd=clock_timestamp() where id=p_id;
+  perform empaque_carga_anota(p_id,yo.nombre,'volvió a abrir la carga'); return c.id; end $$;
 -- 8) Historial
 create or replace function public.emp_carga_historial() returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare yo empaque_personas := empaque_carga_yo(); begin

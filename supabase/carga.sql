@@ -154,6 +154,12 @@ create or replace function public.emp_carga_imprimir(p_id bigint, p_nro bigint) 
 declare yo empaque_personas := empaque_carga_yo(); begin
   update empaque_carga_notas set imprimir=true,pedida_en=clock_timestamp(),tomada_en=null,impresa_error=null,upd=clock_timestamp() where carga_id=p_id and nro=p_nro and modif_hecha is not null;
   if not found then raise exception 'Esa nota todavía no se modificó'; end if; end $$;
+-- Imprimir todas las que ve por imprimir. La que ya se está imprimiendo no se repite
+create or replace function public.emp_carga_imprimir_todas(p_id bigint, p_nros jsonb) returns void language plpgsql security definer set search_path = public as $$
+declare yo empaque_personas := empaque_carga_yo(); t timestamptz := clock_timestamp(); begin
+  update empaque_carga_notas set pedida_en=t,tomada_en=null,impresa_error=null,upd=t where carga_id=p_id and nro in (select v::bigint from jsonb_array_elements_text(p_nros) v)
+    and imprimir and modif_hecha is not null and impresa_en is null and (pedida_en is null or pedida_en<now()-interval '75 seconds');
+  if not found then raise exception 'Ya no hay notas por imprimir'; end if; end $$;
 -- 7) Terminar (o quitar de la lista): queda en el historial 60 días y se cierra también en Facturación rápida
 -- Terminar: solo queda anotado. El cuadro sigue abierto, aquí y en Facturación rápida, hasta quitarlo (emp_carga_cerrar, o cerrarlo en la PC)
 create or replace function public.emp_carga_terminar(p_id bigint) returns void language plpgsql security definer set search_path = public as $$
@@ -220,7 +226,8 @@ declare n empaque_carga_notas; i jsonb; q numeric; k text; t timestamptz := cloc
   end loop;
   -- El recuento siguiente se guarda solo: así Facturación rápida no da alarma por lo que él mismo quitó
   update empaque_cargas set pide='guardar',pide_en=t,pide_tomada=null,upd=t where id=p_id and estado='abierta' and pide is null;
-  update empaque_carga_notas set modif_hecha=t,modif_error=null,pedida_en=case when imprimir then t end,upd=t where carga_id=p_id and nro=p_nro;
+  -- Modificar NO imprime: él decide después si imprime todas o una por una (César, 29/12)
+  update empaque_carga_notas set modif_hecha=t,modif_error=null,pedida_en=null,upd=t where carga_id=p_id and nro=p_nro;
   perform empaque_carga_anota(p_id,'Monica','modificada',jsonb_build_object('n',p_nro)); end $$;
 create or replace function public.emp_pc_carga_recuento(p_id bigint, p_que text, p_n int, p_error text default null) returns void language plpgsql security definer set search_path = public as $$
 declare c empaque_cargas; begin perform emp_pc(); select * into c from empaque_cargas where id=p_id for update; if c.id is null then return; end if;

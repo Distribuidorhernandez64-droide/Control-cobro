@@ -86,6 +86,7 @@ create table if not exists public.empaque_pedidos (    -- notas de entrega de TO
 );
 alter table public.empaque_pedidos add column if not exists codigo text;   -- código del cliente en Monica: se escribe en la bolsa
 alter table public.empaque_pedidos add column if not exists nivel int;    -- con qué precio (1-4) se le factura
+alter table public.empaque_pedidos add column if not exists total numeric;   -- total de la nota en Monica: solo lo suma Carga para el maestro
 alter table public.empaque_pedidos add column if not exists esp jsonb;    -- sus precios especiales {código: precio}
 alter table public.empaque_catalogo add column if not exists p numeric[]; -- precios 1 a 4; solo los lee emp_precio
 alter table public.empaque_pedidos add column if not exists fuera boolean not null default false;   -- se empacó a mano o ya salió (lo marca Leslie o César)
@@ -585,11 +586,13 @@ create or replace function public.emp_pc_pedidos(p_notas jsonb) returns integer 
 declare n integer; t timestamptz := clock_timestamp(); begin perform emp_pc();
   insert into empaque_pedidos(nro,fecha,hora,cliente,codigo,vendedor_id,vendedor,detalle,anulada,nivel,esp,cambiado_en)
     select (x->>'nro')::bigint,(x->>'fecha')::date,x->>'hora',x->>'cliente',nullif(btrim(x->>'codigo'),''),(x->>'vendedor_id')::int,x->>'vendedor',
-      (select coalesce(jsonb_agg(jsonb_build_object('c',l->>'c','d',l->>'d','q',(l->>'q')::numeric,'m',coalesce(l->>'m',''))||case when l->>'p' is null then '{}'::jsonb else jsonb_build_object('p',(l->>'p')::numeric) end order by k),'[]') from jsonb_array_elements(x->'detalle') with ordinality t(l,k)),
+      (select coalesce(jsonb_agg(jsonb_build_object('c',l->>'c','d',l->>'d','q',(l->>'q')::numeric,'m',coalesce(l->>'m',''))||case when l->>'p' is null then '{}'::jsonb else jsonb_build_object('p',(l->>'p')::numeric) end||case when (l->>'x')::numeric>0 then jsonb_build_object('x',(l->>'x')::numeric) else '{}'::jsonb end order by k),'[]') from jsonb_array_elements(x->'detalle') with ordinality t(l,k)),
       coalesce((x->>'anulada')::boolean,false),(x->>'nivel')::int,case when jsonb_typeof(x->'esp')='object' then x->'esp' end,clock_timestamp() from jsonb_array_elements(p_notas) x
   on conflict (nro) do update set fecha=excluded.fecha,hora=excluded.hora,cliente=excluded.cliente,codigo=coalesce(excluded.codigo,empaque_pedidos.codigo),vendedor_id=excluded.vendedor_id,vendedor=excluded.vendedor,detalle=excluded.detalle,anulada=excluded.anulada,nivel=coalesce(excluded.nivel,empaque_pedidos.nivel),esp=coalesce(excluded.esp,empaque_pedidos.esp),cambiado_en=excluded.cambiado_en
     where (empaque_pedidos.codigo is distinct from excluded.codigo and excluded.codigo is not null) or (excluded.nivel is not null and (empaque_pedidos.nivel,empaque_pedidos.esp) is distinct from (excluded.nivel,coalesce(excluded.esp,empaque_pedidos.esp))) or (empaque_pedidos.fecha,empaque_pedidos.cliente,empaque_pedidos.vendedor,empaque_pedidos.detalle,empaque_pedidos.anulada) is distinct from (excluded.fecha,excluded.cliente,excluded.vendedor,excluded.detalle,excluded.anulada);
   get diagnostics n = row_count;
+  -- El total va aparte: si solo cambia el total no se vuelve a mandar la nota a los teléfonos (x = descuento del renglón, en detalle)
+  update empaque_pedidos p set total=(x->>'total')::numeric from jsonb_array_elements(p_notas) x where p.nro=(x->>'nro')::bigint and x ? 'total' and p.total is distinct from (x->>'total')::numeric;
   -- Ya empacadas: si Monica quedó igual a lo empacado, lista; si después la cambian, se anota y no es error
   update empaque_notas e set lista_en=t,monica_en=null,upd=t from empaque_pedidos p where p.nro=e.nro and p.cambiado_en>=t and e.final is not null
     and emp_coincide(emp_det_nota(e.nro),e.final) and (e.lista_en is null or e.monica_en is not null);

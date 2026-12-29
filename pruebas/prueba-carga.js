@@ -19,7 +19,10 @@ nota(502,'ABARROTERIA LUZ',[L('ph',PH,2,'grape'),L('ap',AP,3),L('ad',AD,1,'-uva'
 nota(503,'TIENDA LOS PINOS',[L('ph',PH,2),L('ap',AP,2),L('cc',CC,2),L('bon','---bonificacion pepsi',1)]);
 nota(504,'MISCELANEA VISTA',[L('ap',AP,1),L('cc',CC,.5),L('ad',AD,2,'limon'),L('pap','papel higienico',4)]);
 nota(505,'TIENDA AYER',[L('cc',CC,1)],ED,39,AYER);nota(520,'OTRA RUTA',[L('cc',CC,9)],'brenda (pueblo)',42);nota(521,'QUIZACHE',[L('cc',CC,3)],'silvia (quizache)',41);
-const ANU={},sube=n=>rpc(PC,'emp_pc_pedidos',{p_notas:[{nro:n,fecha:N[n].f,hora:'08:00',cliente:N[n].c,codigo:'C'+n,vendedor_id:N[n].vid,vendedor:N[n].v,anulada:!!ANU[n],nivel:3,esp:{},detalle:N[n].l}]});
+// Descuento (x) y precio distinto (César, 29/12). El total lleva también lo que no es de carga
+Object.assign(N[502].l[1],{x:6});Object.assign(N[501].l[2],{x:8});N[504].l[0].x=2;N[504].l[1].p=48;N[501].l[0].x=4.5;
+let sinTotal=true;const tot=n=>+n.l.reduce((a,l)=>a+l.q*l.p-(l.x||0),0).toFixed(2);
+const ANU={},sube=n=>rpc(PC,'emp_pc_pedidos',{p_notas:[{nro:n,fecha:N[n].f,hora:'08:00',cliente:N[n].c,codigo:'C'+n,vendedor_id:N[n].vid,vendedor:N[n].v,anulada:!!ANU[n],nivel:3,esp:{},...(sinTotal?{}:{total:tot(N[n])}),detalle:N[n].l}]});
 const w=t=>new Promise(r=>setTimeout(r,t)),q=async(s,v)=>(await pool.query(s,v)).rows;
 // ---- PC de mentira: recuentos.json y Monica ----
 let cuadros=[],pc={mal:null,imp:null,vio:[],desde:null};
@@ -65,6 +68,12 @@ async function turnoPC(){const r=await rpc(PC,'emp_pc_cola',{p_desde:pc.desde});
   ok('Solo lo de hoy (el recuento empieza hoy)',(await ce.evaluate(()=>CG.prueba.R.N.length))===4);await foto(ce,'02-hoja');
   ok('Cada nota de sabor en su renglón',(await fi(ce,'ph').locator('.cg-sab i').allInnerTexts()).map(x=>x.replace(/\n+/g,' ')).join('|')==='2 mirinda 1 uva 3|grape 2|sin sabor 2',await fi(ce,'ph').locator('.cg-sab i').allInnerTexts());
   await desl(ce,fi(ce,'pl').locator('mark'));ok('Deslizar marca',/ ok/.test(await cl(ce,'pl')));await desl(ce,fi(ce,'ph').locator('.cg-sab i').nth(1));ok('Deslizar una nota marca solo esa',(await tx(ce,'ph')).includes('Lleva 2 de 7')&&(await ce.evaluate(()=>CG.prueba.est('ph')))==='me');
+  { const tx=async(p,c)=>(await fi(p,c).innerText()).replace(/\s*\n\s*/g,'|'),pie=p=>p.evaluate(()=>{const e=document.querySelector('#cg .cgto');return e&&e.innerText.replace(/\s*\n\s*/g,'|');});
+    ok('Descuento en unas cajas: cuántas y de cuánto',/agua pura bolsa\|.*7 con −Q2/.test(await tx(ce,'ap'))||/con −Q2/.test(await tx(ce,'ap')),await tx(ce,'ap'));ok('Dos precios en la ruta',/0\.5 a Q48 · 2 a Q50/.test(await tx(ce,'cc')),await tx(ce,'cc'));ok('Descuento distinto en una sola nota',/3 con −Q1\.50 por caja/.test(await tx(ce,'ph')),await tx(ce,'ph'));ok('Sin descuento no sale nada',!/con −Q|por caja|a Q/.test(await tx(ce,'pl')));
+    ok('Mientras la PC no mande los totales, no sale ninguno (nada a medias)',(await pie(ce))===null);sinTotal=false;for(const n in N)await sube(+n);await lee(ce);await w(200);
+    const mias=Object.values(N).filter(n=>n.vid===39&&n.f===HOY),caja=l=>l.d.startsWith('-')&&!/azucar|huevo/.test(l.d),Q2=x=>'Q'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),b=mias.reduce((a,n)=>a+n.l.filter(caja).reduce((s,l)=>s+l.q*l.p-(l.x||0),0),0),d=mias.reduce((a,n)=>a+n.l.filter(caja).reduce((s,l)=>s+(l.x||0),0),0),r=mias.reduce((a,n)=>a+tot(n),0),p=await pie(ce);
+    ok('Totales: estos productos (con el descuento ya restado) y toda la ruta',p===`Estos productos|Ya con ${Q2(d)} de descuento|${Q2(b)}|Toda la ruta|${mias.length} notas|${Q2(r)}`,[p,b,d,r]);
+    ok('La encargada no recibe el total de la ruta',(await rpc(LE,'emp_carga_leer',{p_id:1})).tt===null&&(await rpc(CE,'emp_carga_leer',{p_id:1})).tt!=null);await foto(ce,'03b-dinero');}
   await fi(ce,'cc').locator('.t').click();ok('Tocar el nombre no hace nada',!/ ok/.test(await cl(ce,'cc')));
   // El círculo solo quita (César, 29/12)
   await fi(ce,'cc').locator('.c').click();await w(80);ok('Tocar el círculo no marca y dice cómo',!/ ok/.test(await cl(ce,'cc'))&&/deslizar a la derecha/.test(await ce.textContent('#aviso')));

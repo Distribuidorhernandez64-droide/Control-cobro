@@ -215,3 +215,6 @@ círculo solo quita la marca (en uno sin marcar sale "Para marcar, deslizar a la
 
 Carga, "Hay cambios · Ver" (César, 29/12/2026, v2026-12-29.3): en la lista y dentro de la hoja; dice qué se agregó o quitó y de qué cliente, desde el último recuento
 hasta ahora y entre los recuentos anteriores. Lo contesta la PC con el pedido `rc: vista` (tabla `reportes_pedidos`); solo lee. La prueba usa una PC de mentira.
+
+Carga, descuentos y totales (César, 29/12/2026, v2026-12-29.4): debajo del producto "−Q2 por caja" o "4 con −Q2 por caja", y "4 a Q100 · 1 a Q102" si va a dos precios;
+al final "Estos productos" (neto) y "Toda la ruta · N notas", solo para el maestro y solo cuando ya están los totales de todas las notas (los manda la PC: `total` y `x` en `emp_pc_pedidos`).

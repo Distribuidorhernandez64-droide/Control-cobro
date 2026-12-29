@@ -51,8 +51,12 @@ create or replace function public.empaque_carga_det(det jsonb) returns jsonb lan
     select x->>'c' c,regexp_replace(min(x->>'d'),'^[\s\-_.*]+','') d,sum((x->>'q')::numeric) q,btrim(coalesce(x->>'m','')) m,min(o) k
     from jsonb_array_elements(case when jsonb_typeof(det)='array' then det else '[]'::jsonb end) with ordinality t(x,o)
     where not emp_va(x->>'d') and lower(x->>'d') not like '%huevo%' group by x->>'c',btrim(coalesce(x->>'m','')) having sum((x->>'q')::numeric)>0) s $$;
+-- Dinero de los renglones de carga: [[código, cantidad, precio, descuento del renglón]] (César, 29/12)
+create or replace function public.empaque_carga_din(det jsonb) returns jsonb language sql immutable set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_array(x->>'c',(x->>'q')::numeric,(x->>'p')::numeric,coalesce((x->>'x')::numeric,0)) order by o),'[]') from jsonb_array_elements(case when jsonb_typeof(det)='array' then det else '[]'::jsonb end) with ordinality t(x,o)
+  where not emp_va(x->>'d') and lower(x->>'d') not like '%huevo%' and x->>'p' is not null and (x->>'q')::numeric>0 $$;
 create or replace function public.empaque_carga_notas_de(c public.empaque_cargas, p_desde timestamptz default null) returns jsonb language sql stable security definer set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_object('n',p.nro,'f',p.fecha,'c',p.cliente,'k',coalesce(p.codigo,''),'l',empaque_carga_det(p.detalle),
+  select coalesce(jsonb_agg(jsonb_build_object('n',p.nro,'f',p.fecha,'c',p.cliente,'k',coalesce(p.codigo,''),'l',empaque_carga_det(p.detalle),'$',empaque_carga_din(p.detalle),
       'pk',(select coalesce(jsonb_agg(jsonb_build_array(x->'q',x->'d')),'[]') from jsonb_array_elements(emp_det(p.detalle)) x)) order by p.nro),'[]')
   from empaque_pedidos p where p.vendedor_id=c.vendedor_id and p.fecha>=c.desde and not p.anulada and (p_desde is null or p.cambiado_en>p_desde) $$;
 create or replace function public.empaque_carga_anota(p_id bigint, p_quien text, p_que text, p_det jsonb default null) returns void language sql security definer set search_path = public as $$
@@ -101,6 +105,8 @@ declare yo empaque_personas := empaque_carga_yo(); c empaque_cargas; begin
     'carga',to_jsonb(c)-'resumen'||jsonb_build_object('rec',greatest(c.rec,coalesce((select q.n from empaque_carga_cuadros() q where q.vendedor_id=c.vendedor_id and q.desde=c.desde and c.estado='abierta'),0)),
       'cambio',c.estado='abierta' and exists(select 1 from empaque_carga_cuadros() q where q.vendedor_id=c.vendedor_id and q.desde=c.desde and q.cambio and (c.rec_en is null or q.at>c.rec_en))),
     'vivos',(select coalesce(jsonb_agg(nro order by nro),'[]') from empaque_pedidos where vendedor_id=c.vendedor_id and fecha>=c.desde and not anulada),
+    -- Venta de toda la ruta: solo para el maestro. Vacío mientras falte el total de alguna nota
+    'tt',case when yo.rol='maestro' then (select case when count(*)=count(total) then sum(total) end from empaque_pedidos where vendedor_id=c.vendedor_id and fecha>=c.desde and not anulada) end,
     'notas',empaque_carga_notas_de(c,p_desde),
     -- cómo va cada una en Empaque: mesa = la están sacando o empacando · ok = ya se empacó (con sus bolsas y cajas)
     'emp',(select coalesce(jsonb_agg(jsonb_build_array(e.nro,case when e.cerrada_en is null then 'mesa' else 'ok' end,case when e.cerrada_en is not null then e.bultos end)),'[]')
@@ -184,7 +190,7 @@ declare n empaque_carga_notas; i jsonb; q numeric; k text; t timestamptz := cloc
     update empaque_carga_notas set modif_error=left(p_error,200),upd=t where carga_id=p_id and nro=p_nro;
     perform empaque_carga_anota(p_id,'Monica','no se modificó',jsonb_build_object('n',p_nro,'error',left(p_error,200))); return; end if;
   if n.modif_hecha is not null then return; end if;   -- el aviso llegó dos veces
-  if p_det is not null then update empaque_pedidos set detalle=p_det,cambiado_en=t where nro=p_nro; end if;
+  if p_det is not null then update empaque_pedidos set detalle=p_det,total=null,cambiado_en=t where nro=p_nro; end if;
   for i in select * from jsonb_array_elements(n.cambios) loop
     k:=btrim(coalesce(i->>'nt',i->>'m'));
     update empaque_carga_marcas set v=null,a=null,nota=null,upd=t where carga_id=p_id and nro=p_nro and codigo=i->>'c' and coment=i->>'m';

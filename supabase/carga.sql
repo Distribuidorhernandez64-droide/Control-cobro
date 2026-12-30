@@ -14,6 +14,9 @@ create table if not exists public.empaque_cargas (
   upd timestamptz not null default now()
 );
 alter table public.empaque_cargas add column if not exists fin_en timestamptz;   -- terminó de cargar (César, 29/12): el cuadro se queda en la lista hasta que lo quiten aquí o en la PC
+-- cuándo se sacó el Recuento 1 (el de la PC, si se sacó allá): la lista va del último al primero (César, 30/12)
+alter table public.empaque_cargas add column if not exists sacado timestamptz;
+update public.empaque_cargas set sacado=creada_en where sacado is null;
 create unique index if not exists empaque_cargas_abierta on public.empaque_cargas(vendedor_id,desde) where estado='abierta';
 create table if not exists public.empaque_carga_marcas (
   carga_id bigint not null references public.empaque_cargas(id) on delete cascade,
@@ -76,7 +79,7 @@ declare yo empaque_personas := empaque_carga_yo(); begin
           'rec',greatest(coalesce(c.rec,0),coalesce(t.n,0)),'pide',c.pide,'error',c.pide_error,'por',c.creada_por,
           'fin',case when not exists(select 1 from empaque_carga_marcas m where m.carga_id=c.id and m.upd>c.fin_en+interval '2 seconds') then c.fin_en end,'cambio',coalesce(t.cambio and (c.rec_en is null or t.at>c.rec_en),false),
           'notas',(select count(*) from empaque_pedidos p where p.vendedor_id=coalesce(c.vendedor_id,t.vendedor_id) and p.fecha>=coalesce(c.desde,t.desde) and not p.anulada),
-          'hechos',(select count(*) from empaque_carga_marcas m where m.carga_id=c.id and m.nro=0 and m.v is not null)) order by coalesce(c.desde,t.desde),coalesce(c.vendedor,t.vendedor)),'[]')
+          'hechos',(select count(*) from empaque_carga_marcas m where m.carga_id=c.id and m.nro=0 and m.v is not null)) order by coalesce(c.sacado,t.fecha::timestamp at time zone 'America/Guatemala',c.creada_en) desc,coalesce(c.vendedor,t.vendedor)),'[]')   -- el último que se sacó, primero (César, 30/12)
       from (select * from empaque_cargas where estado='abierta') c full join (select q.* from empaque_carga_cuadros() q where empaque_carga_ruta(q.vendedor) and q.desde>=emp_hoy()-15
             -- el que se acaba de cerrar aquí sigue en la PC unos segundos
             and not exists(select 1 from empaque_cargas z where z.vendedor_id=q.vendedor_id and z.desde=q.desde and z.estado='cerrada' and z.cerrada_en>q.at-interval '20 seconds')) t
@@ -95,7 +98,7 @@ declare yo empaque_personas := empaque_carga_yo(); v_id bigint; v text; t record
   if v is null or not empaque_carga_ruta(v) then raise exception 'Esa ruta no va en Carga'; end if;
   if t.n is null and (p_desde>emp_hoy() or p_desde<emp_hoy()-4) then raise exception 'La fecha tiene que ser de los últimos 4 días'; end if;
   if not exists(select 1 from empaque_pedidos where vendedor_id=p_vendedor and fecha>=p_desde and not anulada) then raise exception 'Esa ruta no tiene notas en esas fechas'; end if;
-  insert into empaque_cargas(vendedor_id,vendedor,desde,creada_por,rec,rec_en,pide,pide_en) values(p_vendedor,v,p_desde,yo.nombre,coalesce(t.n,0),case when t.n is not null then t.fecha::timestamp at time zone 'America/Guatemala' end,
+  insert into empaque_cargas(vendedor_id,vendedor,desde,creada_por,sacado,rec,rec_en,pide,pide_en) values(p_vendedor,v,p_desde,yo.nombre,coalesce(t.fecha::timestamp at time zone 'America/Guatemala',now()),coalesce(t.n,0),case when t.n is not null then t.fecha::timestamp at time zone 'America/Guatemala' end,
     case when t.n is null then 'guardar' end,case when t.n is null then now() end) returning id into v_id;
   perform empaque_carga_anota(v_id,yo.nombre,'empezó',jsonb_build_object('rec',coalesce(t.n,1)));
   return v_id; end $$;

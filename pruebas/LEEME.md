@@ -225,3 +225,6 @@ en Facturación rápida (la PC manda `cerrados` en `puente`; disparador `empaque
 Barra de Carga (César, 29/12/2026, v2026-12-29.92): verde = completo, naranja = va menos de lo que piden, rojo = falta; "44 de 45" cuenta solo los completos.
 
 Carga, lupa (César, 30/12/2026, v2026-12-30.2): "Listo" en un producto abierto desde la búsqueda la cierra y deja en la hoja, con "Revisar y modificar (N)" a la vista. Marcar deslizando no la cierra.
+
+Carga, lista (César, 30/12/2026, v2026-12-30.4): dos cuadros por línea y el último recuento que se sacó, primero (`empaque_cargas.sacado`, o la fecha del cuadro de la PC si aún no se abre aquí).
+Papel chiper 48 rollos (4166) va en Empaque: `emp_va`, `CS_EXCLUIR`, y en la PC `CONS_EXCLUIR` y `_SAL` de monica_recuentos.py.

@@ -71,6 +71,15 @@ language sql stable security definer set search_path = public as $$
   select (t->>'vendedor_id')::int,t->>'vendedor',(t->>'desde')::date,(t->>'n')::int,t->>'fecha',(t->>'notas')::int,coalesce((t->>'cambio')::boolean,false),(p.info->>'at')::timestamp at time zone 'America/Guatemala'
   from puente p, jsonb_array_elements(case when jsonb_typeof(p.info->'tableros')='array' then p.info->'tableros' else '[]' end) t where p.id='recuentos' $$;
 
+-- Cuántos productos van completos y cuántos son: lo mismo que dice arriba de la hoja ("24 de 34"). Completo = todo lo que piden hoy está marcado y nada sobra (César, 30/12)
+create or replace function public.empaque_carga_avance(p_id bigint, p_vendedor int, p_desde date) returns int[] language sql stable security definer set search_path = public as $$
+  with r as (select p.nro,x->>'c' c,x->>'m' m,(x->>'q')::numeric q from empaque_pedidos p cross join lateral jsonb_array_elements(empaque_carga_det(p.detalle)) x where p.vendedor_id=p_vendedor and p.fecha>=p_desde and not p.anulada),
+    k as (select nro,codigo,coment,v from empaque_carga_marcas where carga_id=p_id and v is not null),
+    malo as (select r.c from r left join k on k.nro=r.nro and k.codigo=r.c and k.coment=r.m where k.v is distinct from r.q
+      union select k.codigo from k where k.nro<>0 and k.v>0 and not exists(select 1 from r where r.nro=k.nro and r.c=k.codigo and r.m=k.coment)
+      union select codigo from k where nro=0 and coment='#t'),
+    t as (select c from r union select c from malo)
+  select array[(select count(*) from t where c not in (select c from malo))::int,(select count(*) from t)::int] $$;
 -- 1) La lista: cuadros abiertos en Facturación rápida + las cargas empezadas, y las rutas con notas para sacar un recuento nuevo
 create or replace function public.emp_carga_lista() returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare yo empaque_personas := empaque_carga_yo(); begin
@@ -79,6 +88,7 @@ declare yo empaque_personas := empaque_carga_yo(); begin
           'rec',greatest(coalesce(c.rec,0),coalesce(t.n,0)),'pide',c.pide,'error',c.pide_error,'por',c.creada_por,
           'fin',case when not exists(select 1 from empaque_carga_marcas m where m.carga_id=c.id and m.upd>c.fin_en+interval '2 seconds') then c.fin_en end,'cambio',coalesce(t.cambio and (c.rec_en is null or t.at>c.rec_en),false),
           'notas',(select count(*) from empaque_pedidos p where p.vendedor_id=coalesce(c.vendedor_id,t.vendedor_id) and p.fecha>=coalesce(c.desde,t.desde) and not p.anulada),
+          'av',empaque_carga_avance(c.id,coalesce(c.vendedor_id,t.vendedor_id),coalesce(c.desde,t.desde)),
           'hechos',(select count(*) from empaque_carga_marcas m where m.carga_id=c.id and m.nro=0 and m.v is not null)) order by coalesce(c.sacado,t.fecha::timestamp at time zone 'America/Guatemala',c.creada_en) desc,coalesce(c.vendedor,t.vendedor)),'[]')   -- el último que se sacó, primero (César, 30/12)
       from (select * from empaque_cargas where estado='abierta') c full join (select q.* from empaque_carga_cuadros() q where empaque_carga_ruta(q.vendedor) and q.desde>=emp_hoy()-15
             -- el que se acaba de cerrar aquí sigue en la PC unos segundos

@@ -223,3 +223,5 @@ Carga (César, 29/12/2026, v2026-12-29.9): "Terminar carga" solo lo anota (`fin_
 en Facturación rápida (la PC manda `cerrados` en `puente`; disparador `empaque_carga_puente`), y ahí pasa al Historial. En Revisar: "Pidió · Se quita · Va" y "Poner bolsa y caja" con nota y código.
 
 Barra de Carga (César, 29/12/2026, v2026-12-29.92): verde = completo, naranja = va menos de lo que piden, rojo = falta; "44 de 45" cuenta solo los completos.
+
+Carga, lupa (César, 30/12/2026, v2026-12-30.1): con la búsqueda abierta sale abajo "Revisar y modificar (N)" cuando no se está escribiendo y hay algo por modificar (`verPie`).

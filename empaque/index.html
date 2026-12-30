@@ -183,7 +183,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 #cg{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);z-index:4;background:var(--bg);display:flex;flex-direction:column}#cg[hidden]{display:none}
 #cgapp{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;overflow:hidden auto;overscroll-behavior:contain;padding-bottom:24px}#cgpie{flex:none}
 #cg .body{padding:10px 12px}#cg h2{margin:18px 0 8px}#cg .in{font-weight:800}
-#cghd{flex:none;background:var(--yel);padding:9px 14px 10px;width:100%}#cghd>*{max-width:492px;margin-inline:auto}#cg.bq #cghd,#cg.bq #cgpie{display:none}#cghd .seg{margin-top:9px}#cghd .seg i{min-width:0;height:9px}#cghd .seg .s{background:var(--gr)}#cghd .seg .m{background:#d2452b}#cghd .seg .r{background:#f07a00;height:13px;margin:-2px 0}#cghd .seg.mu{gap:2px}#cghd .seg.mx{gap:1px}#cghd .seg.mu i,#cghd .seg.mx i{border-radius:1.5px}
+#cghd{flex:none;background:var(--yel);padding:9px 14px 10px;width:100%}#cghd>*{max-width:492px;margin-inline:auto}#cg.bq #cghd,#cg.bq:not(.pv) #cgpie,#cg.bq .cgto{display:none}#cghd .seg{margin-top:9px}#cghd .seg i{min-width:0;height:9px}#cghd .seg .s{background:var(--gr)}#cghd .seg .m{background:#d2452b}#cghd .seg .r{background:#f07a00;height:13px;margin:-2px 0}#cghd .seg.mu{gap:2px}#cghd .seg.mx{gap:1px}#cghd .seg.mu i,#cghd .seg.mx i{border-radius:1.5px}
 #cghd .cab{gap:10px}#cghd h1{font-size:16.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cghd p{font-size:13.5px;color:var(--ink);line-height:1.25}#cghd .x{width:40px;height:44px;border-radius:14px;background:rgba(28,36,51,.1)}#cghd .x svg{width:22px;height:22px}#cghd .her{margin-left:auto;display:flex;gap:4px;flex:none}#cghd .x:disabled{opacity:.3}#cghd .lu{background:var(--card)}
 .cgt{display:flex;justify-content:space-between;align-items:center;gap:10px}.cgt .men{font-weight:900;font-size:15px;background:rgba(28,36,51,.09);border-radius:20px;padding:0 14px;min-height:38px}
 #cglup{flex:none;background:var(--yel);padding:12px 0}#cglup[hidden]{display:none}#cglup .bh{max-width:520px;margin:0 auto}#cglup .bh button{color:var(--ink)}#cglup .lqw{position:relative}#cglup .lqw .in{padding-right:48px}#cglq::-webkit-search-cancel-button{display:none}#cglup .lqw button{position:absolute;right:0;top:0;width:48px;height:100%;min-height:0;padding:0;font-size:26px;line-height:1;text-align:center}#cglq:placeholder-shown+button{display:none}
@@ -224,7 +224,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-29.94';
+const VERSION='2026-12-30.1';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -833,7 +833,7 @@ const phoja=()=>{dinero();const P=prods(),h=P.filter(p=>est(p)==='ok').length,nv
   if(z&&sg===g){const E=new Map([...z.children].map(e=>[e.dataset.k,e]));for(const [p,t] of W)if(cache[p]!==t){const d=document.createElement('div');d.innerHTML=t;E.get(p).replaceWith(d.firstChild);}}
   else app.innerHTML=`<div class="body">${vc}${W.length?`<div class="lista">${W.map(([,t],j)=>(PO[j].sec?`<div class="secb">${PO[j].sec}</div>`:'')+t).join('')}</div>`:'<div class="vacio"><b>Sin productos de carga</b></div>'}${to}</div>`;
   cache=Object.fromEntries(W);sg=g;const m=modi().length,pi=m?0:porImp().length;
-  pie.innerHTML=`<div class="pie"><div>${nv.length?`<button class="avi" data-g="novs"><span>${pl(nv.length,'producto cambió','productos cambiaron')}</span><span>Ver</span></button>`:''}<button class="btn" data-g="cie">${m?`Revisar y modificar (${m})`:pi?`Por imprimir (${pi})`:'Revisar'}</button></div></div>`;if(Q)filtra();};
+  pie.innerHTML=`<div class="pie"><div>${nv.length?`<button class="avi" data-g="novs"><span>${pl(nv.length,'producto cambió','productos cambiaron')}</span><span>Ver</span></button>`:''}<button class="btn" data-g="cie">${m?`Revisar y modificar (${m})`:pi?`Por imprimir (${pi})`:'Revisar'}</button></div></div>`;if(Q)filtra();verPie();};
 const txB=b=>[b.bolsa&&`${esc(b.bolsa)} ${b.bolsa==1?'bolsa':'bolsas'}${b.color?' '+esc(b.color):''}`,b.caja&&`${esc(b.caja)} ${b.caja==1?'caja':'cajas'}`,...(b.ex||[]).map(x=>esc(x[0]+' '+x[1]))].filter(Boolean).join(' · ');
 // Cuánto pidió, cuánto se quita y cuánto va (César, 29/12)
 const camHtml=(c,ya)=>c.map(([p,s,a,v,nt])=>`<div class="ch pqv"><div>${esc(PN[p]||p)}${s?` <em>${esc(ver(s))}</em>`:''}${nt&&nt!==s?`<br><small>Nota: ${esc(nt)}</small>`:''}</div><p><span>Pidió <b>${F(a)}</b></span><span class="q">${ya?'Se quitó':'Se quita'} <b>${F(a-v)}</b></span><span class="v">Va <b>${F(v)}</b></span></p></div>`).join('');
@@ -917,6 +917,9 @@ let ult=new Set(),tu=null;
 function filtra(){const z=app.querySelector('.lista');if(!z)return;const W=[...z.querySelectorAll('.f')].map(e=>[e,llano(e.querySelector('.t').textContent)]),p=llano(lq.value).replace(/^[\d.]+\s+(?=\S)/,'').split(/\s+/).filter(Boolean),va=w=>W.filter(r=>w.every(x=>r[1].includes(x)));
   let h=va(p);if(!h.length&&p.length)h=va(p.map(x=>x.length>4?x.slice(0,4):x));if(tu!==lq.value){tu=lq.value;ult=new Set(W.filter(r=>/ (ok|pa|pdt)\b/.test(' '+r[0].className)).map(r=>r[0].dataset.k));}
   const s=new Set(h.map(r=>r[0]));for(const [e] of W){e.classList.toggle('hit',s.has(e));e.classList.toggle('ult',ult.has(e.dataset.k));}z.classList.toggle('nada',!h.length);let n=$('cgno');if(!h.length&&!n)z.insertAdjacentHTML('afterend','<div class="vacio" id="cgno"><b>No está en esta ruta</b></div>');else if(h.length&&n)n.remove();}
+// Con la lupa abierta, el botón de abajo sale cuando no se está escribiendo y hay algo por modificar o que cambió (César, 30/12: puso 0 desde la lupa y no lo encontraba)
+function verPie(){raiz.classList.toggle('pv',!!Q&&document.activeElement!==lq&&(modi().length>0||novs().length>0));}
+lq.addEventListener('focus',verPie);lq.addEventListener('blur',()=>setTimeout(()=>{if(R)verPie();},60));
 function abreLupa(){Q={y:app.scrollTop};lq.value='';tu=null;lup.hidden=false;raiz.classList.add('bq');lq.focus({preventScroll:true});filtra();app.scrollTop=0;}
 function cierraLupa(){if(!Q)return;const y=Q.y;Q=null;lq.blur();lup.hidden=true;raiz.classList.remove('bq');const n=$('cgno');if(n)n.remove();app.querySelectorAll('.hit,.nada,.ult').forEach(e=>e.classList.remove('hit','nada','ult'));app.scrollTop=y;}
 lq.addEventListener('input',()=>{filtra();app.scrollTop=0;});lq.addEventListener('keydown',e=>{if(e.key==='Enter')lq.blur();});

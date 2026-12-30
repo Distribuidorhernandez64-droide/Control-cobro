@@ -224,4 +224,4 @@ en Facturación rápida (la PC manda `cerrados` en `puente`; disparador `empaque
 
 Barra de Carga (César, 29/12/2026, v2026-12-29.92): verde = completo, naranja = va menos de lo que piden, rojo = falta; "44 de 45" cuenta solo los completos.
 
-Carga, lupa (César, 30/12/2026, v2026-12-30.1): con la búsqueda abierta sale abajo "Revisar y modificar (N)" cuando no se está escribiendo y hay algo por modificar (`verPie`).
+Carga, lupa (César, 30/12/2026, v2026-12-30.2): "Listo" en un producto abierto desde la búsqueda la cierra y deja en la hoja, con "Revisar y modificar (N)" a la vista. Marcar deslizando no la cierra.

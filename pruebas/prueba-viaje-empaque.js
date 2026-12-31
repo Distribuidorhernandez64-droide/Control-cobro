@@ -23,6 +23,17 @@ const nota=(nro,cliente,total,emp)=>({nro,fecha:hoy,hora:'08:00',cliente,codigo_
   await p.evaluate(async()=>{const v=viajes.find(x=>x.rutero==='Pedro');await terminarPedidos(v.id,true,true);});await p.waitForTimeout(2300);
   ok('Al salir la ruta ya no salen bolsitas',(await et()).join('')==='',await et());
   ok('En ruta: lo dice una sola vez',((await p.innerText('.vcard.abierta .vhead-open')).match(/en ruta/gi)||[]).length===1,await p.innerText('.vcard.abierta .vhead-open'));
+  // Falla que encontró César el 31/12: enviada → Corregir → agregar un pedido → la bolsita ya no salía
+  ok('Con la ruta en la calle no se pregunta de más',!db.log.some(x=>/emp_paso/.test(decodeURIComponent(x))&&/nro=in/.test(x)));
+  T.push(nota(90006,'TIENDA SEIS',60,4));
+  await p.evaluate(()=>reabrirEntrada(viajes.find(x=>x.rutero==='Pedro').id));await p.waitForTimeout(900);
+  ok('Al abrir la ruta para corregir, las bolsitas regresan',(await et()).join('|')==='Listo||En proceso|En proceso|Empaque sin datos',await et());
+  await p.evaluate(async()=>{const v=viajes.find(x=>x.rutero==='Pedro');volverAnotar(v.id);PE.para={vid:v.id};PE.sel=new Set([90006]);await peAsignar('Pedro');});await p.waitForTimeout(900);
+  await p.evaluate(()=>{const v=viajes.find(x=>x.rutero==='Pedro');v.pedidosListos=true;renderZona();});
+  ok('Con el pedido agregado siguen las de antes, y el nuevo sin empaque no lleva',(await et()).join('|')==='Listo||En proceso|En proceso|Empaque sin datos|',await et());
+  await p.screenshot({path:SHOTS+'/viaje-empaque-reabierta.png'});
+  T.find(f=>f.nro===90003).emp_paso=3;await p.evaluate(()=>peCargar());await p.waitForTimeout(700);ok('Y se ponen al día solas',(await et())[2]==='Listo',await et());
+  await p.evaluate(async()=>{const v=viajes.find(x=>x.rutero==='Pedro');await terminarPedidos(v.id,true,true);});await p.waitForTimeout(2300);
   await p.evaluate(()=>{const v=viajes.find(x=>x.rutero==='Pedro');v.pedidos[0].devolucion=50;v.pedidos[1].estado='credito';v.pedidos[2].estado='cancelado';renderZona();});
   const t2=await p.innerText('.vcard.abierta');ok('Devolución, crédito y no entregado se siguen viendo',/devolución Q50\.00/.test(t2)&&/a crédito/.test(t2)&&/no se entregó/.test(t2)&&/Q450\.50/.test(t2),t2);
   await p.screenshot({path:SHOTS+'/viaje-empaque-ruta.png'});

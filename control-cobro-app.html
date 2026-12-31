@@ -2049,7 +2049,7 @@ function irAEnviar(vid){
   },120);
 }
 function volverAnotar(vid){const v=viajes.find(x=>x.id===vid);if(v){v.pedidosListos=false;tocar(v);renderZona();}}
-function reabrirEntrada(vid){const v=viajes.find(x=>x.id===vid);if(v){v.entradaLista=false;v.pedidosListos=true;tocar(v);renderZona();}}
+function reabrirEntrada(vid){const v=viajes.find(x=>x.id===vid);if(v){v.entradaLista=false;v.pedidosListos=true;tocar(v);renderZona();peCargar();}}
 
 // ---- Agregar pedido al viaje: De Por entregar o Manual (30/11/2026) ----
 const ICO_LISTA_AG=`<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor"/></svg>`;
@@ -2414,8 +2414,9 @@ function pedTag(p){
 // verde = listo (hay que echarlo). Si no lleva nada, no sale nada. Sale del mismo dato que ya trae Por entregar (emp_paso).
 const PED_EMP={1:'Pendiente',2:'En proceso',3:'Listo'};
 function pedEmp(v,p){
-  if(!p.fac||p.facEnv||p.facReg||p.facAnul||v.entradaLista||v.cerrado)return '';
-  const f=PE.filas.find(x=>x.nro===p.fac);if(!f||f.emp===4)return '';
+  if(!p.fac||p.facReg||p.facAnul||v.entradaLista||v.cerrado)return '';
+  // Ruta que ya había salido y se abrió para corregir: sus notas ya no vienen en la lista de pendientes (ver peEmpEnviadas)
+  const f=p.facEnv?PE.empEnv[p.fac]:PE.filas.find(x=>x.nro===p.fac);if(!f||f.emp===4)return '';
   // Sin dato (todavía no llega de la PC): se dice, para que no parezca que no lleva
   if(!PED_EMP[f.emp])return '<span class="ped-emp e0">Empaque sin datos</span>';
   return `<span class="ped-emp e${f.emp}" aria-label="Lleva empaque: ${PED_EMP[f.emp]}">${ICO_BOLSA}${PED_EMP[f.emp]}</span>`;
@@ -3248,7 +3249,7 @@ function mostrarBannerHistorial(fecha){
 // campanita; se escogen, se mandan a un rutero y siguen el camino de siempre.
 // Estados: pendiente → asignada (en un viaje que se arma; el monto sigue a
 // Monica) → enviada (salió en ruta; ya no cambia, lo cuida la base de datos).
-const PE={vista:null,cambios:{},filas:[],cargado:false,edad:null,sel:new Set(),filtro:'todos',buscar:'',abierto:false,error:'',ocupado:false};
+const PE={empEnv:{},vista:null,cambios:{},filas:[],cargado:false,edad:null,sel:new Set(),filtro:'todos',buscar:'',abierto:false,error:'',ocupado:false};
 const PE_FRESCO=90; // segundos: si Facturación rápida no reporta en este tiempo, los montos pueden no estar al día
 const ICO_CAMPANA=`<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15 6 8.5Z" stroke="#1c2433" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0" stroke="#1c2433" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ICO_NOTA=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14H6z" stroke="#e8902a" stroke-width="1.9" stroke-linejoin="round"/><path d="M15 3v4h4M9 12h7M9 16h5" stroke="#e8902a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -3298,7 +3299,15 @@ function peFresco(){return PE.edad!==null&&PE.edad!==undefined&&PE.edad<=PE_FRES
 async function peLeerEdad(){
   try{const r=await sb.rpc('puente_edad',{p_id:'facturacion'});if(r&&!r.error)PE.edad=(r.data===null||r.data===undefined)?null:Number(r.data);}catch(e){}
 }
-function peEmpAsig(){return PE.filas.filter(f=>f.estado==='asignada').map(f=>f.nro+':'+f.emp).join();}
+function peEmpAsig(){return PE.filas.filter(f=>f.estado==='asignada').concat(Object.values(PE.empEnv)).map(f=>f.nro+':'+f.emp).join();}
+// 31/12/2026: empaque de las notas de una ruta enviada que se abrió otra vez (Corregir / Agregar pedidos). Solo pregunta si hay una así.
+async function peEmpEnviadas(){
+  const ns=[];viajes.forEach(v=>{if(v&&!v.entradaLista&&!v.cerrado)(v.pedidos||[]).forEach(p=>{if(p&&p.fac&&p.facEnv&&!p.facReg)ns.push(p.fac);});});
+  if(!ns.length){PE.empEnv={};return;}
+  if(Date.now()-(PE.sinEmp||0)<300000)return;
+  try{const r=await sb.from('pendientes_entrega').select('nro,emp:emp_paso').in('nro',ns);
+    if(!r.error)PE.empEnv=Object.fromEntries((r.data||[]).map(f=>[f.nro,f]));}catch(e){}
+}
 async function peCargar(){
   if(modoLectura)return;
   diaSinc();
@@ -3313,7 +3322,7 @@ async function peCargar(){
     const antes=new Set(PE.filas.map(f=>f.nro)),emp0=peEmpAsig();
     PE.filas=(r.data||[]).map(f=>({...f,total:Number(f.total)||0}));
     PE.cargado=true;PE.error='';
-    camb=await peCargarCambios();if(emp0!==peEmpAsig())camb=true;   // avanzó el empaque de una nota que ya está en una ruta
+    camb=await peCargarCambios();await peEmpEnviadas();if(emp0!==peEmpAsig())camb=true;   // avanzó el empaque de una nota que ya está en una ruta
     alRutaRecibida();
     const nuevas=pePendientes().filter(f=>!antes.has(f.nro)&&!peVistas().has(f.nro));
     if(nuevas.length&&antes.size){try{navigator.vibrate&&navigator.vibrate([40,60,40]);}catch(e){}
@@ -7277,7 +7286,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-31.3';
+const VERSION='2026-12-31.4';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

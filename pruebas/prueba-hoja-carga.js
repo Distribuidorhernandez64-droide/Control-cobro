@@ -209,7 +209,7 @@ const C=[L('1lt','----coca cola 1lt 12ud',1,72),L('mlt','----coca cola 1/2lt 24u
   ok('En ruta: chip "Carga no cuadra" (Monica cobra más de lo que subió)', chip2==='Carga no cuadra',chip2);
   await p.click('.vhead-open .cg-vb');await p.waitForTimeout(500);
   ok('Hoja del viaje: "La carga no cuadra con Monica · N productos"', /La carga no cuadra con Monica · \d+ productos?/.test(await p.textContent('#peVista .cg-av')));
-  ok('Hoja del viaje: solo lectura (sin deshacer ni opciones)', !(await p.isVisible('#peVista .cg-ib')));
+  ok('Hoja del viaje: solo lectura (sin deshacer ni opciones)', !(await p.isVisible('#peVista .cg-ib:not(.lu)')));
   await p.screenshot({path:SHOTS+'/hc9-historial.png'});
   await p.evaluate(()=>peVerCerrar());await p.waitForTimeout(300);
   // 9) Corrigen Monica (las que no subieron completas): el aviso se quita

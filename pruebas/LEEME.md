@@ -232,3 +232,5 @@ Papel chiper 48 rollos (4166) va en Empaque: `emp_va`, `CS_EXCLUIR`, y en la PC 
 Carga, lista con anillo (César, 30/12/2026, v2026-12-30.5): "24 de 34" = productos completos de los que van, igual que arriba de la hoja; lo calcula la base (`empaque_carga_avance`) y la prueba compara los dos en cada paso. Los cambios de recuentos anteriores se ven dentro de la hoja.
 
 Carga, botón de abajo (César, 30/12/2026, v2026-12-30.6): todo completo y nada que modificar ni imprimir = "Terminar" directo; ya terminada = "Terminada (hora)"; si hubo modificadas, "Ver N notas modificadas". En los demás casos sigue igual (Revisar / Revisar y modificar / Por imprimir).
+
+Cobros, lupa de la Hoja de carga (César, 31/12/2026, v2026-12-31.1): `prueba-hoja-lupa.js`. Igual que la de Carga en Empaque: lo que falta primero y lo marcado abajo; sigue abierta hasta Cerrar; guardar una cantidad regresa a la hoja. `cgRender` ya no redibuja toda la hoja: actualiza .cg-top, .cg-lista y .pv-pie, para no cerrar el teclado.

@@ -609,6 +609,27 @@
   .cg-bar i{display:block;height:100%;border-radius:4px;background:var(--mint);transition:width .35s ease}
   .cg-av{margin:0 16px 8px;padding:9px 12px;border-radius:12px;font-size:13px;font-weight:800;line-height:1.35;flex-shrink:0}
   .cg-av.mal{background:#fbe8e3;color:#b4462e}.cg-av.mov{background:#e7effb;color:#2d5fae}.cg-av.bien{background:var(--green2);color:var(--green)}.cg-av.gris{background:#f4f3ef;color:#5b6472}
+  /* 31/12/2026: lupa (igual que en Carga de Empaque). La hoja se actualiza por partes: el buscador nunca se vuelve a dibujar */
+  .cg-top,.cg-lup{flex-shrink:0}
+  .cg-ib.lu{background:var(--green2);color:var(--green)}
+  .cg-lup{display:flex;align-items:center;gap:4px;padding:14px 6px 10px 16px;border-bottom:1px solid #f0eee8}
+  .cg-lup[hidden]{display:none}
+  .cg-lin{position:relative;flex:1;min-width:0}
+  .cg-lin input{width:100%;height:48px;margin:0;padding:0 48px 0 15px;border:1.5px solid transparent;border-radius:14px;background:#f4f3ef;font-family:inherit;font-size:17px;font-weight:700;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;box-shadow:none}
+  .cg-lin input::placeholder{color:#7a818d;opacity:1}
+  .cg-lin input:focus{border-color:var(--mint);background:#fff}
+  .cg-lin input::-webkit-search-cancel-button{display:none}
+  .cg-lin button{position:absolute;right:0;top:0;width:48px;height:48px;border:none;background:none;font-size:26px;line-height:1;color:#5b6472;cursor:pointer;padding:0}
+  .cg-lin input:placeholder-shown+button{display:none}
+  .cg-lce{flex-shrink:0;height:48px;padding:0 12px;border:none;background:none;font-family:inherit;font-size:15.5px;font-weight:900;color:var(--ink);cursor:pointer}
+  .pv-hoja.bq{height:94%}
+  .bq .cg-top,.bq .pv-pie,.bq .cg-lista>:not(.hit){display:none}
+  .bq .cg-lista{display:flex;flex-direction:column;padding-bottom:50vh}
+  .bq .cg-lista>*{flex-shrink:0}
+  .bq .cg-lista .ult{order:1}
+  .bq .cg-f.gap{margin-top:0;border-top:none;padding-top:9px}
+  .bq .cg-lista>.cg-no{display:block}
+  .cg-no{padding:34px 8px;text-align:center;font-size:16px;font-weight:800;color:var(--mut)}
   .cg-pista{margin:-2px 16px 6px;font-size:12.5px;font-weight:700;color:var(--mut);flex-shrink:0}
   .cg-lista{padding:2px 16px 10px}
   .cg-f{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #f2f0eb;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -3985,6 +4006,7 @@ const ICO_CG_CAND=`<svg width="11" height="11" viewBox="0 0 24 24" fill="none"><
 const ICO_CG_OK=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICO_CG_DESH=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M9 14 4 9l5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const ICO_CG_REH=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m15 14 5-5-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const ICO_CG_LUP=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`;
 const ICO_CG_MAS=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></svg>`;
 
 // ---- Datos ----
@@ -4286,7 +4308,7 @@ function cgDeshacer(rehacer){
 function cgAbrir(id){
   const pv=document.getElementById('peVista');
   if(CG.tmp&&CG.tmp.id!==id)CG.tmp=null;
-  CG.id=id;
+  CG.id=id;CG.lu=null;
   if(pv&&PE.vista){PE.vista='carga';const h=pv.querySelector('.pv-hoja');if(h)h.innerHTML='';peRenderVista();}
   else peVer('carga');
 }
@@ -4362,18 +4384,47 @@ function cgAvisoEnvio(vid,p){
 }
 
 // ---- Hoja ----
+// Lupa (31/12/2026, la pidió César como la de Empaque): lo que falta sale primero y lo ya marcado, abajo.
+// Sigue abierta para marcar varios; al tocar Cerrar la lista regresa a donde estaba. Lo que se marca no brinca
+// de lugar hasta que se escribe otra cosa.
+function cgLupa(){
+  const hoja=document.querySelector('#peVista .pv-hoja'),l=hoja&&hoja.querySelector('.cg-lista'),i=hoja&&hoja.querySelector('.cg-lin input');if(!i||CG.lu)return;
+  CG.lu={y:l.scrollTop,t:null,ult:new Set()};i.value='';
+  hoja.querySelector('.cg-lup').hidden=false;hoja.classList.add('bq');
+  i.focus({preventScroll:true});cgFiltra();l.scrollTop=0;
+}
+function cgLupaCerrar(){
+  const lu=CG.lu;if(!lu)return;CG.lu=null;
+  const hoja=document.querySelector('#peVista .pv-hoja'),l=hoja&&hoja.querySelector('.cg-lista');if(!l)return;
+  hoja.querySelector('.cg-lin input').blur();hoja.querySelector('.cg-lup').hidden=true;hoja.classList.remove('bq');
+  const n=l.querySelector('.cg-no');if(n)n.remove();
+  l.querySelectorAll('.hit,.ult').forEach(e=>e.classList.remove('hit','ult'));l.scrollTop=lu.y;
+}
+function cgLupaBlur(){const i=document.querySelector('#peVista .cg-lin input');if(i&&document.activeElement===i)i.blur();}
+function cgLupaBorrar(){const i=document.querySelector('#peVista .cg-lin input');if(!i)return;i.value='';cgLupaEscribe();i.focus({preventScroll:true});}
+function cgLupaEscribe(){cgFiltra();const l=document.querySelector('#peVista .cg-lista');if(l)l.scrollTop=0;}
+function cgFiltra(){
+  const lu=CG.lu,hoja=document.querySelector('#peVista .pv-hoja'),l=hoja&&hoja.querySelector('.cg-lista');if(!lu||!l)return;
+  const txt=hoja.querySelector('.cg-lin input').value,pal=csNorm(txt).replace(/^[\d.]+\s+(?=\S)/,'').split(/\s+/).filter(Boolean);
+  const F=CG.filas.map(r=>({r,n:csNorm(r.nombre+' '+cgSabores(r).map(x=>x.t).join(' '))})),va=w=>F.filter(x=>w.every(y=>x.n.includes(y))).map(x=>x.r.k);
+  let h=va(pal);if(!h.length&&pal.length)h=va(pal.map(x=>x.length>4?x.slice(0,4):x));   // si no hay nada, basta con el principio de la palabra
+  if(lu.t!==txt){lu.t=txt;lu.ult=new Set(CG.filas.filter(r=>r.o.s==='ok'||r.o.s==='pa').map(r=>r.k));}
+  const s=new Set(h);l.querySelectorAll('.cg-f').forEach(e=>{const k=(CG.filas[+e.dataset.i]||{}).k;e.classList.toggle('hit',s.has(k));e.classList.toggle('ult',lu.ult.has(k));});
+  const n=l.querySelector('.cg-no');if(!h.length&&!n)l.insertAdjacentHTML('beforeend','<div class="cg-no">No está en esta carga</div>');else if(h.length&&n)n.remove();
+}
 function cgRender(hoja){
   if(CG.arr){PE.vistaPend=true;return;}   // mientras se resalta con el dedo no se vuelve a pintar
   const c=cgActual();
   const X=`<button class="pv-x" onclick="peVerCerrar()" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#1c2433" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
-  if(!c){hoja.innerHTML=`<div class="pv-asa"></div><div class="pv-cab"><div class="pv-tit"><b>Hoja de carga</b></div>${X}</div><div class="pv-vacio">Esta carga ya no está.</div>`;return;}
+  if(!c){hoja.innerHTML=`<div class="pv-asa"></div><div class="pv-cab"><div class="pv-tit"><b>Hoja de carga</b></div>${X}</div><div class="pv-vacio">Esta carga ya no está.</div>`;hoja.dataset.cg='';hoja.classList.remove('bq');CG.lu=null;return;}
   const lst=hoja.querySelector('.pv-lista'),sy=lst?lst.scrollTop:0,misma=hoja.dataset.cg===c.id;
   const D=cgDatos(c);CG.d=D;CG.filas=D.filas;
   const v=cgViaje(c),ver=cgSoloVer(c),h=CG.hist[c.id]||{u:[],r:[]},nuevo=c===CG.tmp;
   const pct=D.tot?Math.round(D.marc/D.tot*100):0;
   const sub=(v?`${esc(v.rutero)} · Viaje ${vcNum(v)} · `:'')+`${D.nros.length} nota${D.nros.length===1?'':'s'}`;
   const fa=cgFalta(D);
-  const botones=ver?'':`<button class="cg-ib" onclick="cgDeshacer(false)" ${h.u.length?'':'disabled'} aria-label="Deshacer">${ICO_CG_DESH}</button><button class="cg-ib" onclick="cgDeshacer(true)" ${h.r.length?'':'disabled'} aria-label="Rehacer">${ICO_CG_REH}</button><button class="cg-ib" onclick="cgMenu()" aria-label="Más opciones">${ICO_CG_MAS}</button>`;
+  const lupa=D.filas.length?`<button class="cg-ib lu" onclick="cgLupa()" aria-label="Buscar producto">${ICO_CG_LUP}</button>`:'';
+  const botones=ver?lupa:`<button class="cg-ib" onclick="cgDeshacer(false)" ${h.u.length?'':'disabled'} aria-label="Deshacer">${ICO_CG_DESH}</button><button class="cg-ib" onclick="cgDeshacer(true)" ${h.r.length?'':'disabled'} aria-label="Rehacer">${ICO_CG_REH}</button>${lupa}<button class="cg-ib" onclick="cgMenu()" aria-label="Más opciones">${ICO_CG_MAS}</button>`;
   // Avisos (solo si hay algo que ver)
   let av='';
   if(c.fin&&c.fin.tipo==='cancelada')av=`<div class="cg-av gris">Carga cancelada · ${esc(cgQuien(c.fin.u))} ${vcHH(c.fin.t)}</div>`;
@@ -4411,13 +4462,21 @@ function cgRender(hoja){
     if(!v)prin=`<button class="pv-btn cg-ir" onclick="cgMandar()">Mandar a rutero</button>`;
     else if(!v.entradaLista)prin=`<button class="pv-btn cg-ir" onclick="cgIrViaje()">Ir al viaje · Enviar ruta</button>`;
   }
-  hoja.innerHTML=`<div class="pv-asa"></div>
+  if(!misma||!hoja.querySelector('.cg-lup')){
+    CG.lu=null;hoja.classList.remove('bq');
+    hoja.innerHTML=`<div class="cg-top"></div><div class="cg-lup" hidden><div class="cg-lin"><input type="search" enterkeyhint="done" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" oninput="cgLupaEscribe()" onkeydown="if(event.key==='Enter')this.blur()"><button onclick="cgLupaBorrar()" aria-label="Borrar lo escrito">×</button></div><button class="cg-lce" onclick="cgLupaCerrar()">Cerrar</button></div><div class="pv-lista cg-lista"></div><div class="pv-pie"></div>`;
+    const l=hoja.querySelector('.cg-lista');   // bajar la lista o tocarla guarda el teclado y deja lo buscado
+    l.addEventListener('scroll',()=>{if(CG.lu&&!CG.arr&&l.scrollTop>4)cgLupaBlur();},{passive:true});
+    l.addEventListener('click',()=>{if(CG.lu)cgLupaBlur();});
+  }
+  const pon=(s,x)=>{hoja.querySelector(s).innerHTML=x;};
+  pon('.cg-top',`<div class="pv-asa"></div>
     <div class="pv-cab"><div class="pv-tit"><b>Hoja de carga</b><span>${sub}</span></div><div class="cg-tb">${botones}${X}</div></div>
     ${D.tot?`<div class="cg-prog ${c.salio?'':fa.c}">${c.salio?'':`<div class="cg-pf">${fa.t}</div>`}<div class="cg-seg" style="gap:${D.filas.length<=24?3:D.filas.length<=40?2:1}px">${D.filas.map(r=>`<i class="s-${r.o.s}"></i>`).join('')}</div></div>`:''}
-    ${av}${docs}${pista}
-    <div class="pv-lista cg-lista">${cuerpo}</div>
-    <div class="pv-pie">${notas.length?`<div class="cs-av">${notas.map(esc).join('<br>')}</div>`:''}${anul.length?`<div class="cs-av">Anulada${anul.length===1?'':'s'} en Monica: ${anul.map(d=>d.nro).join(', ')}</div>`:''}
-      ${prin}<div class="cs-btns"><button class="pv-btn quitar" id="csTxt" onclick="peConsCopiar()">Copiar texto</button><button class="pv-btn quitar" onclick="peConsPdf()">PDF</button></div></div>`;
+    ${av}${docs}${pista}`);
+  pon('.cg-lista',cuerpo);if(CG.lu)cgFiltra();
+  pon('.pv-pie',`${notas.length?`<div class="cs-av">${notas.map(esc).join('<br>')}</div>`:''}${anul.length?`<div class="cs-av">Anulada${anul.length===1?'':'s'} en Monica: ${anul.map(d=>d.nro).join(', ')}</div>`:''}
+      ${prin}<div class="cs-btns"><button class="pv-btn quitar" id="csTxt" onclick="peConsCopiar()">Copiar texto</button><button class="pv-btn quitar" onclick="peConsPdf()">PDF</button></div>`);
   hoja.dataset.cg=c.id;CG.recien.clear();
   if(!ver)cgGestos(hoja);
   if(misma&&sy){const l2=hoja.querySelector('.pv-lista');if(l2)l2.scrollTop=sy;}
@@ -4436,6 +4495,7 @@ function cgM(html){
 function cgMCerrar(){const el=document.getElementById('cgM');if(!el)return;el.classList.remove('open');
   setTimeout(()=>{if(el.parentNode&&!el.classList.contains('open'))el.remove();},220);}
 function cgNum(i){
+  cgLupaBlur();
   const c=cgActual(),r=CG.filas[i];if(!c||!r)return;
   const o=r.o,mk=o.mk,ver=cgSoloVer(c),b=(CG.d&&CG.d.br[r.k])||{};
   const de=Object.entries(b).filter(([,qq])=>qq).map(([n,qq])=>{const d=CG.d.docs.find(x=>cgK(x.nro)===n);
@@ -4458,7 +4518,7 @@ function cgMGuardar(q){
   const r=CG.filas[CG.mi];if(!r){cgMCerrar();return;}
   const el=document.getElementById('cgMn'),nota=el?el.value.trim().slice(0,60):'';
   const val=q===undefined?CG.mq:q;
-  cgMCerrar();
+  cgMCerrar();if(val!==null)cgLupaCerrar();   // igual que "Listo" en Carga: regresa a la lista
   cgMarcar(r.k,val,r.nombre,val===null?'':nota);
   if(val!==null&&Math.abs(val-r.o.need)>0.001)toast(val<=0.0001?'Anotado: no se va':'Anotado: se fue '+cgQ(val)+' de '+cgQ(r.o.need));
 }
@@ -6121,7 +6181,7 @@ async function peVerRuta(nro,rutero){
 }
 function peVerCerrar(){
   try{if(PE.vista==='carga'&&!CG.callar){const c=cgActual();if(c&&c!==CG.tmp&&!c.fin){const D=cgDatos(c);if(D.sin)toast(`Falta ${cgN2(D.cajasSin)} por marcar`);}}}catch(e){}
-  PE.rutaFila=null;PE.vista=null;const el=document.getElementById('peVista');if(!el)return;
+  CG.lu=null;PE.rutaFila=null;PE.vista=null;const el=document.getElementById('peVista');if(!el)return;
   el.classList.remove('open');setTimeout(()=>{if(!PE.vista&&el.parentNode)el.remove();},220);
 }
 
@@ -6143,6 +6203,7 @@ document.addEventListener('touchstart',function(e){
   if(PE.vista){
     const pv=document.getElementById('peVista'),hoja=pv&&pv.querySelector('.pv-hoja');
     if(!hoja||!hoja.contains(e.target))return;
+    if(CG.lu)return;   // con la lupa abierta, bajar el dedo no cierra la hoja
     const lista=e.target.closest('.pv-lista');
     if(lista&&lista.scrollTop>0)return;
     _pg=Object.assign(base,{tipo:'v',el:pv,hoja,tgt:e.target});_pgEscuchar(_pg);return;
@@ -7162,7 +7223,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-30.1';
+const VERSION='2026-12-31.1';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

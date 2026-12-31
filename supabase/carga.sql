@@ -44,11 +44,11 @@ alter table public.empaque_carga_notas enable row level security;
 alter table public.empaque_carga_registro enable row level security;
 revoke all on public.empaque_cargas, public.empaque_carga_marcas, public.empaque_carga_notas, public.empaque_carga_registro from anon, authenticated;
 
--- Quién y qué rutas: César y la encargada; todas las de Edwin, Silvia (quizache) y Evelin (quizache). Las demás siguen en Cobros
+-- Quién y qué rutas: César y la encargada; todas las de Edwin, Silvia (quizache) y las dos de Evelin (Pueblo desde el 31/12). Las demás siguen en Cobros
 create or replace function public.empaque_carga_yo() returns public.empaque_personas language plpgsql stable security definer set search_path = public as $$
 declare yo empaque_personas := emp_quien(); begin if yo.rol not in ('maestro','encargada') then raise exception 'La carga es solo de César y la encargada'; end if; return yo; end $$;
 create or replace function public.empaque_carga_ruta(v text) returns boolean language sql immutable as $$
-  select lower(coalesce(v,'')) ~ '^\s*edwin' or (lower(coalesce(v,'')) ~ '^\s*(silvia|evelin|evelyn)' and lower(v) ~ 'qui[zs]ache') $$;
+  select lower(coalesce(v,'')) ~ '^\s*(edwin|evelin|evelyn)' or (lower(coalesce(v,'')) ~ '^\s*silvia' and lower(v) ~ 'qui[zs]ache') $$;
 -- Renglones de carga de una nota: los mismos productos del recuento (con guiones, sin lo de empaque ni huevos), por producto y nota
 create or replace function public.empaque_carga_det(det jsonb) returns jsonb language sql immutable set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('c',c,'d',d,'q',q,'m',m) order by k),'[]') from (

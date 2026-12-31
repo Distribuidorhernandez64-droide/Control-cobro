@@ -49,6 +49,7 @@ async function turnoPC(){const r=await rpc(PC,'emp_pc_cola',{p_desde:pc.desde});
   ok('La encargada no puede fingir que es la PC',!!(await niega(LE,"select emp_pc_carga_nota(1,501,'[]')")));
   ok('Yesi no ve la pestaña',(await rpc('yesi@empaque.local','emp_leer',{p_desde:null})).carga===false);
   ok('Brenda (pueblo) no va en Carga',/no va en Carga/.test(await niega(CE,'select emp_carga_abrir(42,emp_hoy())')));
+  { const r=(await q("select string_agg(v,', ' order by v) x from unnest(array['edwin (morelia)','evelin (pueblo)','evelin (quizache)','silvia (quizache)','silvia (pueblo)','brenda (pueblo)','lesli','cesar']) v where empaque_carga_ruta(v)"))[0].x;ok('Rutas de Carga: Edwin, las dos de Evelin y Silvia Quizache',r==='edwin (morelia), evelin (pueblo), evelin (quizache), silvia (quizache)',r); }
   const li=await rpc(CE,'emp_carga_lista');ok('La lista trae el cuadro de Facturación rápida y solo sus rutas',li.l.length===1&&li.l[0].rec===1&&li.l[0].id===null&&li.rutas.map(x=>x.v).join()==='edwin (santa sofia),silvia (quizache)',li);
   // ---- Teléfonos ----
   const br=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'});

@@ -234,3 +234,5 @@ Carga, lista con anillo (César, 30/12/2026, v2026-12-30.5): "24 de 34" = produc
 Carga, botón de abajo (César, 30/12/2026, v2026-12-30.6): todo completo y nada que modificar ni imprimir = "Terminar" directo; ya terminada = "Terminada (hora)"; si hubo modificadas, "Ver N notas modificadas". En los demás casos sigue igual (Revisar / Revisar y modificar / Por imprimir).
 
 Cobros, lupa de la Hoja de carga (César, 31/12/2026, v2026-12-31.1): `prueba-hoja-lupa.js`. Igual que la de Carga en Empaque: lo que falta primero y lo marcado abajo; sigue abierta hasta Cerrar; guardar una cantidad regresa a la hoja. `cgRender` ya no redibuja toda la hoja: actualiza .cg-top, .cg-lista y .pv-pie, para no cerrar el teclado.
+
+Cobros, dos cargas al mismo viaje (César, 31/12/2026, v2026-12-31.2): `prueba-hoja-dos-cargas.js`. Un viaje lleva una sola hoja: al mandarle una segunda carga, sus marcas se suman a la primera (`cgJuntar`, `cgSumaMarca`) y la segunda queda con `fin.tipo='unida'`. Antes la hoja usaba solo la última carga.

@@ -1904,7 +1904,7 @@ async function terminarPedidos(vid,confirmado,cargaOk){if(modoLectura)return;con
     if(!rv.ok){_enviando=false;const elE0=document.getElementById('env-'+vid);if(elE0)v.envases=elE0.value;peAvisoEnvio(vid,rv);return;}
   }
   // 8/12/2026: hoja de carga sin terminar o que no cuadra con Monica → solo se avisa
-  if(!cargaOk){const cgv=cgDeViaje(v);const pb=cgv&&!cgv.fin?cgProblemas(cgv):null;
+  if(!cargaOk){const cgv=cgDeViaje(v);if(cgv&&!cgv.fin)await vcTraer(v,false);const pb=cgv&&!cgv.fin?cgProblemas(cgv):null;
     if(pb){_enviando=false;const elE1=document.getElementById('env-'+vid);if(elE1)v.envases=elE1.value;cgAvisoEnvio(vid,pb);return;}}
   const elE=document.getElementById('env-'+vid);if(elE)v.envases=elE.value;
   let desdeCons=[];try{desdeCons=peHistCambiosDeRuta(v);}catch(e){}
@@ -4021,8 +4021,10 @@ function cgNros(c){
 function cgActivas(){return cargas.filter(c=>c&&c.id&&!c.fin);}
 // Nota apartada en una carga que todavía no tiene rutero (no se puede escoger en Por entregar)
 function cgBloq(nro){for(const c of cargas){if(!c||c.fin||cgViaje(c))continue;if((c.nros||[]).includes(nro))return c;}return null;}
-function cgDeViaje(v){if(!v||!v.uid)return null;const l=cargas.filter(c=>c&&c.vuid===v.uid&&!(c.fin&&c.fin.tipo==='cancelada'));return l[l.length-1]||null;}
-function cgActual(){if(CG.tmp&&CG.tmp.id===CG.id)return CG.tmp;return cargas.find(c=>c&&c.id===CG.id)||null;}
+function cgDeViaje(v){if(!v||!v.uid)return null;const l=cargas.filter(c=>c&&c.vuid===v.uid&&!(c.fin&&(c.fin.tipo==='cancelada'||c.fin.tipo==='unida')));return l[l.length-1]||null;}
+function cgActual(){if(CG.tmp&&CG.tmp.id===CG.id)return CG.tmp;const c=cargas.find(x=>x&&x.id===CG.id)||null;
+  if(c&&c.fin&&c.fin.tipo==='unida'){const d=cargas.find(x=>x&&x.id===c.fin.en);if(d){CG.id=d.id;return d;}}   // se juntó con la del viaje
+  return c;}
 const cgSoloVer=c=>modoLectura||!c||!!c.fin;
 // Cómo está cada nota en Monica: Por entregar (al día) · si ya salió, cómo salió o cómo quedó si la cambiaron
 function cgDoc(c,nro){
@@ -4309,6 +4311,9 @@ function cgAbrir(id){
   const pv=document.getElementById('peVista');
   if(CG.tmp&&CG.tmp.id!==id)CG.tmp=null;
   CG.id=id;CG.lu=null;
+  // Ruta abierta para corregir: las notas que ya habían salido se leen de la nube
+  const ca=cgActual(),va=ca&&!ca.salio?cgViaje(ca):null;
+  if(va&&vcPeds(va).some(x=>!cgDoc(ca,x.fac)))vcTraer(va,false).then(()=>{if(PE.vista==='carga'&&CG.id===id)peRenderVista();});
   if(pv&&PE.vista){PE.vista='carga';const h=pv.querySelector('.pv-hoja');if(h)h.innerHTML='';peRenderVista();}
   else peVer('carga');
 }
@@ -4349,7 +4354,37 @@ function cgMandar(ya){
 function cgLigar(v,nros){
   const s=new Set(nros);let n=0;
   cargas.forEach(c=>{if(c&&!c.fin&&!cgViaje(c)&&(c.nros||[]).some(x=>s.has(x))){c.vuid=v.uid;c.tv=cgAhora(c.tv);n++;}});
+  if(n)cgJuntar(v);
   CG.mandar=null;return n;
+}
+// 31/12/2026: un viaje lleva UNA sola carga. Si ya tenía una y se le manda otra, las marcas de la segunda pasan a la
+// primera (antes la hoja usaba solo la última y lo de la primera salía sin marcar).
+function cgJuntar(v){
+  const l=cargas.filter(c=>c&&c.vuid===v.uid&&!c.fin).sort((a,b)=>(a.t||0)-(b.t||0));
+  if(l.length===1){   // la ruta ya había salido y se abrió para corregirla: la hoja que salió queda fija y la nueva lleva lo de las dos
+    const e=cargas.filter(c=>c&&c.vuid===v.uid&&c.fin&&c.fin.tipo==='enviada').pop();
+    if(e)Object.entries(e.m||{}).forEach(([k,x])=>{if(x&&x.q!=null){const y=l[0].m&&l[0].m[k];l[0].m=l[0].m||{};l[0].m[k]=y&&y.q!=null?cgSumaMarca(x,y):Object.assign({},x,{t:Math.max(x.t||0,(y&&y.t||0)+1)});}});
+    if(e)delete CG.hist[l[0].id];
+    return;
+  }
+  if(!l.length)return;
+  const d=l[0];d.m=d.m||{};
+  l.slice(1).forEach(c=>{
+    Object.entries(c.m||{}).forEach(([k,x])=>{if(x&&x.q!=null)d.m[k]=cgSumaMarca(d.m[k],x);});
+    c.fin={tipo:'unida',en:d.id,t:cgAhora(0),u:cgYo()};
+    d.nros=[...new Set([...(d.nros||[]),...(c.nros||[])])];d.tn=cgAhora(d.tn);
+    delete CG.hist[c.id];
+  });
+  delete CG.hist[d.id];   // deshacer borraría lo que vino de la otra carga
+}
+function cgSumaMarca(a,b){
+  const t=Math.max((a&&a.t||0)+1,b.t||0);
+  if(!a||a.q==null)return Object.assign({},b,{t});
+  // Una nota que está en las dos (se quitó del viaje y se volvió a cargar) cuenta una sola vez: vale la última
+  const ba=a.br||{},bb=b.br||{},rep=Object.keys(ba).reduce((s,n)=>s+(Object.prototype.hasOwnProperty.call(bb,n)?(+ba[n]||0):0),0);
+  const br=Object.assign({},ba,bb),ult=(b.t||0)>=(a.t||0)?b:a;
+  return {q:csR2(Math.max(0,(+a.q||0)-rep)+(+b.q||0)),mon:csR2(Object.values(br).reduce((s,x)=>s+(+x||0),0)),br,u:ult.u,t,
+    n:b.n||a.n,nota:[...new Set([a.nota,b.nota].filter(Boolean))].join(' · ')};
 }
 function cgIrViaje(){
   const c=cgActual(),v=cgViaje(c);if(!v)return;
@@ -7223,7 +7258,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-31.1';
+const VERSION='2026-12-31.2';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

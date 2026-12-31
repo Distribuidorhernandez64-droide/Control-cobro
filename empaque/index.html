@@ -230,7 +230,7 @@ input.cod{font:900 28px Nunito,sans-serif;text-align:center;letter-spacing:.3em;
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 "use strict";
-const VERSION='2026-12-30.6';
+const VERSION='2026-12-31.1';
 // Empaque (24/12/2026): asignar → sacar (consolidado) → empacar pedido por pedido → notas por cerrar.
 // Todo pasa por las funciones emp_* de la base (supabase/empaque.sql): solo llega el precio de cada producto (27/12), nunca totales.
 const SB_URL='https://shlolncjhfzqmcllwjrk.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobG9sbmNqaGZ6cW1jbGx3anJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMzU5NjQsImV4cCI6MjA5NzYxMTk2NH0.CnXj2cX5V_XDy902rFN88PU_rMPEb5qdqHmAiyFXpvk';
@@ -824,7 +824,8 @@ const plista=()=>{hd.innerHTML=`<div class="cgt"><div class="tabs"><button data-
   app.innerHTML=`<div class="body">${L.l.length?'':'<div class="vacio"><b>Sin recuentos abiertos</b></div>'}<div class="cgg2">${L.l.map((x,i)=>{const r=rut(x.v),k=r.indexOf(' '),[h,n]=x.av||[0,0],dos=L.l.some((y,j)=>j!==i&&y.vid===x.vid);
     return`<div class="cu"><button class="en1" data-g="abre" data-v="${i}">${anillo(h,n,colorRuta(r))}<b>${k>0?`${esc(r.slice(0,k))} <span>${esc(r.slice(k+1))}</span>`:esc(r)}</b><small>${pl(x.notas,'nota','notas')}${dos?' · '+desdeT(x.desde,L.hoy).toLowerCase():''}</small>${x.error?`<small class="cges ro">El recuento no se guardó: ${esc(x.error)}</small>`:x.fin?`<small class="cges ve">Terminada ${hora(x.fin).replace(/\s*[ap]\.?\s*m\.?$/i,'')}</small>`:x.rec?'':`<small class="cges">${recT(x.rec,x.pide)}</small>`}</button><button class="qx" data-g="quita" data-v="${i}" aria-label="Quitar ${esc(r)} de la lista">×</button>${vcam(x,i,1)}</div>`;}).join('')}</div>
   <div class="cgg2 ab"><button class="osc" data-g="nuevo">Nuevo recuento</button><button data-g="hist">Historial</button></div></div>`;};
-const chips=p=>{const l=lin(p);if(!l.some(x=>x.s))return'';return`<span class="cg-sab">${l.map(x=>{const h=dc(x),v=h?x.d.v:x.a;return v?`<i class="${h?'hl':''}${x.s?'':' ss'}" data-n="${x.n.n}" data-s="${esc(x.s)}"><span>${esc(h&&x.d.nt?x.d.nt:x.s?ver(x.s):'sin sabor')}</span><em></em><b>${F(v)}</b></i>`:'';}).join('')}</span>`;};
+// Solo los que llevan nota; los demás ya van en la cantidad (César, 31/12). Deslizar el nombre marca todo, también lo que no lleva nota
+const chips=p=>{const l=lin(p).filter(x=>x.s);if(!l.length)return'';return`<span class="cg-sab">${l.map(x=>{const h=dc(x),v=h?x.d.v:x.a;return v?`<i class="${h?'hl':''}" data-n="${x.n.n}" data-s="${esc(x.s)}"><span>${esc(h&&x.d.nt?x.d.nt:ver(x.s))}</span><em></em><b>${F(v)}</b></i>`:'';}).join('')}</span>`;};
 const mov1=x=>`${x.d>0?'Subir':'Bajar'} ${F(Math.abs(x.d))}`,sab=s=>s?' '+esc(ver(s)):'',quienN=x=>esc(x.n?x.n.c:'Nota '+x.nro+' ya no está');
 // Dinero (César, 29/12): descuento por caja debajo del producto y los dos totales al final, como el PDF del Recuento. n.$ = [[código, cantidad, precio, descuento del renglón]]
 const Qm=x=>'Q'+(+x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),Qc=x=>'Q'+(r2(x)%1?r2(x).toFixed(2):r2(x));

@@ -1915,6 +1915,7 @@ async function terminarPedidos(vid,confirmado,cargaOk){if(modoLectura)return;con
   const elE=document.getElementById('env-'+vid);if(elE)v.envases=elE.value;
   let desdeCons=[];try{desdeCons=peHistCambiosDeRuta(v);}catch(e){}
   const desdeRc=vcCambiosAlEnviar(v);
+  v.pedidos.forEach(p=>{if(p&&p.fac&&!p.facReg){const e=pedEmpDe(v,p);if(e)p.emp=e;}}); // el empaque queda como iba al salir
   v.pedidos.forEach(p=>{if(p&&p.fac)p.facEnv=true;}); // ya no cambian
   // Si la ruta ya había salido hace más de 5 minutos y se volvió a enviar tras
   // una corrección, el rutero ya iba en camino: se respeta su hora de salida.
@@ -2413,13 +2414,23 @@ function pedTag(p){
 // ¿Hay que echar empaque? (31/12/2026, César): bolsita en la ruta que se arma. Blanca = Pendiente (sin sacar) · amarilla = En proceso (sacado, falta terminar) ·
 // verde = listo (hay que echarlo). Si no lleva nada, no sale nada. Sale del mismo dato que ya trae Por entregar (emp_paso).
 const PED_EMP={1:'Pendiente',2:'En proceso',3:'Listo'};
+// Paso del empaque de un pedido: undefined = todavía no se sabe nada; null = la base no tiene el dato.
+// p.emp = como iba al enviar la ruta. Si salió sin terminar de empacar, Empaque la quita de su lista y la base volvería a decir
+// "Pendiente": en la calle vale lo guardado, y si se abre para corregir solo avanza (nunca regresa), salvo que ya no lleve nada.
+function pedEmpDe(v,p){
+  if(!p.facEnv){const f=PE.filas.find(x=>x.nro===p.fac);return f?f.emp:undefined;}
+  const g=p.emp,f=PE.empEnv[p.fac],n=f?f.emp:undefined;
+  if(v.entradaLista&&g)return g;
+  if(!n)return g||n;
+  return n===4||!g||g===4?n:Math.max(g,n);
+}
 function pedEmp(v,p){
-  if(!p.fac||p.facReg||p.facAnul||v.entradaLista||v.cerrado)return '';
-  // Ruta que ya había salido y se abrió para corregir: sus notas ya no vienen en la lista de pendientes (ver peEmpEnviadas)
-  const f=p.facEnv?PE.empEnv[p.fac]:PE.filas.find(x=>x.nro===p.fac);if(!f||f.emp===4)return '';
+  // En la calle también sale, como iba al enviarla (César, 31/12: para ver quién llevaba si no lo echaron); se quita al recibir el dinero
+  if(!p.fac||p.facReg||p.facAnul||v.cerrado)return '';
+  const e=pedEmpDe(v,p);if(e===undefined||e===4)return '';
   // Sin dato (todavía no llega de la PC): se dice, para que no parezca que no lleva
-  if(!PED_EMP[f.emp])return '<span class="ped-emp e0">Empaque sin datos</span>';
-  return `<span class="ped-emp e${f.emp}" aria-label="Lleva empaque: ${PED_EMP[f.emp]}">${ICO_BOLSA}${PED_EMP[f.emp]}</span>`;
+  if(!PED_EMP[e])return '<span class="ped-emp e0">Empaque sin datos</span>';
+  return `<span class="ped-emp e${e}" aria-label="Lleva empaque: ${PED_EMP[e]}">${ICO_BOLSA}${PED_EMP[e]}</span>`;
 }
 function renderPedidos(v,editable){
   if(!esMaestro())editable=false; // anotador no edita ni ajusta
@@ -3300,9 +3311,10 @@ async function peLeerEdad(){
   try{const r=await sb.rpc('puente_edad',{p_id:'facturacion'});if(r&&!r.error)PE.edad=(r.data===null||r.data===undefined)?null:Number(r.data);}catch(e){}
 }
 function peEmpAsig(){return PE.filas.filter(f=>f.estado==='asignada').concat(Object.values(PE.empEnv)).map(f=>f.nro+':'+f.emp).join();}
-// 31/12/2026: empaque de las notas de una ruta enviada que se abrió otra vez (Corregir / Agregar pedidos). Solo pregunta si hay una así.
+// 31/12/2026: empaque de las notas de una ruta enviada que se abrió otra vez (Corregir / Agregar pedidos), o que salió sin que se
+// guardara cómo iba. Solo pregunta si hay una así.
 async function peEmpEnviadas(){
-  const ns=[];viajes.forEach(v=>{if(v&&!v.entradaLista&&!v.cerrado)(v.pedidos||[]).forEach(p=>{if(p&&p.fac&&p.facEnv&&!p.facReg)ns.push(p.fac);});});
+  const ns=[];viajes.forEach(v=>{if(v&&!v.cerrado)(v.pedidos||[]).forEach(p=>{if(p&&p.fac&&p.facEnv&&!p.facReg&&(!v.entradaLista||!p.emp))ns.push(p.fac);});});
   if(!ns.length){PE.empEnv={};return;}
   if(Date.now()-(PE.sinEmp||0)<300000)return;
   try{const r=await sb.from('pendientes_entrega').select('nro,emp:emp_paso').in('nro',ns);
@@ -7286,7 +7298,7 @@ async function peSellar(v){
 // la publicada: si hay una nueva, se actualiza sola al volver a abrirla (si
 // no hay nada a medias) o muestra un aviso para tocar y actualizar.
 // Importante con varios aparatos: todos deben correr la misma versión.
-const VERSION='2026-12-31.4';
+const VERSION='2026-12-31.5';
 async function versionPublicada(){
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});

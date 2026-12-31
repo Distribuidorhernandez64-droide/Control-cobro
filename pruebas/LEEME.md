@@ -238,3 +238,6 @@ Cobros, lupa de la Hoja de carga (César, 31/12/2026, v2026-12-31.1): `prueba-ho
 Cobros, dos cargas al mismo viaje (César, 31/12/2026, v2026-12-31.2): `prueba-hoja-dos-cargas.js`. Un viaje lleva una sola hoja: al mandarle una segunda carga, sus marcas se suman a la primera (`cgJuntar`, `cgSumaMarca`) y la segunda queda con `fin.tipo='unida'`. Antes la hoja usaba solo la última carga.
 
 Carga (César, 31/12/2026, v2026-12-31.1): debajo del producto salen solo las notas; ya no dice "sin sabor". Deslizar el nombre marca también lo que no lleva nota.
+
+`prueba-viaje-empaque.js` — en la ruta que se arma, cada pedido dice si hay que echar empaque (31/12/2026): blanca "Pendiente",
+amarilla "En proceso", verde "Listo", nada si no lleva; sin "de Q…" ni "Preparando".
